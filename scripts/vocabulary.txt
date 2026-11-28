@@ -1253,6 +1253,7 @@ expanded
 expanding
 expansion
 expected
+expects
 expense
 expensive
 experience
@@ -2135,6 +2136,7 @@ mirrored
 mismatch
 mismatched
 miss
+missed
 misses
 missing
 misused

@@ -17,6 +17,7 @@ Reuse a finding only while valid for the scope and available; reread after lost 
 Checks prove the changed behavior and concrete regression risks; no "one test only" rule, no ritual test for a cosmetic edit. Rerun a sufficient check only for a fresh request, changed inputs, flakiness, incomplete observation, required side effects, or a release gate. An older result is history unless a project or runner policy proves equal inputs, environment, scope, and freshness.
 
 ## 4. Debug
+When a user reports a failing flow, start `/epti:e2e` now if the gate is `auto`. Record the reported path as a journey and try to reproduce it before proposing a fix. With no browser, mark the live walk `not_run`.
 After a failure read the evidence before retrying. Retry only for a relevant fix, new probe, changed input, transient-failure policy, or requested reproduction, not a renamed hypothesis. No new information: change approach materially or report the blocker.
 
 ## 5. Interruptions

@@ -26,7 +26,7 @@ This gate answers one question: may I tell the user to try this flow? It is not 
 
 ## Rules
 - A row is `executed_pass` only when its preconditions, links, and live walk all passed. Any row that is not `executed_pass` makes the answer "not ready", with what remains open.
-- A reported failure becomes a journey first, and is reproduced before any fix.
+- On a reported failure, start the gate in the first response. Use the reported path as the first journey and try to reproduce it before any fix. If the user asks for no file writes, keep the journey in the response. If the target or browser is unavailable, report the live walk as `not_run` and the answer as "not ready".
 - Read-only on the target: no write, deploy, setting change, or data change to make a journey pass. The catalog file is the only file this gate writes.
 - Passing unit or build checks do not stand in for the live walk.
 

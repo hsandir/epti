@@ -15,7 +15,7 @@ For example, a change to a webhook can affect who may send it, what happens if t
 
 ## What EPTI inspects
 
-Version 0.4.0 covers 22 domains and 119 distinct checks. A review opens the domains selected for the change and profile. Each row below describes the engineering question behind one domain.
+Version 0.4.1 covers 22 domains and 119 distinct checks. A review opens the domains selected for the change and profile. Each row below describes the engineering question behind one domain.
 
 | Domain | What the review asks |
 | --- | --- |
@@ -169,7 +169,7 @@ node epti-context/scripts/test-context-watch.mjs
 
 The fourth command fails when `codex/skills/` differs from a fresh build of `skills/`. The build itself converges: it writes every generated file and removes every file under `codex/skills/` that the source no longer produces. It never removes anything outside `codex/skills/`, and it refuses with exit status 2, changing nothing, when that directory is a link, resolves anywhere else, or holds a link. The fifth command checks the negative controls without a model call. The next two test the build and the size budgets on scratch copies under the system temporary directory, and print where. The last one tests `epti-context` on synthetic fixtures that hold numbers only.
 
-The language gate validates the listing icons and checks three things over every plugin text file: ASCII only; every word is in the reviewed closed vocabulary `scripts/vocabulary.txt`; no word is on the blocked word list. The blocked word list ships as truncated hashes in `scripts/blocklist.sha256.txt`, so the plugin holds no blocked text. The gate covers `epti-context/` too. It also enforces the size limits: the policy skill at most 80 lines, each other skill at most 60 lines. Byte budgets bound the text that every session loads, because a line limit cannot see a line that grows: `skills/policy/SKILL.md` at most 6,000 bytes (5,454 measured on 2026-11-28), the `description` fields of the seven `epti` skills together at most 1,500 bytes (1,469 measured), and the one `epti-context` description at most 220 bytes (198 measured). A description must be on one line.
+The language gate validates the listing icons and checks three things over every plugin text file: ASCII only; every word is in the reviewed closed vocabulary `scripts/vocabulary.txt`; no word is on the blocked word list. The blocked word list ships as truncated hashes in `scripts/blocklist.sha256.txt`, so the plugin holds no blocked text. The gate covers `epti-context/` too. It also enforces the size limits: the policy skill at most 80 lines, each other skill at most 60 lines. Byte budgets bound the text that every session loads, because a line limit cannot see a line that grows: `skills/policy/SKILL.md` at most 6,000 bytes (5,668 measured for version 0.4.1), the `description` fields of the seven `epti` skills together at most 1,500 bytes (1,469 measured), and the one `epti-context` description at most 220 bytes (198 measured). A description must be on one line.
 
 When a new word enters a plugin file, the gate fails with "unknown word". Review the word; if it is English or an accepted technical term, add it to `scripts/vocabulary.txt`. `node scripts/check-language.mjs --list-words` prints the current word set.
 

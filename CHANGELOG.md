@@ -2,6 +2,12 @@
 
 Every change to EPTI is recorded here. Versions follow semantic versioning.
 
+## 0.4.1 - 2026-11-28
+
+- Start the end-to-end gate when the user first reports a failing flow. A request for no file changes keeps the journey in the response. A missing browser leaves the live walk `not_run`.
+- The project scope grader now expects all domains in the shipped index except the two valid exclusions. Its old count missed the E2E domain.
+- The 0.4.0 paid run missed the required gate behavior in both graded runs of the reported failure case. The 0.4.1 instructions have not been evaluated in a new paid run. EPTI-Context remains at 0.1.0.
+
 ## 0.4.0 - 2026-11-28
 
 End-to-end delivery gate, a shorter policy, and a separate context plugin.
