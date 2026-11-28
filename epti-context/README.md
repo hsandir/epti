@@ -1,0 +1,50 @@
+<img src=".claude-plugin/icon.png" alt="EPTI-Context" width="80" height="80">
+
+# EPTI-Context
+
+EPTI-Context is the independent context monitor in the [Enterprise Phase Transition Inspection (EPTI)](../README.md) project. After a host compacts a long session, the first request shows how much history and instruction text still occupies the window. Use the warning to spot a growing base and the report to compare the cost of compaction points. Version 0.1.0 supports Claude Code and Codex.
+
+## Install
+
+```
+/plugin install epti-context --marketplace hsandir/epti
+```
+
+For a local install, add this folder's parent as a marketplace: `claude plugin marketplace add <path to the epti folder>`.
+
+## What it does
+
+| Part | When it runs | What it does |
+| --- | --- | --- |
+| One hook | After each compaction (the session start event with source `compact`) | Prints one line only when the base after compaction leaves less than 50 percent of the window, or grew more than 15 percent since the first compaction of the session. Otherwise it prints nothing. |
+| `/epti-context:context` (Codex: `$epti-context:context`) | Only on request | Prints a report: compaction history, a threshold comparison across the sessions of this project, the base breakdown after the last compaction, and recommendations of the form "turn off X ~ N tokens". It applies none of them. |
+
+The base is the context of the first request after a compaction. The host fires the hook before that request, so the line describes the compactions before the newest one.
+
+## What it runs and reads
+
+- It runs one Node script, `scripts/context-watch.mjs`, with its helpers in `scripts/lib/`. It has no dependencies and starts no other program.
+- The hook reads the hook input the host passes on standard input and the session transcript file named there (`transcript_path`).
+- The report reads the transcript files of the current project: under `~/.claude/projects/<project>/` on Claude Code (or `CLAUDE_CONFIG_DIR`), and under `~/.codex/sessions/` on Codex (or `CODEX_HOME`), modified in the last 14 days unless `--since` says otherwise.
+- From those files it keeps only entry types, time stamps, request ids, token counts, compaction numbers, attachment sizes, file paths of attached instruction files, and skill and hook names. Message text is measured as a byte count and never kept, printed, or sent.
+- It reads the environment variable `CLAUDE_CODE_AUTO_COMPACT_WINDOW` to know the window on Claude Code. On Codex it uses the window the rollout records. Unset on Claude Code, it assumes 200,000 tokens.
+
+## What it does not do
+
+- It makes no network request and writes no file.
+- It changes no setting, no environment variable, and no configuration of either host.
+- It never blocks a session: any error, a missing or unreadable transcript, or a run over 20 seconds prints nothing and exits 0.
+
+## Host notes
+
+- Claude Code reads `hooks/hooks.json`. Codex reads `hooks/codex-hooks.json`, named in `.codex-plugin/plugin.json`; it runs the same script. Codex asks you to review and trust a plugin hook before it runs.
+- Codex records no cost weights and no attachment sizes, so on Codex the cost per request and the base breakdown are reported as `inconclusive`.
+- Units in the comparison are input-equivalent tokens: input 1, cache read 0.05, cache write with a one-hour lifetime 2, cache write with a five-minute lifetime 1.25, output 5.
+
+## Tests
+
+`node scripts/test-context-watch.mjs` runs the tests on synthetic fixtures under `test/fixtures/`, which hold numbers only.
+
+## Privacy
+
+See `PRIVACY.md`.

@@ -1,0 +1,46 @@
+---
+name: e2e
+description: EPTI delivery gate that answers "may the user try this flow?". Use before saying a user-visible flow changed across apps, services, or environments is ready, when the user reports a flow failing, or on request.
+argument-hint: "<flow>"
+---
+
+# EPTI E2E delivery gate
+
+Paths in this skill are relative to the directory that holds this SKILL.md.
+This host offers no plugin settings, so the configured E2E gate is always `auto`.
+
+Flow: $ARGUMENTS
+
+This gate answers one question: may I tell the user to try this flow? It is not a profile, grants no permission, and removes no required check. Apply the EPTI execution policy; if it is not already in context, read `../policy/SKILL.md` first.
+
+## When it runs
+- Gate setting: `auto`; an unset or unknown value means `auto`. An explicit `$epti:e2e` request always runs.
+- With `auto`, start it without asking when a user-visible flow changes and the change touches more than one app, service, or environment; when the user reports a failure in a flow; or before telling the user to try a flow.
+- Not for a small local change, such as a text or style fix in one file of one app.
+- With `off`, it runs only on an explicit request.
+- When it starts, write one line and no other notice: `E2E gate: <flow>, <n> journeys`.
+
+## Steps
+1. Journey catalog. Read `.epti/journeys/<flow>.md` in the project root; create it when missing and extend it when present, so the next release runs the same catalog. Drop a journey only with a stated reason. For each journey: the entry point, the path, the failure states, and the expected screen at each step.
+2. Precondition probe. For each path, the data, settings, environment variable names (never values), and deployed version it needs, checked read-only on the target environment. A precondition that cannot be read is `inconclusive`.
+3. Link map. Every link and redirect in the flow, with where it must go and where it goes. A wrong target fails the journey.
+4. Live walk. With a browser tool, walk each journey on the target and compare each screen with the expected one. Without a browser tool the walk is `not_run`, never a pass.
+5. Decision table: one row per journey, with one disposition label from section 8 of the policy.
+
+## Rules
+- A row is `executed_pass` only when its preconditions, links, and live walk all passed. Any row that is not `executed_pass` makes the answer "not ready", with what remains open.
+- A reported failure becomes a journey first, and is reproduced before any fix.
+- Read-only on the target: no write, deploy, setting change, or data change to make a journey pass. The catalog file is the only file this gate writes.
+- Passing unit or build checks do not stand in for the live walk.
+
+## Output
+```
+E2E gate: <flow> | target: <environment> | catalog: .epti/journeys/<flow>.md (<created|extended|reused>)
+| Journey | Preconditions | Links | Live walk | Disposition |
+| --- | --- | --- | --- | --- |
+| <journey> | <result and evidence> | <result and evidence> | <executed, or not_run and why> | <label> |
+Answer: <ready | not ready: what remains>
+```
+
+## Language
+Output is English by default, whatever the language of the request or of the files read. Dispositions, table headings, paths, and commands are never translated. If the host project's own instruction file sets a conversation language, report prose follows it. Cite evidence by reference; never copy or translate non-English text from a file or a screen.

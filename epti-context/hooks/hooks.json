@@ -1,0 +1,17 @@
+{
+  "description": "epti-context: after a compaction, print one line only when the post-compaction base leaves little headroom or keeps growing. Reads numbers only.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/context-watch.mjs\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

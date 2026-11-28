@@ -1,0 +1,8 @@
+evals/results/
+evals-runtime/results/
+evals-controls/results/
+node_modules/
+.DS_Store
+Thumbs.db
+/assets/epti-icon.png
+/epti-context/assets/epti-context-icon.png

@@ -1,0 +1,32 @@
+{
+  "name": "epti",
+  "interface": {
+    "displayName": "EPTI - Enterprise Phase Transition Inspection"
+  },
+  "plugins": [
+    {
+      "name": "epti",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "epti-context",
+      "source": {
+        "source": "local",
+        "path": "./epti-context"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

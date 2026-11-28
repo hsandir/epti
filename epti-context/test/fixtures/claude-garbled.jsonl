@@ -1,0 +1,6 @@
+{"type":"system","subtype":"compact_boundary","compactMetadata":{"preTokens":
+0000 0000
+[1,2,3]
+null
+{"type":"assistant","message":{"usage":7}}
+{"type":"assistant","message":{"id":"x","usage":{"input_tokens":"12"

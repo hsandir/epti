@@ -1,0 +1,21 @@
+{
+  "name": "epti",
+  "owner": {
+    "name": "Hakan Sandir"
+  },
+  "metadata": {
+    "description": "Enterprise Phase Transition Inspection for engineering reviews and delivery decisions, with EPTI-Context for session token usage."
+  },
+  "plugins": [
+    {
+      "name": "epti",
+      "source": "./",
+      "description": "EPTI (Enterprise Phase Transition Inspection) guides engineering work from change to release. It selects a review profile, audits the relevant parts of 22 engineering domains, and reports the evidence for each finding and delivery decision."
+    },
+    {
+      "name": "epti-context",
+      "source": "./epti-context",
+      "description": "EPTI-Context, the context monitor for Enterprise Phase Transition Inspection, reports how much of the window a session uses after compaction. It warns when headroom shrinks and compares compaction points using local token counts."
+    }
+  ]
+}

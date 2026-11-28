@@ -1,0 +1,5 @@
+{"timestamp":"2026-11-01T00:00:45.000Z","type":"session_meta","payload":{"id":"t3","cwd":"C:/fixture","source":"cli"}}
+{"timestamp":"2026-11-01T00:00:46.000Z","type":"event_msg","payload":{"type":"token_count","info":{"model_context_window":258400}}}
+{"timestamp":"2026-11-01T00:00:47.000Z","type":"token_usage_record","payload":{"thread_id":"t3","response_id":"r10","usage":{"input_tokens":240000,"cached_input_tokens":239000,"cache_write_input_tokens":0,"output_tokens":0}}}
+{"timestamp":"2026-11-01T00:00:48.000Z","type":"compacted","payload":{"window_number":1,"latest_token_usage_record":{"usage":{"input_tokens":245000}}}}
+{"timestamp":"2026-11-01T00:00:49.000Z","type":"token_usage_record","payload":{"thread_id":"t3","response_id":"r11","usage":{"input_tokens":140000,"cached_input_tokens":139000,"cache_write_input_tokens":0,"output_tokens":0}}}
