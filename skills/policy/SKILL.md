@@ -17,7 +17,7 @@ Reuse a finding only while valid for the scope and available; reread after lost 
 Checks prove the changed behavior and concrete regression risks; no "one test only" rule, no ritual test for a cosmetic edit. Rerun a sufficient check only for a fresh request, changed inputs, flakiness, incomplete observation, required side effects, or a release gate. An older result is history unless a project or runner policy proves equal inputs, environment, scope, and freshness.
 
 ## 4. Debug
-When a user reports a failing flow, start `/epti:e2e` now if the gate is `auto`. Record the reported path as a journey and try to reproduce it before proposing a fix. With no browser, mark the live walk `not_run`.
+When a user reports a failing flow, start `/epti:e2e` now if the gate is `auto`. Record the reported path as a journey and try to reproduce it before proposing a fix. With no matching browser or automated journey evidence, mark the live walk `not_run`.
 After a failure read the evidence before retrying. Retry only for a relevant fix, new probe, changed input, transient-failure policy, or requested reproduction, not a renamed hypothesis. No new information: change approach materially or report the blocker.
 
 ## 5. Interruptions
@@ -27,7 +27,7 @@ Never ask to reconfirm an authorized, unchanged, reversible step, or restate an 
 Batch independent operations; delegate only when expertise or parallel work outweighs coordination. If another framework owns planning, review, or completion: no second lifecycle, competing stop or continuation loop, or configuration change; keep its gates. Prefer repository evidence; read authoritative docs for missing or current facts.
 
 ## 7. Finish
-Complete: outcome and applicable verification satisfied, deliverables available, no blocker hidden; then stop optional work. After lost context recover the requirements first; a missing record does not remove an obligation. Blocked: report what is known and unverified. A time, token, or repetition budget never completes a task. "Ready to try" for a user-visible flow changed across apps, services, or environments, or reported failing, needs `/epti:e2e` with every journey `executed_pass` (gate setting `${user_config.e2e_gate}`; `off` lifts this).
+Complete: outcome and applicable verification satisfied, deliverables available, no blocker hidden; then stop optional work. After lost context recover the requirements first; a missing record does not remove an obligation. Blocked: report what is known and unverified. A time, token, or repetition budget never completes a task. "Ready to try" for a user-visible flow changed across apps, services, or environments, or reported failing, needs `/epti:e2e` with every journey `executed_pass` or `reused_pass` under its evidence requirements (gate setting `${user_config.e2e_gate}`; `off` lifts this).
 
 ## 8. Report
 State what changed, the verification used, material limits. Label each check `executed_pass`, `executed_fail`, `runner_cached_pass`, `runner_mixed_pass`, `reused_pass` (only under a project or runner policy, naming the original run), `inconclusive`, or `not_run`; a check that did not run is never a pass. Profile line and labels belong in the final report, not a short progress message.

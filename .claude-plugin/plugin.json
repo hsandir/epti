@@ -2,7 +2,7 @@
   "name": "epti",
   "displayName": "EPTI - Enterprise Phase Transition Inspection",
   "license": "MIT",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "EPTI (Enterprise Phase Transition Inspection) guides engineering work from change to release. It selects a review profile, audits the relevant parts of 22 engineering domains, and reports the evidence for each finding and delivery decision.",
   "author": {
     "name": "Hakan Sandir"

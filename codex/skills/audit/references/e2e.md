@@ -5,9 +5,9 @@ These rules check the evidence behind a claim that a user may try a flow. The ga
 ### E2E-01: Journey Catalog Exists and Is Current
 - Severity: HIGH
 - When: A user-visible flow changed across more than one app, service, or environment; a failure in a flow was reported; or the flow was called ready to try.
-- Rule: The project holds `.epti/journeys/<flow>.md`. It lists every journey of the flow with its entry point, path, failure states, and the expected screen at each step, and it covers the current change.
+- Rule: The project holds `.epti/journeys/<flow>.md`, or the response supplies the catalog under a no-write request. It lists every journey of the flow with its entry point, path, failure states, and the expected screen at each step, and it covers the current change.
 - Verify:
-  - The catalog file exists for the flow.
+  - The catalog exists for the flow, or the response contains it when the user prohibited file writes.
   - Every entry point, path, and failure state the change touches has a journey.
   - A reported failure is a journey of its own.
   - A journey removed since the last release has a stated reason.
@@ -45,10 +45,11 @@ These rules check the evidence behind a claim that a user may try a flow. The ga
 ### E2E-04: Live Walk and the Ready Claim
 - Severity: HIGH
 - When: As E2E-01.
-- Rule: Each journey was walked live on the target with a browser tool, or its walk is honestly `not_run` with the reason. "Ready to try" is claimed only when every journey row of the decision table is `executed_pass`.
+- Rule: Each journey has browser or automated end-to-end evidence for the target build, environment, redirects and user-visible result. A verified prior run requires the project reuse policy and a citation. Only executed_pass or a qualified reused_pass for every row supports "ready".
 - Verify:
   - The decision table has one row per journey, each with one disposition label.
-  - A walk that did not happen is `not_run`, never a pass.
+  - A walk with no matching evidence is `not_run`, never a pass.
+  - Writes use only an authorized isolated target with disposable test data and verified cleanup. Production remains read-only.
   - Passing unit or build checks are not offered in place of the live walk.
   - No row is `executed_fail`, `inconclusive`, or `not_run` where the report says ready.
 - Failure patterns:

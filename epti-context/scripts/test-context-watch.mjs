@@ -8,9 +8,11 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
+import fs from 'node:fs';
+import os from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { readClaude, readCodex, readSession } from './lib/readers.mjs';
-import { breakdown, compare, parsePeriods, recommendations, resolveWindow, sampleIsSmall, warning } from './lib/analysis.mjs';
+import { readClaude, readCodex, readCodexMeta, readSession } from './lib/readers.mjs';
+import { breakdown, compare, parsePeriods, recommendations, resolveWindow, warning } from './lib/analysis.mjs';
 import { claudeParts, windowFromEnv } from './lib/numbers.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -48,9 +50,10 @@ test('claude: headroom warning below 50 percent of the window', () => {
   assert.match(lines[0], /^epti-context: post-compaction base 112,000 tokens after compaction 2 of 2; headroom 44% of a 200,000 window\. Details: \/epti-context:context\. Nothing was changed\.$/);
 });
 
-test('claude: the default window is 200,000 when the variable is unset', () => {
+test('claude: unknown window skips headroom and preserves growth', () => {
   const run = runHook(hookInput(fixture('claude-headroom.jsonl')));
-  assert.match(run.stdout, /headroom 44% of a 200,000 window/);
+  assert.equal(run.stdout, '');
+  assert.match(runHook(hookInput(fixture('claude-growth.jsonl'))).stdout, /base grew 25%/);
 });
 
 test('claude: growth warning above 15 percent since the first compaction', () => {
@@ -119,7 +122,7 @@ test('readers: the light mode the hook uses gives the same bases', async () => {
 });
 
 test('numbers: input-equivalent units and the window variable', () => {
-  const parts = claudeParts({ input_tokens: 10, cache_read_input_tokens: 100000, cache_creation_input_tokens: 3000, cache_creation: { ephemeral_1h_input_tokens: 1000 }, output_tokens: 200 });
+  const parts = claudeParts({ input_tokens: 10, cache_read_input_tokens: 100000, cache_creation_input_tokens: 3000, cache_creation: { ephemeral_1h_input_tokens: 1000 }, output_tokens: 200 }, 'claude-opus-5-5');
   assert.deepEqual(parts, { context: 103010, units: 10 + 5000 + 2000 + 2500 + 1000, input: 10, cacheRead: 100000, write1h: 1000, write5m: 2000, output: 200 });
   assert.equal(windowFromEnv('300000'), 300000);
   assert.equal(windowFromEnv('250k'), 250000);
@@ -128,11 +131,11 @@ test('numbers: input-equivalent units and the window variable', () => {
   assert.equal(windowFromEnv('5000000'), 1000000);
   assert.equal(windowFromEnv('large'), null);
   assert.equal(windowFromEnv(undefined), null);
-  assert.deepEqual(resolveWindow({ format: 'claude' }, {}), { window: 200000, source: 'Claude Code default assumed by this plugin (200,000)' });
+  assert.deepEqual(resolveWindow({ format: 'claude' }, {}).window, null);
   assert.deepEqual(resolveWindow({ format: 'codex', window: 258400 }, { CLAUDE_CODE_AUTO_COMPACT_WINDOW: '300000' }).window, 258400);
 });
 
-test('comparison: requests per compaction, units per request, cheapest class, sample caveat', async () => {
+test('comparison: requests per compaction and model units per request', async () => {
   const sessions = [await readClaude(fixture('compare/session-a.jsonl')), await readClaude(fixture('compare/session-b.jsonl'))];
   const result = compare(sessions, parsePeriods('p300=2026-11-10T00:00:00Z,p200=2026-11-01T00:00:00Z'));
   const byLabel = Object.fromEntries(result.rows.map((row) => [row.label, row]));
@@ -146,9 +149,6 @@ test('comparison: requests per compaction, units per request, cheapest class, sa
   // Session B: (200,000 x 0.05) and (200,000 x 0.05 + 400 x 5); no compaction.
   assert.equal(byLabel.p300.unitsPerRequest, (10000 + 12000) / 2);
   assert.equal(byLabel.p300.requestsPerCompaction, null);
-  assert.equal(result.cheapest.label, 'p200');
-  assert.equal(sampleIsSmall(result.cheapest), true);
-  assert.equal(sampleIsSmall({ compactions: 10, sessions: 3 }), false);
 });
 
 test('comparison: without periods, classes come from the automatic trigger point', async () => {
@@ -157,7 +157,6 @@ test('comparison: without periods, classes come from the automatic trigger point
   assert.deepEqual(labels, ['auto-compact at ~175K', 'auto-compact at ~275K']);
   const codex = compare([await readCodex(fixture('codex-growth.jsonl'))], null);
   assert.equal(codex.rows[0].unitsPerRequest, null);
-  assert.equal(codex.cheapest, null);
 });
 
 test('breakdown and recommendations: sizes by type, named items, nothing applied', async () => {
@@ -176,7 +175,8 @@ test('report: runs on a fixture, prints numbers only, and changes nothing', () =
   const result = spawnSync(process.execPath, [script, 'report', '--transcript', fixture('compare/session-a.jsonl'), '--since', '2026-01-01T00:00:00Z', '--periods', 'p200=2026-11-01T00:00:00Z,p300=2026-11-10T00:00:00Z'], { env, encoding: 'utf8', timeout: 30000 });
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /window: 300,000 \(CLAUDE_CODE_AUTO_COMPACT_WINDOW\)/);
-  assert.match(result.stdout, /Cheapest measured class: p200 at 8,505 units per request \(1 compactions in 1 sessions\)\. Sample is small/);
+  assert.match(result.stdout, /8,505/);
+  assert.doesNotMatch(result.stdout, /cheapest/i);
   assert.match(result.stdout, /Nothing was changed\./);
   const missing = spawnSync(process.execPath, [script, 'report', '--transcript', fixture('does-not-exist.jsonl')], { encoding: 'utf8', timeout: 30000 });
   assert.equal(missing.status, 1);
@@ -188,6 +188,54 @@ test('warning: the decision itself, for both conditions at once', () => {
   const line = warning(session, { window: 200000 }, '/epti-context:context');
   assert.match(line, /headroom 40% of a 200,000 window; base grew 50% since the first compaction \(80,000\)/);
   assert.equal(warning({ format: 'claude', boundaries: [] }, { window: 200000 }, 'x'), null);
+});
+
+test('pricing uses the recorded model and leaves unknown rates unknown', () => {
+  const usage = { cache_read_input_tokens: 1000 };
+  for (const [model, units] of [['claude-fable-5-2', 25], ['claude-opus-5-5', 50],
+    ['claude-haiku-4-5-20251001', 100], ['other', null], [undefined, null]]) {
+    assert.equal(claudeParts(usage, model).units, units);
+  }
+});
+
+test('burst belongs to the boundary that started it, including across periods', () => {
+  const ts = n => new Date(1000 * n).toISOString();
+  const boundaries = [1, 3].map(n => ({ ts: ts(n), pre: n === 1 ? 150000 : 200000, base: 100, trigger: 'auto' }));
+  const requests = [2, 4].map(n => ({ ts: ts(n), model: 'claude-opus-5-5', ...claudeParts({ input_tokens: n === 2 ? 310 : 305 }, 'claude-opus-5-5') }));
+  const session = { requests, boundaries, file: 'fixture' };
+  for (const periods of [null, parsePeriods('a=' + ts(1) + ',b=' + ts(2))]) {
+    assert.deepEqual(compare([session], periods).rows.map(row => row.burstPerCompaction), [310, 305]);
+  }
+});
+
+test('unknown and mixed pricing leave affected estimates inconclusive', () => {
+  const boundary = { ts: '2026-11-10T00:00:00Z', base: 100, pre: 150000, trigger: 'auto' };
+  const make = model => ({ model, ts: '2026-11-10T00:01:00Z', ...claudeParts({ input_tokens: 20 }, model) });
+  for (const other of ['claude-fable-5-2', 'unknown']) {
+    const session = { file: 'fixture', boundaries: [boundary], requests: [make('claude-opus-5-5'), make(other)] };
+    const row = compare([session], null).rows[0];
+    assert.equal(row.unitsPerRequest, null);
+    assert.equal(row.burstPerCompaction, null);
+  }
+});
+
+test('codex reads a long header and never substitutes a different thread', async () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'epti-session-'));
+  const dir = path.join(home, 'sessions');
+  fs.mkdirSync(dir);
+  const file = path.join(dir, 'other.jsonl');
+  const header = { timestamp: new Date().toISOString(), type: 'session_meta', payload: { id: 'other', cwd: dir, notes: 'x'.repeat(5200) } };
+  fs.writeFileSync(file, JSON.stringify(header) + '\n');
+  assert.equal((await readCodexMeta(file))?.id, 'other');
+  const report = thread => spawnSync(process.execPath, [script, 'report', '--host', 'codex'], {
+    env: { ...process.env, CODEX_HOME: home, CODEX_THREAD_ID: thread }, cwd: dir, encoding: 'utf8',
+  });
+  assert.equal(report('other').status, 0);
+  fs.writeFileSync(path.join(dir, 'second.jsonl'), JSON.stringify({ ...header, payload: { ...header.payload, id: 'second' } }) + '\n');
+  assert.equal(report('').status, 1);
+  const missing = report('missing');
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /session transcript not found/);
 });
 
 let failed = 0;

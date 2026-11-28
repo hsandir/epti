@@ -57,17 +57,17 @@ Total: 119 rules in 22 files.
 
 | Change type | Domains |
 | --- | --- |
-| API route or handler | SEC, API, DATA, QUAL, OBS |
+| API route or handler | SEC, API, DATA, QUAL, OBS, TEST |
 | Front-end component | UX, G, QUAL, DATA |
 | Page or screen | UX, G, QUAL |
 | User-visible flow across more than one app, service, or environment; a reported failure in a flow; a flow called ready to try | E2E, UX |
-| Schema or migration | DB, DATA, DRIFT |
-| Authentication or permission logic | SEC, COMP, DATA |
+| Schema or migration | DB, DATA, DRIFT, TEST |
+| Authentication or permission logic | SEC, COMP, DATA, TEST |
 | Repository or service | G, DATA, OBS, QUAL |
-| Scheduled or background job | JOB, DATA, OBS |
+| Scheduled or background job | JOB, DATA, OBS, TEST |
 | AI or LLM call | AI, SEC |
 | Real-time channel | RT, SEC |
-| External integration | INT, REL, OBS |
+| External integration | INT, REL, OBS, TEST |
 | Compliance feature | COMP, DATA, OBS |
 | Deletion, purge, expiry, or cleanup path | COMP, DATA, JOB, QUAL |
 | Document export | SEC, COMP |
@@ -78,6 +78,8 @@ Total: 119 rules in 22 files.
 | Feature flag | GOV |
 | Build or CI configuration | GOV |
 | Test file | TEST |
+| Payment behavior, shared mutable state, database access, or a multi-step workflow | TEST |
+| Client code renders untrusted content, exposes data, or crosses a server/client trust boundary | SEC |
 | Any code file | SCC (always) |
 | New ticket or work item | ORIENT |
 | Rule authoring or edit | GOV (GOV-15) |

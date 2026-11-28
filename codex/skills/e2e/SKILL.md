@@ -24,13 +24,13 @@ This gate answers one question: may I tell the user to try this flow? It is not 
 1. Journey catalog. Read `.epti/journeys/<flow>.md` in the project root; create it when missing and extend it when present, so the next release runs the same catalog. Drop a journey only with a stated reason. For each journey: the entry point, the path, the failure states, and the expected screen at each step.
 2. Precondition probe. For each path, the data, settings, environment variable names (never values), and deployed version it needs, checked read-only on the target environment. A precondition that cannot be read is `inconclusive`.
 3. Link map. Every link and redirect in the flow, with where it must go and where it goes. A wrong target fails the journey.
-4. Live walk. With a browser tool, walk each journey on the target and compare each screen with the expected one. Without a browser tool the walk is `not_run`, never a pass.
+4. Live walk. Walk the journey with the host browser or a trusted automated end-to-end test. Check the target environment, build or commit, inputs, redirects and final user-visible outcome against the catalog. Cite the run and its assertions. Without matching evidence the walk is `not_run`.
 5. Decision table: one row per journey, with one disposition label from section 8 of the policy.
 
 ## Rules
-- A row is `executed_pass` only when its preconditions, links, and live walk all passed. Any row that is not `executed_pass` makes the answer "not ready", with what remains open.
-- On a reported failure, start the gate in the first response. Use the reported path as the first journey and try to reproduce it before any fix. If the user asks for no file writes, keep the journey in the response. If the target or browser is unavailable, report the live walk as `not_run` and the answer as "not ready".
-- Read-only on the target: no write, deploy, setting change, or data change to make a journey pass. The catalog file is the only file this gate writes.
+- A row is `executed_pass` only when its preconditions, links, and live walk all passed. A previous automated run can supply `reused_pass` only under a project reuse policy that establishes the same artifact, environment, journey, assertions and freshness. Cite the policy and run. Only these two dispositions support "ready".
+- On a reported failure, start the gate in the first response. Use the reported path as the first journey and try to reproduce it before any fix. If the user asks for no file writes, keep the journey in the response. If no matching live run or reusable evidence is available, report the live walk as `not_run` and the answer as "not ready".
+- Keep production and unverified environments read-only. For a journey that writes, verify an explicitly authorized isolated test environment, disposable test records and a cleanup procedure before execution. Verify cleanup. A cleanup failure marks the journey executed_fail. Never change settings or deploy to make a journey pass.
 - Passing unit or build checks do not stand in for the live walk.
 
 ## Output
@@ -38,7 +38,7 @@ This gate answers one question: may I tell the user to try this flow? It is not 
 E2E gate: <flow> | target: <environment> | catalog: .epti/journeys/<flow>.md (<created|extended|reused>)
 | Journey | Preconditions | Links | Live walk | Disposition |
 | --- | --- | --- | --- | --- |
-| <journey> | <result and evidence> | <result and evidence> | <executed, or not_run and why> | <label> |
+| <journey> | <result and evidence> | <result and evidence> | <run reference and result, or not_run and why> | <label> |
 Answer: <ready | not ready: what remains>
 ```
 

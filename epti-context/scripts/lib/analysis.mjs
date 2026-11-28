@@ -2,10 +2,10 @@
 // sessions, and the base breakdown. No dependencies. Input is the numbers-only session model of
 // readers.mjs.
 
-import { CLAUDE_DEFAULT_WINDOW, GROWTH_WARN_ABOVE, HEADROOM_WARN_BELOW, estimateTokens, median, windowFromEnv } from './numbers.mjs';
+import { GROWTH_WARN_ABOVE, HEADROOM_WARN_BELOW, estimateTokens, median, windowFromEnv } from './numbers.mjs';
 
 // The window and where it came from. Claude Code: CLAUDE_CODE_AUTO_COMPACT_WINDOW when set and
-// usable, else the default of numbers.mjs. Codex: the model_context_window the rollout records;
+// usable, else unknown. Codex: the model_context_window the rollout records;
 // the Claude variable does not apply there. An explicit value (report option --window) wins.
 export function resolveWindow(session, env, explicit = null) {
   if (typeof explicit === 'number' && explicit > 0) return { window: explicit, source: 'option --window' };
@@ -14,7 +14,7 @@ export function resolveWindow(session, env, explicit = null) {
   }
   const fromEnv = windowFromEnv(env.CLAUDE_CODE_AUTO_COMPACT_WINDOW);
   if (fromEnv !== null) return { window: fromEnv, source: 'CLAUDE_CODE_AUTO_COMPACT_WINDOW' };
-  return { window: CLAUDE_DEFAULT_WINDOW, source: 'Claude Code default assumed by this plugin (200,000)' };
+  return { window: null, source: 'unknown; set --window for a measured limit' };
 }
 
 // Boundaries with a measured base (the context of the first request after the boundary). The
@@ -23,20 +23,26 @@ export function measured(session) {
   return session.boundaries.filter((boundary) => boundary.base !== null && boundary.base > 0);
 }
 
+function headroom(base, window) {
+  return base !== null && window > 0 && base <= window ? (window - base) / window : null;
+}
+
+function plausibleWindow(session, info) {
+  return session.boundaries.every(boundary => boundary.pre <= info.window) ? info.window : null;
+}
+
 // The hook decision. Returns the one line to print, or null.
 export function warning(session, windowInfo, command) {
   const bases = measured(session);
   if (bases.length === 0) return null;
   const latest = bases[bases.length - 1];
   const first = bases[0];
-  const window = windowInfo.window;
-  // A recorded pre-compaction context above the window shows the window is not the real one.
-  const plausible = window !== null && session.boundaries.every((boundary) => boundary.pre <= window);
-  const headroom = plausible ? (window - latest.base) / window : null;
+  const window = plausibleWindow(session, windowInfo);
+  const room = headroom(latest.base, window);
   const growth = bases.length >= 2 && first.base > 0 ? (latest.base - first.base) / first.base : null;
   const reasons = [];
-  if (headroom !== null && headroom < HEADROOM_WARN_BELOW) {
-    reasons.push('headroom ' + Math.round(headroom * 100) + '% of a ' + window.toLocaleString('en-US') + ' window');
+  if (room !== null && room < HEADROOM_WARN_BELOW) {
+    reasons.push('headroom ' + Math.round(room * 100) + '% of a ' + window.toLocaleString('en-US') + ' window');
   }
   if (growth !== null && growth > GROWTH_WARN_ABOVE) {
     reasons.push('base grew ' + Math.round(growth * 100) + '% since the first compaction (' + first.base.toLocaleString('en-US') + ')');
@@ -50,6 +56,7 @@ export function warning(session, windowInfo, command) {
 export function history(session, windowInfo) {
   const bases = measured(session);
   const first = bases[0];
+  const window = plausibleWindow(session, windowInfo);
   return session.boundaries.map((boundary, index) => ({
     number: index + 1,
     ts: boundary.ts,
@@ -57,7 +64,7 @@ export function history(session, windowInfo) {
     pre: boundary.pre,
     post: boundary.post,
     base: boundary.base,
-    headroom: boundary.base !== null && windowInfo.window ? (windowInfo.window - boundary.base) / windowInfo.window : null,
+    headroom: headroom(boundary.base, window),
     growth: boundary.base !== null && first && first.base > 0 ? (boundary.base - first.base) / first.base : null,
   }));
 }
@@ -117,7 +124,7 @@ function classesBySegment(session) {
 const BURST = 3;
 
 function blank() {
-  return { sessions: new Set(), requests: 0, compactions: 0, units: 0, unitsKnown: true, context: 0, pre: [], bases: [], parts: { input: 0, cacheRead: 0, write: 0, output: 0 }, burst: 0 };
+  return { sessions: new Set(), requests: 0, compactions: 0, units: 0, unitsKnown: true, context: 0, pre: [], bases: [], parts: { input: 0, cacheRead: 0, write: 0, output: 0 }, models: new Set(), burstModels: new Set(), burst: 0, burstKnown: true, observedBursts: 0 };
 }
 
 // Threshold comparison across the sessions of one project. Units are null on a host without
@@ -150,11 +157,23 @@ export function compare(sessions, periods) {
         nextBoundary += 1;
         burstLeft = BURST;
       }
+      if (burstLeft > 0) {
+        const origin = boundaryClass(nextBoundary - 1);
+        if (origin !== null) {
+          const burst = get(origin);
+          if (burstLeft === BURST) burst.observedBursts += 1;
+          burst.burstModels.add(request.model);
+          if (request.units === null) burst.burstKnown = false;
+          else burst.burst += request.units;
+        }
+        burstLeft -= 1;
+      }
       const label = requestClass(index);
       if (label === null) return;
       const entry = get(label);
       entry.sessions.add(session.file);
       entry.requests += 1;
+      entry.models.add(request.model);
       entry.context += request.context;
       entry.parts.input += request.input;
       entry.parts.cacheRead += request.cacheRead;
@@ -162,35 +181,25 @@ export function compare(sessions, periods) {
       entry.parts.output += request.output;
       if (request.units === null) entry.unitsKnown = false;
       else entry.units += request.units;
-      if (burstLeft > 0) {
-        if (request.units !== null) entry.burst += request.units;
-        burstLeft -= 1;
-      }
     });
   }
   const rows = [...classes.entries()].map(([label, entry]) => ({
     label,
     sessions: entry.sessions.size,
     requests: entry.requests,
+    model: entry.models.size === 1 ? [...entry.models][0] : null,
+    burstModel: entry.burstModels.size === 1 ? [...entry.burstModels][0] : null,
     compactions: entry.compactions,
     requestsPerCompaction: entry.compactions > 0 ? entry.requests / entry.compactions : null,
     contextMean: entry.requests > 0 ? entry.context / entry.requests : null,
     preMedian: median(entry.pre),
     baseMedian: median(entry.bases),
-    unitsPerRequest: entry.unitsKnown && entry.requests > 0 ? entry.units / entry.requests : null,
-    burstPerCompaction: entry.unitsKnown && entry.compactions > 0 ? entry.burst / entry.compactions : null,
+    unitsPerRequest: entry.unitsKnown && entry.models.size === 1 && entry.requests > 0 ? entry.units / entry.requests : null,
+    burstPerCompaction: entry.burstKnown && entry.burstModels.size === 1 && entry.observedBursts > 0 ? entry.burst / entry.observedBursts : null,
     parts: entry.parts,
   }));
   rows.sort((a, b) => a.label.localeCompare(b.label, 'en', { numeric: true }));
-  const priced = rows.filter((row) => row.unitsPerRequest !== null && row.requests > 0);
-  const cheapest = priced.length > 0 ? priced.reduce((best, row) => (row.unitsPerRequest < best.unitsPerRequest ? row : best)) : null;
-  return { rows, cheapest };
-}
-
-// The sample is small when the cheapest class rests on fewer than 10 compactions or fewer than
-// 3 sessions; the report then calls the choice inconclusive.
-export function sampleIsSmall(row) {
-  return row.compactions < 10 || row.sessions < 3;
+  return { rows };
 }
 
 // Base breakdown after the last boundary: rows by type, and the largest named items.

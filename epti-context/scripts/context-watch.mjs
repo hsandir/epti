@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // epti-context: passive context watch. No dependencies. Reads numbers only, writes nothing,
-// sends nothing anywhere, and changes no setting.
+// makes no network request, and changes no setting.
 //
 // Hook mode (no arguments; both hosts run it on SessionStart with source "compact"):
 //   reads the hook input on stdin, takes transcript_path, and prints one line only when the
@@ -21,7 +21,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { readSession, readClaude, readCodex, readCodexMeta, detectFormat } from './lib/readers.mjs';
-import { breakdown, compare, history, parsePeriods, recommendations, resolveWindow, sampleIsSmall, warning } from './lib/analysis.mjs';
+import { breakdown, compare, history, parsePeriods, recommendations, resolveWindow, warning } from './lib/analysis.mjs';
 import { percent, thousands } from './lib/numbers.mjs';
 
 const HOOK_TIME_BUDGET_MS = 20000;
@@ -95,11 +95,11 @@ function sameDirectory(a, b) {
 }
 
 // Root rollouts of the current working directory, newest first.
-async function codexRollouts(cwd, sinceMs) {
+async function codexRollouts(cwd, sinceMs, beforeMs = Infinity) {
   const rows = [];
   for (const file of listJsonl(codexSessionsDir(), true)) {
     const stat = fs.statSync(file);
-    if (stat.mtimeMs < sinceMs) continue;
+    if (stat.mtimeMs < sinceMs || stat.mtimeMs >= beforeMs) continue;
     const meta = await readCodexMeta(file);
     if (meta && !meta.subagent && sameDirectory(meta.cwd, cwd)) rows.push({ file, mtime: stat.mtimeMs, id: meta.id });
   }
@@ -125,12 +125,19 @@ async function report(args) {
   let file = option(args, '--transcript');
   const sessionId = option(args, '--session');
   let codexPeers = null;
-  if (!file && sessionId && !sessionId.includes('CLAUDE_SESSION_ID')) file = findClaudeSession(sessionId);
   if (!file && option(args, '--host') === 'codex') {
+    const thread = sessionId || process.env.CODEX_THREAD_ID;
     codexPeers = await codexRollouts(process.cwd(), sinceMs);
-    const thread = process.env.CODEX_THREAD_ID;
-    const own = thread ? codexPeers.find((row) => row.id === thread || path.basename(row.file).includes(thread)) : null;
-    file = (own ?? codexPeers[0])?.file ?? null;
+    if (thread) {
+      file = codexPeers.find(row => row.id === thread)?.file;
+      if (!file) {
+        const older = await codexRollouts(process.cwd(), -Infinity, sinceMs);
+        file = older.find(row => row.id === thread)?.file;
+      }
+    } else if (codexPeers.length === 1) file = codexPeers[0].file;
+    else if (codexPeers.length > 1) throw new Error('multiple session transcripts; pass --transcript <file>');
+  } else if (!file && sessionId && !sessionId.includes('CLAUDE_SESSION_ID')) {
+    file = findClaudeSession(sessionId);
   }
   if (!file || !fs.existsSync(file)) throw new Error('session transcript not found; pass --transcript <file>');
 
@@ -139,7 +146,7 @@ async function report(args) {
   const windowInfo = resolveWindow(session, process.env, windowOption);
   const out = [];
   out.push('EPTI context report | host: ' + (format === 'codex' ? 'Codex' : 'Claude Code') + ' | window: ' + dash(windowInfo.window) + ' (' + windowInfo.source + ')');
-  out.push('Numbers only: no message text was read into this report, nothing was sent anywhere, and no setting was changed.');
+  out.push('The script makes no network request. Its output is available to the host. No message text is included.');
 
   out.push('', '1. Compaction history of this session');
   const rows = history(session, windowInfo);
@@ -164,13 +171,9 @@ async function report(args) {
   out.push('Sessions read: ' + sessions.length + ', since ' + new Date(sinceMs).toISOString() + '. Classes: ' + (periods ? 'the periods given with --periods' : 'the trigger point of the automatic compactions (pass --periods to label by configured window)') + '.');
   if (comparison.rows.length === 0) out.push('No request in range.');
   else {
-    out.push(table(['class', 'sessions', 'requests', 'compactions', 'req/compaction', 'context mean', 'pre median', 'base median', 'units/request', 'burst units/compaction'], comparison.rows.map((row) => [row.label, row.sessions, row.requests, row.compactions, dash(row.requestsPerCompaction, (v) => v.toFixed(1)), dash(row.contextMean), dash(row.preMedian), dash(row.baseMedian), dash(row.unitsPerRequest), dash(row.burstPerCompaction)])));
-    if (format !== 'codex') out.push('Units are input-equivalent tokens: input 1, cache read 0.05, cache write 1h 2, cache write 5m 1.25, output 5. Burst = the first 3 requests after a compaction.');
-    if (format === 'codex') out.push('Cost per request: inconclusive on this host; no input-equivalent weights are defined for Codex, so none are invented.');
-    else if (comparison.cheapest) {
-      const best = comparison.cheapest;
-      out.push('Cheapest measured class: ' + best.label + ' at ' + thousands(best.unitsPerRequest) + ' units per request (' + best.compactions + ' compactions in ' + best.sessions + ' sessions).' + (sampleIsSmall(best) ? ' Sample is small (under 10 compactions or under 3 sessions): inconclusive.' : ''));
-    }
+    out.push(table(['class', 'sessions', 'requests', 'compactions', 'req/compaction', 'context mean', 'pre median', 'base median', 'model', 'units/request', 'burst model', 'burst units/compaction'], comparison.rows.map((row) => [row.label, row.sessions, row.requests, row.compactions, dash(row.requestsPerCompaction, (v) => v.toFixed(1)), dash(row.contextMean), dash(row.preMedian), dash(row.baseMedian), row.model ?? '-', dash(row.unitsPerRequest), row.burstModel ?? '-', dash(row.burstPerCompaction)])));
+    out.push('Units are model-specific input equivalents. Missing rates or mixed models leave the estimate inconclusive. Burst averages the first three observed requests per compaction with a following request, stopping at the next boundary.');
+    out.push('These observations do not establish the cost of changing a window for the same task.');
   }
 
   out.push('', '3. Base after the last boundary');
@@ -187,7 +190,6 @@ async function report(args) {
   const advice = recommendations(parts, floor);
   if (advice.length === 0) out.push('None over ' + thousands(floor) + ' tokens.');
   for (const item of advice) out.push('- turn off ' + item.text + ' ~ ' + thousands(item.tokens) + ' tokens');
-  if (comparison.cheapest && format !== 'codex') out.push('- auto-compact window: the cheapest measured class is ' + comparison.cheapest.label + (sampleIsSmall(comparison.cheapest) ? ' (small sample, inconclusive)' : ''));
   out.push('Nothing was changed. Apply any of these yourself.');
   process.stdout.write(out.join('\n') + '\n');
 }

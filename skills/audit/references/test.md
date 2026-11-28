@@ -20,8 +20,8 @@
 ### TEST-04: Integration Test Required
 - Severity: HIGH
 - When: Any database operation, repository method, or multi-step workflow changed.
-- Verify: An integration test runs against a real test database. Factory helpers are used for test data; no manual inserts or numeric identifiers.
-- Failure patterns: Only a mock-based test exists for code that touches the database. Test uses an integer identifier instead of a UUID.
+- Verify: An integration test runs against a real test database. Test records are isolated and use identifiers valid for the schema. Apply project fixture conventions where specified.
+- Failure patterns: Only a mock-based test exists for code that touches the database. Fixture identifiers violate the schema or collide with other tests.
 
 ### TEST-05: External API Mock Guard
 - Severity: HIGH

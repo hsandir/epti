@@ -2,6 +2,12 @@
 
 Every change to EPTI is recorded here. Versions follow semantic versioning.
 
+## 0.4.2 and EPTI-Context 0.1.1
+
+- Select testing for changes to critical behavior and security for client trust boundaries. Check access control and schema contracts independently of project architecture choices.
+- Verify journeys with a browser or a matching automated end-to-end run. Production stays read-only. Write journeys require authorized disposable data in an isolated test environment and verified cleanup.
+- Context attributes the reload burst to its originating compaction and reads complete session headers. A missing thread no longer selects another session. Unknown windows omit headroom. Per-model estimates replace the fixed rate and threshold recommendation. The privacy notice explains host handling of hook output.
+
 ## 0.4.1 - 2026-11-28
 
 - Start the end-to-end gate when the user first reports a failing flow. A request for no file changes keeps the journey in the response. A missing browser leaves the live walk `not_run`.

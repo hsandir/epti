@@ -2,7 +2,7 @@
 
 # EPTI-Context
 
-EPTI-Context is the independent context monitor in the [Enterprise Phase Transition Inspection (EPTI)](../README.md) project. After a host compacts a long session, the first request shows how much history and instruction text still occupies the window. Use the warning to spot a growing base and the report to compare the cost of compaction points. Version 0.1.0 supports Claude Code and Codex.
+EPTI-Context is the independent context monitor in the [Enterprise Phase Transition Inspection (EPTI)](../README.md) project. After a host compacts a long session, the first request shows how much history and instruction text still occupies the window. Use the warning to spot a growing base and the report to compare the cost of compaction points. Version 0.1.1 supports Claude Code and Codex.
 
 ## Install
 
@@ -26,12 +26,12 @@ The base is the context of the first request after a compaction. The host fires 
 - It runs one Node script, `scripts/context-watch.mjs`, with its helpers in `scripts/lib/`. It has no dependencies and starts no other program.
 - The hook reads the hook input the host passes on standard input and the session transcript file named there (`transcript_path`).
 - The report reads the transcript files of the current project: under `~/.claude/projects/<project>/` on Claude Code (or `CLAUDE_CONFIG_DIR`), and under `~/.codex/sessions/` on Codex (or `CODEX_HOME`), modified in the last 14 days unless `--since` says otherwise.
-- From those files it keeps only entry types, time stamps, request ids, token counts, compaction numbers, attachment sizes, file paths of attached instruction files, and skill and hook names. Message text is measured as a byte count and never kept, printed, or sent.
-- It reads the environment variable `CLAUDE_CODE_AUTO_COMPACT_WINDOW` to know the window on Claude Code. On Codex it uses the window the rollout records. Unset on Claude Code, it assumes 200,000 tokens.
+- From those files it keeps only model identifiers, entry types, time stamps, request ids, token counts, compaction numbers, attachment sizes, file paths of attached instruction files, and skill and hook names. Message text is measured as a byte count and never kept, printed, or sent.
+- It reads the environment variable `CLAUDE_CODE_AUTO_COMPACT_WINDOW` to know the window on Claude Code. On Codex it uses the window the rollout records. With no known window it omits headroom and still reports measured growth.
 
 ## What it does not do
 
-- It makes no network request and writes no file.
+- It makes no network request and writes no file. Claude Code adds the printed hook warning to model context.
 - It changes no setting, no environment variable, and no configuration of either host.
 - It never blocks a session: any error, a missing or unreadable transcript, or a run over 20 seconds prints nothing and exits 0.
 
@@ -39,7 +39,7 @@ The base is the context of the first request after a compaction. The host fires 
 
 - Claude Code reads `hooks/hooks.json`. Codex reads `hooks/codex-hooks.json`, named in `.codex-plugin/plugin.json`; it runs the same script. Codex asks you to review and trust a plugin hook before it runs.
 - Codex records no cost weights and no attachment sizes, so on Codex the cost per request and the base breakdown are reported as `inconclusive`.
-- Units in the comparison are input-equivalent tokens: input 1, cache read 0.05, cache write with a one-hour lifetime 2, cache write with a five-minute lifetime 1.25, output 5.
+- Units use the recorded model and standard input-equivalent rates. Cache reads use 0.025, 0.05 or 0.10 according to the model. Unknown or mixed models leave the corresponding estimate unavailable. Only compactions with an observed following request enter the burst average. Observed averages do not predict savings from changing a threshold. [Model pricing](https://platform.claude.com/docs/en/about-claude/pricing)
 
 ## Tests
 

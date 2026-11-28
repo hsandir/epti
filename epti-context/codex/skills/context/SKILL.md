@@ -5,7 +5,7 @@ description: Show the context report - compaction history, auto-compact window c
 
 # EPTI context report
 
-This host passes no session id to a skill, so the script reads the newest root session of the current working directory.
+The script selects the exact CODEX_THREAD_ID in the current project, or its only candidate when no thread id is set. Use --transcript to resolve ambiguity.
 Paths in this skill are relative to the directory that holds this SKILL.md.
 
 Run this one command and show its output. Change nothing.
@@ -26,7 +26,7 @@ Add an option only when the request asks for it:
 
 ## What the report holds
 1. Compaction history: per compaction its trigger, the context before it, the base after it (the context of the first request after the boundary), headroom, and growth since the first compaction.
-2. Threshold comparison across the sessions of this project: requests per compaction, mean context, and input-equivalent units per request (input 1, cache read 0.05, cache write 1h 2, cache write 5m 1.25, output 5). It names the cheapest measured class and calls it inconclusive when it rests on fewer than 10 compactions or 3 sessions.
+2. Threshold comparison across project sessions: requests per compaction, mean context, model-specific units per request and the burst cost attributed to the compaction that started it. Unknown rates or mixed models are inconclusive. These observations do not establish an optimal window.
 3. Base breakdown after the last boundary by attachment type and size.
 4. Recommendations of the form "turn off X ~ N tokens".
 

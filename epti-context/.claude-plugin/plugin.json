@@ -2,7 +2,7 @@
   "name": "epti-context",
   "displayName": "EPTI-Context",
   "license": "MIT",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "EPTI-Context, the context monitor for Enterprise Phase Transition Inspection, reports how much of the window a session uses after compaction. It warns when headroom shrinks and compares compaction points using local token counts.",
   "author": {
     "name": "Hakan Sandir"

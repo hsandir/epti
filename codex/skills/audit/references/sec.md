@@ -6,11 +6,11 @@
 - Verify: Every route handler wrapped with an authentication guard.
 - Exceptions: Health checks and public share endpoints - must be rate-limited.
 
-### SEC-02: Data Access Layer Enforcement
-- Severity: CRITICAL
-- When: Any route handler.
-- Verify: No direct database calls in route files. Route handlers access persistence only through the repository / data-access layer.
-- Exceptions: Admin-only verification queries with an explicit admin guard.
+### SEC-02: Data Access Boundary
+- Severity: CRITICAL for a demonstrated bypass of authorization or tenant isolation.
+- When: A handler reads or writes protected data.
+- Verify: Follow the call to the actual permission and tenant checks. A direct database call can satisfy this rule when it enforces the required boundary. Report missing evidence as inconclusive.
+- A repository layer is an architecture requirement only where the project requires it. Report a missing layer separately under that project rule at its stated severity.
 - Related: DATA-03.
 
 ### SEC-03: Input Validation

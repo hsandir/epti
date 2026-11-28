@@ -15,7 +15,7 @@ For example, a change to a webhook can affect who may send it, what happens if t
 
 ## What EPTI inspects
 
-Version 0.4.1 covers 22 domains and 119 distinct checks. A review opens the domains selected for the change and profile. Each row below describes the engineering question behind one domain.
+Version 0.4.2 covers 22 domains and 119 distinct checks. A review opens the domains selected for the change and profile. Each row below describes the engineering question behind one domain.
 
 | Domain | What the review asks |
 | --- | --- |
@@ -44,7 +44,7 @@ Version 0.4.1 covers 22 domains and 119 distinct checks. A review opens the doma
 
 ## What it runs and reads
 
-EPTI is text that the host reads; it has no hook, no script that runs on its own, and no server. When a skill runs, the host model reads files of your project as the skill asks, with the permissions you gave the host. The end-to-end gate writes its journey catalogs to `.epti/journeys/` in your project and walks a flow live only through a browser tool the host already offers. EPTI sends nothing anywhere and changes no setting. See `PRIVACY.md`.
+EPTI is text that the host reads; it has no hook, no script that runs on its own, and no server. When a skill runs, the host model reads files of your project as the skill asks, with the permissions you gave the host. The end-to-end gate writes its journey catalogs to `.epti/journeys/` in your project and verifies user journeys through the host browser or trusted end-to-end tests. EPTI sends nothing anywhere and changes no setting. See `PRIVACY.md`.
 
 The scripts under `scripts/` are quality gates for people who change EPTI; no skill runs them.
 
@@ -81,7 +81,7 @@ Version 0.4 has no hooks, no MCP server, no evidence ledger, no verification cac
 
 The option `default_profile` (`auto`, `fast`, `standard`, `deep`; default `auto`) sets the profile used when a request names none. AUTO is a selector, not a fourth profile: it chooses from the change itself, without an extra model call, a repository scan, or a question.
 
-The option `e2e_gate` (`auto`, `off`; default `auto`) decides whether the end-to-end gate starts on its own. With `auto` the model starts it before calling a user-visible flow across apps, services, or environments ready to try, and when the user reports a flow failing; its only notice is the line `E2E gate: <flow>, <n> journeys`. With `off` it runs only on request. An explicit `/epti:e2e` always runs. Every journey must end `executed_pass` before the answer is "ready"; without a browser tool the live walk is `not_run` and the answer is "not ready". The gate is read-only on the target, and its catalog `.epti/journeys/<flow>.md` is kept so that the next release runs the same journeys.
+The option `e2e_gate` (`auto`, `off`; default `auto`) decides whether the end-to-end gate starts on its own. With `auto` the model starts it before calling a user-visible flow across apps, services, or environments ready to try, and when the user reports a flow failing; its only notice is the line `E2E gate: <flow>, <n> journeys`. With `off` it runs only on request. An explicit `/epti:e2e` always runs. Every journey needs a matching browser or automated end-to-end run for the target build and environment. A previous run counts only under a project evidence reuse policy. Production is read-only. Write journeys require an authorized isolated target, disposable test data, and verified cleanup. The catalog is kept in `.epti/journeys/<flow>.md`.
 
 ## Project overlay
 
@@ -142,7 +142,7 @@ Status of the Codex package: version 0.3 installed, and Codex listed all six ski
 
 ## epti-context
 
-A separate plugin in `epti-context/`, version 0.1.0: a passive context watch. After a compaction its one hook prints a single line only when the base after compaction leaves less than half the window or grew more than 15 percent since the first compaction; `/epti-context:context` prints the compaction history, a cost comparison of compaction points across the sessions of the project, and the base breakdown. It reads token numbers only, sends nothing, and changes no setting. Details: `epti-context/README.md`.
+A separate plugin in `epti-context/`, version 0.1.1: a passive context watch. After a compaction its one hook prints a single line only when the base after compaction leaves less than half the window or grew more than 15 percent since the first compaction; `/epti-context:context` prints the compaction history, a cost comparison of compaction points across the sessions of the project, and the base breakdown. Its script makes no network requests. Claude Code adds its hook output to model context. Details: `epti-context/README.md`.
 
 ## Try it
 
@@ -169,7 +169,7 @@ node epti-context/scripts/test-context-watch.mjs
 
 The fourth command fails when `codex/skills/` differs from a fresh build of `skills/`. The build itself converges: it writes every generated file and removes every file under `codex/skills/` that the source no longer produces. It never removes anything outside `codex/skills/`, and it refuses with exit status 2, changing nothing, when that directory is a link, resolves anywhere else, or holds a link. The fifth command checks the negative controls without a model call. The next two test the build and the size budgets on scratch copies under the system temporary directory, and print where. The last one tests `epti-context` on synthetic fixtures that hold numbers only.
 
-The language gate validates the listing icons and checks three things over every plugin text file: ASCII only; every word is in the reviewed closed vocabulary `scripts/vocabulary.txt`; no word is on the blocked word list. The blocked word list ships as truncated hashes in `scripts/blocklist.sha256.txt`, so the plugin holds no blocked text. The gate covers `epti-context/` too. It also enforces the size limits: the policy skill at most 80 lines, each other skill at most 60 lines. Byte budgets bound the text that every session loads, because a line limit cannot see a line that grows: `skills/policy/SKILL.md` at most 6,000 bytes (5,668 measured for version 0.4.1), the `description` fields of the seven `epti` skills together at most 1,500 bytes (1,469 measured), and the one `epti-context` description at most 220 bytes (198 measured). A description must be on one line.
+The language gate validates the listing icons and checks three things over every plugin text file: ASCII only; every word is in the reviewed closed vocabulary `scripts/vocabulary.txt`; no word is on the blocked word list. The blocked word list ships as truncated hashes in `scripts/blocklist.sha256.txt`, so the plugin holds no blocked text. The gate covers `epti-context/` too. It also enforces the size limits: the policy skill at most 80 lines, each other skill at most 60 lines. Byte budgets bound the text that every session loads, because a line limit cannot see a line that grows: `skills/policy/SKILL.md` at most 6,000 bytes (5,756 measured for version 0.4.2), the `description` fields of the seven `epti` skills together at most 1,500 bytes (1,469 measured), and the one `epti-context` description at most 220 bytes (198 measured). A description must be on one line.
 
 When a new word enters a plugin file, the gate fails with "unknown word". Review the word; if it is English or an accepted technical term, add it to `scripts/vocabulary.txt`. `node scripts/check-language.mjs --list-words` prints the current word set.
 

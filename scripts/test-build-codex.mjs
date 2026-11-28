@@ -150,7 +150,7 @@ function listAll(directory) {
     ['build exits 0 (got ' + made.status + ')', made.status === 0],
     ['check after the build exits 0 (got ' + after.status + ')', after.status === 0],
     ['the command reads the session from the host', skill.includes('node "../../../scripts/context-watch.mjs" report --host codex')],
-    ['the session note is present', skill.includes('This host passes no session id to a skill')],
+    ['the session note is present', skill.includes('exact CODEX_THREAD_ID') && skill.includes('--transcript to resolve ambiguity')],
     ['no Claude token is left', !/CLAUDE_|\$\{|\/epti-context:/.test(skill)],
   ]);
 }

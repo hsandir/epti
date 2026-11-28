@@ -31,16 +31,21 @@ function parse(line) {
 }
 
 async function firstLine(file) {
-  const stream = fs.createReadStream(file, { encoding: 'utf8', start: 0, end: 4095 });
-  let text = '';
-  for await (const chunk of stream) text += chunk;
-  return text.split('\n').find((line) => line.trim() !== '') ?? '';
+  const stream = fs.createReadStream(file, { encoding: 'utf8' });
+  const lines = readline.createInterface({ input: stream, crlfDelay: Infinity });
+  try {
+    for await (const line of lines) if (line.trim()) return line;
+    return '';
+  } finally {
+    lines.close();
+    stream.destroy();
+  }
 }
 
 // 'codex' when the file starts with a rollout entry, else 'claude'.
 export async function detectFormat(file) {
-  const head = await firstLine(file);
-  return /^\{"timestamp":"[^"]*",("ordinal":\d+,)?"type":"[a-z_]+","payload":/.test(head) ? 'codex' : 'claude';
+  const head = parse(await firstLine(file));
+  return head?.payload && typeof head.timestamp === 'string' && typeof head.type === 'string' ? 'codex' : 'claude';
 }
 
 function sizeOf(value) {
@@ -113,13 +118,13 @@ export async function readClaude(file, { light = false, deadline = Infinity } = 
     const id = String(message.id ?? 'line-' + count);
     if (seen.has(id)) continue;
     seen.add(id);
-    const parts = claudeParts(message.usage);
+    const parts = claudeParts(message.usage, message.model);
     if (pending !== null) {
       pending.base = parts.context;
       pending = null;
       collecting = false;
     }
-    if (!light) session.requests.push({ ts: String(entry.timestamp ?? ''), ...parts });
+    if (!light) session.requests.push({ ts: String(entry.timestamp ?? ''), model: message.model, ...parts });
   }
   return session;
 }
@@ -138,7 +143,7 @@ export async function readCodex(file, { light = false, deadline = Infinity } = {
       lines.close();
       throw new TimeBudgetExceeded('time budget exceeded');
     }
-    const type = CODEX_TYPE.exec(line.slice(0, 200))?.[1];
+    const type = CODEX_TYPE.exec(line.slice(0, 200))?.[1] ?? parse(line)?.type;
     if (type === 'session_meta') {
       if (session.rootId !== null) continue;
       const entry = parse(line);

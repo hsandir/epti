@@ -40,7 +40,7 @@ const checkOnly = process.argv.includes('--check');
 const PATH_NOTE = 'Paths in this skill are relative to the directory that holds this SKILL.md.';
 const PROFILE_NOTE = 'This host offers no plugin settings, so the configured default profile is always `auto`.';
 const E2E_NOTE = 'This host offers no plugin settings, so the configured E2E gate is always `auto`.';
-const SESSION_NOTE = 'This host passes no session id to a skill, so the script reads the newest root session of the current working directory.';
+const SESSION_NOTE = 'The script selects the exact CODEX_THREAD_ID in the current project, or its only candidate when no thread id is set. Use --transcript to resolve ambiguity.';
 
 // Each entry: [text in the source, text in the Codex copy, note placed under the top heading].
 const SHARED_REPLACEMENTS = [

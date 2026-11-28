@@ -18,6 +18,7 @@ accepted
 accepting
 accepts
 access
+accesses
 accessibility
 accessible
 accidental
@@ -257,6 +258,7 @@ attests
 attributable
 attribute
 attributed
+attributes
 attributing
 audience
 audiences
@@ -280,12 +282,15 @@ authorizer
 authors
 authorship
 auto
+automated
 automatic
 automatically
 automation
 autonomous
 availability
 available
+average
+averages
 avoid
 avoided
 avoids
@@ -420,6 +425,7 @@ bundle
 bundled
 burden
 burst
+bursts
 business
 but
 button
@@ -531,6 +537,7 @@ chunk
 ci
 circuit
 circular
+citation
 cite
 cited
 cites
@@ -580,6 +587,7 @@ collapse
 collected
 collecting
 collection
+collide
 collides
 colliding
 column
@@ -935,6 +943,7 @@ designer
 designs
 desktop
 destination
+destroy
 destroys
 destruction
 destructive
@@ -1005,6 +1014,7 @@ dispatch
 display
 displayed
 displays
+disposable
 disposition
 dispositions
 disproportionate
@@ -1140,6 +1150,7 @@ english
 enhancement
 enough
 ensure
+enter
 entered
 enterprise
 enters
@@ -1184,6 +1195,7 @@ establishes
 establishing
 estimate
 estimated
+estimates
 eval
 evals
 evaluate
@@ -1269,6 +1281,7 @@ expiry
 explain
 explained
 explaining
+explains
 explanation
 explanations
 explicit
@@ -1295,6 +1308,7 @@ extract
 extracted
 extraction
 fab
+fable
 fabricate
 fabricated
 fabrication
@@ -1528,6 +1542,7 @@ guidelines
 guides
 hack
 had
+haiku
 hakan
 half
 halts
@@ -2194,6 +2209,7 @@ mutates
 mutation
 mutations
 mvp
+mythos
 naive
 name
 named
@@ -2342,6 +2358,7 @@ operator
 operators
 opposing
 opt
+optimal
 optimization
 optimizations
 optimize
@@ -2349,6 +2366,7 @@ optimized
 option
 optional
 options
+opus
 or
 orchestrated
 orchestration
@@ -2364,6 +2382,7 @@ orientation
 oriented
 origin
 original
+originating
 orphan
 orphaned
 orphans
@@ -2556,6 +2575,7 @@ preconditions
 predates
 predicate
 predicates
+predict
 predictability
 predictable
 predictably
@@ -2582,6 +2602,7 @@ prevention
 prevents
 previous
 previously
+price
 priced
 pricing
 primarily
@@ -2722,6 +2743,7 @@ range
 ranges
 ranking
 rate
+rates
 rather
 ratios
 raw
@@ -2884,6 +2906,7 @@ renaming
 render
 rendered
 rendering
+renders
 reopen
 reopened
 reorder
@@ -3270,6 +3293,7 @@ some
 someone
 something
 sometimes
+sonnet
 soon
 sort
 sorted
@@ -3601,6 +3625,7 @@ trials
 tries
 trigger
 triggered
+triggering
 triggers
 trim
 trip
@@ -3780,6 +3805,7 @@ vice
 view
 viewer
 views
+violate
 violation
 violations
 visibility

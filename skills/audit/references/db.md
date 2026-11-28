@@ -1,8 +1,8 @@
 # Domain: DB - 4 Rules
 
-### DB-01: UUID Primary Key
+### DB-01: Primary Key Contract
 - Severity: HIGH
-- Verify: Primary keys are UUIDs generated at the database layer. Auto-incrementing integer primary keys are forbidden for new tables.
+- Verify: Primary keys preserve uniqueness and match the identity type and generation strategy used by the schema and its callers. Enforce UUIDs when the project requires them.
 
 ### DB-02: Rollback Plan
 - Severity: MEDIUM
