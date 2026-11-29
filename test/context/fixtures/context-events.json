@@ -1,0 +1,135 @@
+{
+  "valid": [
+    {
+      "schema_version": "1",
+      "host": "claude",
+      "session_id": "fixture-session",
+      "stream_id": "fixture-stream",
+      "event_kind": "session_opened",
+      "source_seq": 1
+    },
+    {
+      "schema_version": "1",
+      "host": "claude",
+      "session_id": "fixture-session",
+      "stream_id": "fixture-stream",
+      "event_kind": "model_or_window_changed",
+      "source_seq": 2,
+      "context_limits": {
+        "active_context_tokens": {
+          "value": 123,
+          "status": "estimated"
+        },
+        "threshold_scope": "total"
+      }
+    },
+    {
+      "schema_version": "1",
+      "host": "claude",
+      "session_id": "fixture-session",
+      "stream_id": "fixture-stream",
+      "event_kind": "compaction_completed",
+      "source_seq": 3
+    },
+    {
+      "schema_version": "1",
+      "host": "claude",
+      "session_id": "fixture-session",
+      "stream_id": "fixture-stream",
+      "event_kind": "model_request_started",
+      "source_seq": 4,
+      "request_kind": "sampling",
+      "request_id": "r"
+    },
+    {
+      "schema_version": "1",
+      "host": "claude",
+      "session_id": "fixture-session",
+      "stream_id": "fixture-stream",
+      "event_kind": "model_request_completed",
+      "source_seq": 5,
+      "request_kind": "sampling",
+      "request_id": "r"
+    },
+    {
+      "schema_version": "1",
+      "host": "claude",
+      "session_id": "fixture-session",
+      "stream_id": "fixture-stream",
+      "event_kind": "attachment_observed",
+      "source_seq": 6,
+      "attachment_kind": "instructions",
+      "utf8_bytes": 6
+    },
+    {
+      "schema_version": "1",
+      "host": "claude",
+      "session_id": "fixture-session",
+      "stream_id": "fixture-stream",
+      "event_kind": "coverage_gap",
+      "source_seq": 7
+    },
+    {
+      "schema_version": "1",
+      "host": "claude",
+      "session_id": "fixture-session",
+      "stream_id": "fixture-stream",
+      "event_kind": "session_closed",
+      "source_seq": 8
+    }
+  ],
+  "invalid": [
+    {
+      "schema_version": "2",
+      "host": "claude",
+      "session_id": "fixture-session",
+      "stream_id": "fixture-stream",
+      "event_kind": "compaction_completed"
+    },
+    {
+      "schema_version": "1",
+      "host": "other",
+      "session_id": "fixture-session",
+      "stream_id": "fixture-stream",
+      "event_kind": "compaction_completed"
+    },
+    {
+      "schema_version": "1",
+      "host": "claude",
+      "session_id": "fixture-session",
+      "stream_id": "fixture-stream",
+      "event_kind": "undocumented"
+    },
+    {
+      "schema_version": "1",
+      "host": "claude",
+      "session_id": "fixture-session",
+      "stream_id": "",
+      "event_kind": "compaction_completed"
+    },
+    {
+      "schema_version": "1",
+      "host": "claude",
+      "session_id": "fixture-session",
+      "stream_id": "fixture-stream",
+      "event_kind": "compaction_completed",
+      "source_seq": -1
+    },
+    {
+      "schema_version": "1",
+      "host": "claude",
+      "session_id": "fixture-session",
+      "stream_id": "fixture-stream",
+      "event_kind": "model_request_started",
+      "request_kind": "sampling"
+    },
+    {
+      "schema_version": "1",
+      "host": "claude",
+      "session_id": "fixture-session",
+      "stream_id": "fixture-stream",
+      "event_kind": "attachment_observed",
+      "utf8_bytes": 3
+    }
+  ]
+}

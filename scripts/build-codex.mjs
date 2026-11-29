@@ -40,7 +40,7 @@ const checkOnly = process.argv.includes('--check');
 const PATH_NOTE = 'Paths in this skill are relative to the directory that holds this SKILL.md.';
 const PROFILE_NOTE = 'This host offers no plugin settings, so the configured default profile is always `auto`.';
 const E2E_NOTE = 'This host offers no plugin settings, so the configured E2E gate is always `auto`.';
-const SESSION_NOTE = 'The script selects the exact CODEX_THREAD_ID in the current project, or its only candidate when no thread id is set. Use --transcript to resolve ambiguity.';
+
 
 // Each entry: [text in the source, text in the Codex copy, note placed under the top heading].
 const SHARED_REPLACEMENTS = [
@@ -67,7 +67,9 @@ const TARGETS = [
     source: 'epti-context/skills',
     output: 'epti-context/codex/skills',
     replacements: [
-      [' --session ${CLAUDE_SESSION_ID}', ' --host codex', SESSION_NOTE],
+      ['Expand the script to its absolute plugin path.', 'Expand the script to an absolute path from this skill directory.', null],
+      ['--host claude', '--host codex', null],
+      ['${CLAUDE_PLUGIN_ROOT}/runtime/', '../../../runtime/', null],
       ['${CLAUDE_PLUGIN_ROOT}/scripts/', '../../../scripts/', PATH_NOTE],
       ['${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json', '../../../.codex-plugin/plugin.json', PATH_NOTE],
       ...SHARED_REPLACEMENTS,
@@ -75,13 +77,16 @@ const TARGETS = [
   },
 ];
 
+import { createHash } from 'node:crypto';
+
 const LEFTOVER = [/\$\{/, /CLAUDE_/, /user_config/, /\/epti:/, /\/epti-context:/];
 
 function listFiles(directory, found = []) {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
     const full = path.join(directory, entry.name);
     if (entry.isDirectory()) listFiles(full, found);
-    else found.push(full);
+    else if (entry.isFile()) found.push(full);
+    else refuse('unexpected source file type: '+full);
   }
   return found;
 }
@@ -120,110 +125,185 @@ function build(target) {
 }
 
 function refuse(message) {
-  console.error('refused: ' + message + '; nothing was written or removed');
-  process.exit(2);
+  throw Object.assign(new Error(message), { exitCode: 2 });
 }
 
-function relativeName(target, full) {
-  return target.output + '/' + path.relative(path.join(root, target.output), full).split(path.sep).join('/');
-}
+const transaction = path.join(root, '.epti-codex-transaction');
+const hash = data => createHash('sha256').update(data).digest('hex');
+const stat = file => fs.lstatSync(file, {throwIfNoEntry:false});
 
-// Every directory from the plugin root down to the output directory must be a real directory at
-// its expected place, never a link.
-function checkOutputLocation(target) {
-  const realRoot = fs.realpathSync.native(root);
-  const parts = target.output.split('/');
-  for (let depth = 1; depth <= parts.length; depth += 1) {
-    const name = parts.slice(0, depth).join('/');
-    const directory = path.join(root, ...parts.slice(0, depth));
-    const stat = fs.lstatSync(directory, { throwIfNoEntry: false });
-    if (stat === undefined) continue;
-    if (stat.isSymbolicLink() || !stat.isDirectory()) refuse(name + ' is not a plain directory');
-    const wanted = path.join(realRoot, ...parts.slice(0, depth));
-    if (path.relative(wanted, fs.realpathSync.native(directory)) !== '') refuse(name + ' does not resolve to ' + wanted);
+function plainDirectory(directory) {
+  let parent = root;
+  for (const component of path.relative(root, directory).split(path.sep)) {
+    parent = path.join(parent, component);
+    const entry = stat(parent);
+    if (entry && (!entry.isDirectory() || path.relative(fs.realpathSync.native(parent),
+        path.join(fs.realpathSync.native(root),path.relative(root,parent))) !== '')) refuse('unsafe directory: '+parent);
   }
 }
 
-// Lists an output directory. Refuses on any entry that is not a plain file or directory.
-function listOutput(target) {
-  const outputDir = path.join(root, target.output);
-  const files = [];
-  const directories = [];
-  if (!fs.existsSync(outputDir)) return { files, directories };
-  const walk = (directory) => {
-    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-      const full = path.join(directory, entry.name);
+function inventory(directory) {
+  plainDirectory(directory);
+  if (!stat(directory)) return null;
+  const tree = new Map();
+  function walk(dir) {
+    for (const entry of fs.readdirSync(dir,{withFileTypes:true})) {
+      const file = path.join(dir,entry.name);
+      const name = path.relative(directory,file).split(path.sep).join('/');
       if (entry.isDirectory()) {
-        directories.push(full);
-        walk(full);
-      } else if (entry.isFile()) files.push(full);
-      else refuse(relativeName(target, full) + ' is not a plain file or directory');
+        tree.set(name,'directory');
+        walk(file);
+      } else if (entry.isFile()) tree.set(name,hash(fs.readFileSync(file)));
+      else refuse('unexpected file type: '+file);
     }
-  };
-  walk(outputDir);
-  return { files, directories };
+  }
+  walk(directory);
+  return tree;
 }
 
-function insideOutput(target, full) {
-  const relative = path.relative(path.join(root, target.output), full);
-  return relative !== '' && !relative.startsWith('..') && !path.isAbsolute(relative);
+function fingerprint(tree) {
+  if (tree === null) return null;
+  return hash(JSON.stringify([...tree].sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0)));
 }
 
-let built;
-try {
-  built = TARGETS.map((target) => ({ target, expected: build(target) }));
-} catch (error) {
-  console.error('build error: ' + error.message);
-  process.exit(1);
-}
-for (const { target } of built) checkOutputLocation(target);
-const plans = built.map((entry) => ({ ...entry, present: listOutput(entry.target) }));
-
-if (checkOnly) {
+function plan(target) {
+  plainDirectory(path.join(root,target.source));
+  const files = build(target);
+  const expected = new Map();
+  for (const [file,text] of files) {
+    expected.set(file, hash(text));
+    let dir = path.posix.dirname(file);
+    while (dir !== '.') {
+      expected.set(dir,'directory');
+      dir = path.posix.dirname(dir);
+    }
+  }
+  const current = inventory(path.join(root,target.output));
   const problems = [];
-  for (const { target, expected, present } of plans) {
-    const outputDir = path.join(root, target.output);
-    const actual = present.files.map((full) => path.relative(outputDir, full).split(path.sep).join('/'));
-    for (const relative of actual) {
-      if (!expected.has(relative)) problems.push('extra: ' + target.output + '/' + relative);
-    }
-    for (const [relative, text] of expected) {
-      const file = path.join(outputDir, relative);
-      if (!fs.existsSync(file)) problems.push('missing: ' + target.output + '/' + relative);
-      else if (fs.readFileSync(file, 'utf8') !== text) problems.push('stale: ' + target.output + '/' + relative);
-    }
+  if (!current) problems.push('missing: '+target.output);
+  for (const [name,type] of expected) {
+    const found = current?.get(name);
+    if (found === type) continue;
+    const reason = !found ? 'missing' : type === 'directory' || found === 'directory' ? 'GENERATED_TYPE_MISMATCH' : 'stale';
+    problems.push(reason+': '+target.output+'/'+name);
   }
-  if (problems.length > 0) {
-    for (const problem of problems) console.error(problem);
-    console.error('FAIL: run node scripts/build-codex.mjs');
-    process.exit(1);
-  }
-  console.log('PASS: ' + plans.map(({ target, expected }) => target.output + ' matches a fresh build (' + expected.size + ' files)').join('; '));
-} else {
-  const summary = [];
-  for (const { target, expected, present } of plans) {
-    const outputDir = path.join(root, target.output);
-    for (const [relative, text] of expected) {
-      const file = path.join(outputDir, relative);
-      fs.mkdirSync(path.dirname(file), { recursive: true });
-      fs.writeFileSync(file, text);
-    }
-    let removed = 0;
-    for (const full of present.files) {
-      const relative = path.relative(outputDir, full).split(path.sep).join('/');
-      if (expected.has(relative)) continue;
-      if (!insideOutput(target, full)) refuse(full + ' is outside ' + target.output);
-      fs.unlinkSync(full);
-      removed += 1;
-      console.log('removed stale generated file ' + relativeName(target, full));
-    }
-    const deepestFirst = [...present.directories].sort((a, b) => b.split(path.sep).length - a.split(path.sep).length);
-    for (const directory of deepestFirst) {
-      if (!insideOutput(target, directory) || fs.readdirSync(directory).length > 0) continue;
-      fs.rmdirSync(directory);
-      console.log('removed empty directory ' + relativeName(target, directory));
-    }
-    summary.push(target.output + ' (' + expected.size + ' files, ' + removed + ' stale removed)');
-  }
-  console.log('built ' + summary.join('; '));
+  for (const name of current?.keys() ?? []) if (!expected.has(name)) problems.push('extra: '+target.output+'/'+name);
+  return {target, files, expected, problems, previous:fingerprint(current), next:fingerprint(expected)};
 }
+
+function metadata(file) {
+  const entry = stat(file);
+  if (!entry?.isFile() || entry.size > 4096) refuse('invalid generation metadata: '+file);
+  return JSON.parse(fs.readFileSync(file,'utf8'));
+}
+
+function liveOwner(pid) {
+  if (!Number.isSafeInteger(pid) || pid < 1) refuse('invalid generation owner');
+  try { process.kill(pid,0); return true; }
+  catch (error) { if (error.code === 'ESRCH') return false; throw error; }
+}
+
+function publish(resuming) {
+  plainDirectory(transaction);
+  const journal = metadata(path.join(transaction,'generation.json'));
+  if (journal.tool !== 'epti-codex-skills-v1' || journal.outputs?.length !== TARGETS.length) refuse('unknown build generation');
+  const names = fs.readdirSync(transaction);
+  const leases = names.filter(n => /^owner-[1-9][0-9]*\.json$/.test(n)).length;
+  const owned = new Set(['generation.json']);
+  let owner = journal.pid;
+  for (let i=1;i<=leases;i++) {
+    const lease = 'owner-'+i+'.json';
+    owner = metadata(path.join(transaction,lease));
+    owned.add(lease);
+  }
+  if (resuming && liveOwner(owner)) refuse('another build owns the generation');
+  const states = TARGETS.map(({output},i) => {
+    const previous = path.join(transaction,'old-'+i);
+    const staged = path.join(transaction,'new-'+i);
+    owned.add('old-'+i); owned.add('new-'+i);
+    const manifest = journal.outputs[i];
+    if (manifest.output !== output || !/^[0-9a-f]{64}$/.test(manifest.next) ||
+        manifest.previous !== null && !/^[0-9a-f]{64}$/.test(manifest.previous)) refuse('invalid output manifest');
+    const dest = path.join(root,output);
+    const old = fingerprint(inventory(previous));
+    const candidate = fingerprint(inventory(staged));
+    const current = fingerprint(inventory(dest));
+    // Three crash boundaries: before moving the old tree, between renames, or after publication.
+    const ready = candidate === manifest.next && old === null && current === manifest.previous;
+    const moved = candidate === manifest.next && old === manifest.previous && current === null;
+    const done = candidate === null && old === manifest.previous && current === manifest.next;
+    if (!ready && !moved && !done) refuse('unrecognized or modified generation for '+output);
+    return {previous,staged,dest,backup:ready && current !== null,install:!done,manifest};
+  });
+  if (names.some(name=>!owned.has(name))) refuse('unowned entry in build transaction');
+  if (resuming) {
+    const lease = 'owner-'+(leases+1)+'.json';
+    fs.writeFileSync(path.join(transaction,lease),JSON.stringify(process.pid),{flag:'wx'});
+    owned.add(lease);
+  }
+  for (const s of states) {
+    fs.mkdirSync(path.dirname(s.dest),{recursive:true});
+    if (s.backup) fs.renameSync(s.dest,s.previous);
+    if (s.install) fs.renameSync(s.staged,s.dest);
+  }
+  if (fs.readdirSync(transaction).some(name=>!owned.has(name))) refuse('unowned entry in build transaction');
+  for (const s of states) {
+    if (fingerprint(inventory(s.dest)) !== s.manifest.next ||
+        fingerprint(inventory(s.previous)) !== s.manifest.previous) refuse('generation verification failed');
+  }
+  // Detach the verified journal and backups before cleanup so an interrupted cleanup cannot mix generations.
+  const cleanup = fs.mkdtempSync(path.join(root,'.epti-codex-clean-'));
+  fs.renameSync(transaction,path.join(cleanup,'verified'));
+  fs.rmSync(cleanup,{recursive:true});
+}
+
+function run() {
+  if (stat(transaction)) {
+    if (checkOnly) throw new Error('INCOMPLETE_GENERATION');
+    publish(true);
+  }
+  const plans = TARGETS.map(plan);
+  const problems = plans.flatMap(p=>p.problems);
+  if (checkOnly) {
+    if (stat(transaction)) throw new Error('INCOMPLETE_GENERATION');
+    if (problems.length) throw new Error(problems.join('\n'));
+    console.log('PASS: Codex skills match a fresh build');
+    return;
+  }
+  if (problems.length) {
+    const stage = fs.mkdtempSync(path.join(root,'.epti-codex-stage-'));
+    const owned = new Map();
+    try {
+      for (const [index,p] of plans.entries()) {
+        const name = 'new-'+index;
+        owned.set(name,'directory');
+        for (const [relative,type] of p.expected) owned.set(name+'/'+relative,type);
+        const dir = path.join(stage,name);
+        fs.mkdirSync(dir);
+        for (const [name,text] of p.files) {
+          const file = path.join(dir,name);
+          fs.mkdirSync(path.dirname(file),{recursive:true});
+          fs.writeFileSync(file,text,{flag:'wx'});
+        }
+        if (fingerprint(inventory(dir)) !== p.next) throw new Error('invalid staged generation');
+      }
+      const outputs = plans.map(p=>({output:p.target.output,previous:p.previous,next:p.next}));
+      const manifest = JSON.stringify({tool:'epti-codex-skills-v1',pid:process.pid,outputs});
+      owned.set('generation.json',hash(manifest));
+      fs.writeFileSync(path.join(stage,'generation.json'),manifest,{flag:'wx'});
+      if (stat(transaction)) refuse('another build owns the generation');
+      fs.renameSync(stage,transaction);
+    } finally {
+      if (stat(stage)) {
+        const actual = inventory(stage);
+        if ([...actual].some(([name,type])=>owned.get(name)!==type)) refuse('unowned entry in private staging directory');
+        fs.rmSync(stage,{recursive:true});
+      }
+    }
+    publish(false);
+  }
+  console.log('built '+plans.map(p=>p.target.output+' ('+p.files.size+' files)').join('; '));
+}
+
+try { run(); }
+catch (error) { console.error('build error: '+error.message); process.exitCode=error.exitCode ?? 1; }

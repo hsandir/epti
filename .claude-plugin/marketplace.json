@@ -1,5 +1,5 @@
 {
-  "name": "epti",
+  "name": "epti-v2",
   "owner": {
     "name": "Hakan Sandir"
   },
@@ -14,8 +14,8 @@
     },
     {
       "name": "epti-context",
-      "source": "./epti-context",
-      "description": "EPTI-Context, the context monitor for Enterprise Phase Transition Inspection, reports how much of the window a session uses after compaction. It warns when headroom shrinks and compares compaction points using local token counts."
+      "source": "./packages/epti-context-claude",
+      "description": "Local measurements and compaction history for an explicitly selected session."
     }
   ]
 }

@@ -1,0 +1,33 @@
+{
+  "version": "1",
+  "tokenizer": {
+    "name": "tiktoken",
+    "version": "0.12.0",
+    "encodings": {
+      "o200k_base": "446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d",
+      "cl100k_base": "223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7"
+    }
+  },
+  "entries": [
+    {
+      "component": "context.skill.description",
+      "sourceRef": "88adcf35af53611e81d73fbcfd7dbcdb5bb77e0ff838c7d943b94be770c526ed",
+      "bytes": 78,
+      "version": "tiktoken-0.12.0",
+      "counts": {
+        "o200k_base": 15,
+        "cl100k_base": 15
+      }
+    },
+    {
+      "component": "context.skill.body",
+      "sourceRef": "3dc7c5242dd0f17f18d8a7f81f75e7bf8259b492e7e6f1ba02046806c49f8e9c",
+      "bytes": 490,
+      "version": "tiktoken-0.12.0",
+      "counts": {
+        "o200k_base": 115,
+        "cl100k_base": 116
+      }
+    }
+  ]
+}

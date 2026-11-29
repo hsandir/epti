@@ -2,6 +2,11 @@
 
 Every change to EPTI is recorded here. Versions follow semantic versioning.
 
+## Unreleased - EPTI-Context V2
+
+- Scope the explicit report to selected sources. Separate observed input, active context, threshold scope and estimates. Disable automatic delivery from pre-request SessionStart callbacks.
+- Generate independent Context host packages. Release version and host qualification remain pending.
+
 ## 0.4.2 and EPTI-Context 0.1.1
 
 - Select testing for changes to critical behavior and security for client trust boundaries. Check access control and schema contracts independently of project architecture choices.

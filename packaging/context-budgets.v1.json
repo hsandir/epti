@@ -1,0 +1,16 @@
+{
+  "version": "1",
+  "unit": "refTok",
+  "aggregation": "maximum_per_block",
+  "context_body": {
+    "target": 120,
+    "hard": 144
+  },
+  "normal_model_report": {
+    "target": 384,
+    "max_bytes": 4096
+  },
+  "description": {
+    "scope": "Reported for the cross-package discovery budget. The design sets no standalone description limit."
+  }
+}

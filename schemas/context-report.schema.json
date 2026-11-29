@@ -1,0 +1,724 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Context report page",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "scope_status": {
+      "enum": [
+        "bound",
+        "unbound_local_file"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "selected_file"
+        },
+        "selected_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "read_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "coverage": {
+          "enum": [
+            "observed",
+            "partial"
+          ]
+        },
+        "boundary_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "event_interval": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "since",
+            "until"
+          ],
+          "properties": {
+            "since": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "until": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "selected_count",
+        "read_count",
+        "coverage",
+        "boundary_count"
+      ]
+    },
+    "automation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "unqualified"
+        },
+        "reason": {
+          "const": "PRE_REQUEST_CALLBACK"
+        }
+      },
+      "required": [
+        "status",
+        "reason"
+      ]
+    },
+    "output_destination": {
+      "enum": [
+        "unknown",
+        "local_terminal",
+        "model_visible_tool",
+        "local_user_ui"
+      ]
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "boundary"
+              },
+              "source": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "number": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "time": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "trigger": {
+                "enum": [
+                  "auto",
+                  "manual",
+                  "idle",
+                  "unknown"
+                ]
+              },
+              "pre_input_tokens": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "summary_tokens": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "base_input_tokens": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": [
+                      "number",
+                      "string",
+                      "null",
+                      "boolean"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "observed",
+                      "estimated",
+                      "partial",
+                      "inconsistent",
+                      "unavailable",
+                      "pending"
+                    ]
+                  },
+                  "reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "status",
+                  "reason"
+                ]
+              },
+              "input_base_headroom": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": [
+                      "number",
+                      "string",
+                      "null",
+                      "boolean"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "observed",
+                      "estimated",
+                      "partial",
+                      "inconsistent",
+                      "unavailable",
+                      "pending"
+                    ]
+                  },
+                  "reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "status",
+                  "reason"
+                ]
+              },
+              "full_active_headroom": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": [
+                      "number",
+                      "string",
+                      "null",
+                      "boolean"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "observed",
+                      "estimated",
+                      "partial",
+                      "inconsistent",
+                      "unavailable",
+                      "pending"
+                    ]
+                  },
+                  "reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "status",
+                  "reason"
+                ]
+              },
+              "growth": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "scope_threshold_remaining": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": [
+                      "number",
+                      "string",
+                      "null",
+                      "boolean"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "observed",
+                      "estimated",
+                      "partial",
+                      "inconsistent",
+                      "unavailable",
+                      "pending"
+                    ]
+                  },
+                  "reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "status",
+                  "reason"
+                ]
+              },
+              "buffered_scope_remaining": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": [
+                      "number",
+                      "string",
+                      "null",
+                      "boolean"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "observed",
+                      "estimated",
+                      "partial",
+                      "inconsistent",
+                      "unavailable",
+                      "pending"
+                    ]
+                  },
+                  "reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "status",
+                  "reason"
+                ]
+              },
+              "context_limits": {
+                "type": "object"
+              },
+              "scenario_window": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "scenario_input_base_headroom": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "boundary_ref": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "first_request_ref": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "first_comparable_boundary_ref": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "model_epoch": {
+                "type": [
+                  "integer",
+                  "string",
+                  "null"
+                ]
+              },
+              "window_epoch": {
+                "type": [
+                  "integer",
+                  "string",
+                  "null"
+                ]
+              },
+              "growth_reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "source",
+              "number",
+              "time",
+              "trigger",
+              "pre_input_tokens",
+              "summary_tokens",
+              "base_input_tokens",
+              "growth",
+              "input_base_headroom",
+              "full_active_headroom"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "source"
+              },
+              "data": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "number": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "host": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "coverage": {
+                    "type": "string"
+                  },
+                  "reasons": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "watermark_seq": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "lifecycle": {
+                    "type": "string"
+                  },
+                  "bytes_read": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "request_samples": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "observed_window_tokens": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "number",
+                  "host",
+                  "coverage",
+                  "reasons",
+                  "watermark_seq",
+                  "lifecycle",
+                  "bytes_read",
+                  "request_samples"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "data"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "usage"
+              },
+              "data": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "source": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "unit": {
+                    "const": "tokens"
+                  },
+                  "scope": {
+                    "const": "selected_request_samples"
+                  },
+                  "samples": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "input_samples": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "output_samples": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "input_tokens": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "output_tokens": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "source",
+                  "unit",
+                  "scope",
+                  "samples",
+                  "input_samples",
+                  "output_samples",
+                  "input_tokens",
+                  "output_tokens"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "data"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "attachment"
+              },
+              "data": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "bytes": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "estimated_tokens": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "method": {
+                    "const": "bytes_divided_by_four"
+                  }
+                },
+                "required": [
+                  "type",
+                  "count",
+                  "bytes",
+                  "estimated_tokens",
+                  "method"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "data"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "footprint"
+              },
+              "data": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "kind",
+              "data"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "comparison"
+              },
+              "data": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "kind",
+              "data"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "interpretation"
+              },
+              "data": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "kind",
+              "data"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "obligation"
+              },
+              "data": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "kind",
+              "data"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "data"
+            ],
+            "properties": {
+              "kind": {
+                "const": "pricing"
+              },
+              "data": {
+                "type": "object"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "data"
+            ],
+            "properties": {
+              "kind": {
+                "const": "host_usage"
+              },
+              "data": {
+                "type": "object"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "data"
+            ],
+            "properties": {
+              "kind": {
+                "const": "summary"
+              },
+              "data": {
+                "type": "object"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "next_cursor": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "next_check": {
+      "type": "string"
+    },
+    "continuity": {
+      "type": "object"
+    },
+    "measurement_overhead_bytes": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "schema_version",
+    "scope_status",
+    "source",
+    "automation",
+    "output_destination",
+    "records",
+    "next_cursor",
+    "next_check"
+  ]
+}

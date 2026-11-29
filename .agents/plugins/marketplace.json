@@ -1,5 +1,5 @@
 {
-  "name": "epti",
+  "name": "epti-v2",
   "interface": {
     "displayName": "EPTI - Enterprise Phase Transition Inspection"
   },
@@ -20,7 +20,7 @@
       "name": "epti-context",
       "source": {
         "source": "local",
-        "path": "./epti-context"
+        "path": "./packages/epti-context-codex"
       },
       "policy": {
         "installation": "AVAILABLE",

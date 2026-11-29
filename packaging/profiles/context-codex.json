@@ -1,0 +1,8 @@
+{
+  "product": "epti-context",
+  "host": "codex",
+  "output": "packages/epti-context-codex",
+  "discovery": ".codex-plugin/plugin.json",
+  "skillSource": "epti-context/codex/skills/context/SKILL.md",
+  "hooks": "hooks/codex-hooks.json"
+}

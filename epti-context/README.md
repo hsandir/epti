@@ -1,50 +1,43 @@
-<img src=".claude-plugin/icon.png" alt="EPTI-Context" width="80" height="80">
-
 # EPTI-Context
 
-EPTI-Context is the independent context monitor in the [Enterprise Phase Transition Inspection (EPTI)](../README.md) project. After a host compacts a long session, the first request shows how much history and instruction text still occupies the window. Use the warning to spot a growing base and the report to compare the cost of compaction points. Version 0.1.1 supports Claude Code and Codex.
+Read the compaction history and token measurements of a selected session. Use the Context skill in Claude Code or Codex, or run the script with Node 24 from the project working directory. The two installable host packages each contain their own runtime and skill. This V2 copy is under development.
 
-## Install
-
+```sh
+node "/absolute/plugin/path/scripts/context-watch.mjs" report --transcript "/selected/session.jsonl"
+node "/absolute/plugin/path/runtime/context-watch.mjs" report --transcript "/selected/session.jsonl" --view model --format json
 ```
-/plugin install epti-context --marketplace hsandir/epti
-```
 
-For a local install, add this folder's parent as a marketplace: `claude plugin marketplace add <path to the epti folder>`.
+From a local checkout, add the V2 marketplace and install `epti-context@epti-v2`. For Claude Code, use `/plugin marketplace add <path-to-v2>` then `/plugin install epti-context@epti-v2`. For Codex, use `codex plugin marketplace add <path-to-v2>` then `codex plugin add epti-context@epti-v2`.
 
-## What it does
+Select a file you have permission to read. Without a qualified host index, a session ID alone yields SESSION_UNAVAILABLE. A file without project identity is marked unbound_local_file. Comparing files requires a matching project binding.
 
-| Part | When it runs | What it does |
-| --- | --- | --- |
-| One hook | After each compaction (the session start event with source `compact`) | Prints one line only when the base after compaction leaves less than 50 percent of the window, or grew more than 15 percent since the first compaction of the session. Otherwise it prints nothing. |
-| `/epti-context:context` (Codex: `$epti-context:context`) | Only on request | Prints a report: compaction history, a threshold comparison across the sessions of this project, the base breakdown after the last compaction, and recommendations of the form "turn off X ~ N tokens". It applies none of them. |
+| Option | Behavior |
+| --- | --- |
+| --host claude or --host codex | Require a matching format. Use --session ID to check identity. |
+| --compare --transcript A --transcript B | Compare only selected sessions. An authorized host index can supply files for --compare --project ROOT. |
+| --since TIME and --until TIME | Select event times. File modification time has no effect on this interval. |
+| --periods label=TIME,... | Name time periods in an explicit comparison. Workload and model mix can differ. |
+| --window N | Show an input headroom scenario using a positive integer window. |
+| --floor N | Minimum estimated attachment size to display. Estimates use bytes divided by four. |
+| --footprint epti | Show packaged text size and qualified observations. Shipped bytes alone cannot establish actual delivery or cost. |
+| --continuity ID | Read a limited view when a trusted adapter supplies a current scoped grant. --task-revision, --scope, --scope-revision and --projection select authorized data. |
+| --view model or --view full | Select a small model page or local detail. The skill output is visible to the model. Unknown recipients receive redacted output. |
+| --format json and --cursor TOKEN | Return a structured page. Repeat the same selection for another page. A changed source invalidates the cursor. |
 
-The base is the context of the first request after a compaction. The host fires the hook before that request, so the line describes the compactions before the newest one.
+A compaction event, summary size, first eligible request input and full active context represent different observations. Missing request-start evidence prevents attributing a completion to a compaction. A confirmed zero remains zero. Input-equivalent estimates require matching tariff and usage fields.
 
-## What it runs and reads
+SessionStart precedes the first eligible request. Both shipped host profiles disable automatic delivery. The explicit report works independently. No background service polls the session. An explicit invocation starts one bounded worker.
 
-- It runs one Node script, `scripts/context-watch.mjs`, with its helpers in `scripts/lib/`. It has no dependencies and starts no other program.
-- The hook reads the hook input the host passes on standard input and the session transcript file named there (`transcript_path`).
-- The report reads the transcript files of the current project: under `~/.claude/projects/<project>/` on Claude Code (or `CLAUDE_CONFIG_DIR`), and under `~/.codex/sessions/` on Codex (or `CODEX_HOME`), modified in the last 14 days unless `--since` says otherwise.
-- From those files it keeps only model identifiers, entry types, time stamps, request ids, token counts, compaction numbers, attachment sizes, file paths of attached instruction files, and skill and hook names. Message text is measured as a byte count and never kept, printed, or sent.
-- It reads the environment variable `CLAUDE_CODE_AUTO_COMPACT_WINDOW` to know the window on Claude Code. On Codex it uses the window the rollout records. With no known window it omits headroom and still reports measured growth.
+From the repository root, run `node scripts/build-codex.mjs`, then `node scripts/build-context-packages.mjs`. Verify with `node scripts/build-context-packages.mjs --check` and `node epti-context/scripts/test-context-watch.mjs`. See [privacy](PRIVACY.md).
 
-## What it does not do
+## Qualification
 
-- It makes no network request and writes no file. Claude Code adds the printed hook warning to model context.
-- It changes no setting, no environment variable, and no configuration of either host.
-- It never blocks a session: any error, a missing or unreadable transcript, or a run over 20 seconds prints nothing and exits 0.
+| Host and surface | Evidence in this development copy |
+| --- | --- |
+| Windows, Node 24.15.0, Codex CLI 0.172.0 | The local package was installed and enabled. The installed report read an exact selected live Codex session and returned numeric latest and cumulative observations. Unrecognized event types left coverage partial. The observed session had no compaction. |
+| Claude Code on Windows | Strict directory validation and synthetic Claude JSONL fixtures. Live host invocation and post-compaction measurement remain unqualified. |
+| Automatic warning on either host | Disabled. No qualified native first-request, recipient and atomic delivery contract. |
+| Read-only continuity | Local tests cover a trusted adapter, successful and revoked grants, unavailable sources and bounded pages. The independent main V2 plugin and real host grant provider are pending. |
+| Other operating systems, workload cost and task outcomes | No live qualification or comparative user study in this run. |
 
-## Host notes
-
-- Claude Code reads `hooks/hooks.json`. Codex reads `hooks/codex-hooks.json`, named in `.codex-plugin/plugin.json`; it runs the same script. Codex asks you to review and trust a plugin hook before it runs.
-- Codex records no cost weights and no attachment sizes, so on Codex the cost per request and the base breakdown are reported as `inconclusive`.
-- Units use the recorded model and standard input-equivalent rates. Cache reads use 0.025, 0.05 or 0.10 according to the model. Unknown or mixed models leave the corresponding estimate unavailable. Only compactions with an observed following request enter the burst average. Observed averages do not predict savings from changing a threshold. [Model pricing](https://platform.claude.com/docs/en/about-claude/pricing)
-
-## Tests
-
-`node scripts/test-context-watch.mjs` runs the tests on synthetic fixtures under `test/fixtures/`, which hold numbers only.
-
-## Privacy
-
-See `PRIVACY.md`.
+The pre-release package version is 0.2.0-dev.1. Installation from the local V2 marketplace is independent of GitHub or a directory submission.

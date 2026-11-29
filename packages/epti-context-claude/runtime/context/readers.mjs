@@ -1,0 +1,544 @@
+import { createHash } from 'node:crypto';
+import { isAbsolute, relative } from 'node:path';
+import { openSelected, sourceError } from './sources.mjs';
+import { baselineRecord } from './analysis.mjs';
+import { normalizeUsage } from './usage.mjs';
+
+const LINE = 1024 * 1024;
+const MAX_READ = 128 * LINE;
+const PAGE = 1000;
+const ACTIVE = 256;
+const IDS = 4096;
+const retained = 1000;
+const dictionary = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const integer = value => Number.isSafeInteger(value) && value >= 0 ? value : null;
+const string = (value, max = 256) => typeof value === 'string' && value.length > 0 && value.length <= max ? value : null;
+const digest = value => createHash('sha256').update(value).digest('hex');
+const opaque = value => string(value) ? digest(value).slice(0, 24) : null;
+const choice = (value, allowed) => allowed.includes(value) ? value : null;
+function instant(value) {
+  if (!string(value, 40) || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?(?:Z|[+-]\d\d:\d\d)$/.test(value)) return null;
+  const date = Date.parse(value);
+  const day = Date.parse(value.slice(0,10)+'T00:00:00Z');
+  return Number.isFinite(date) && Number.isFinite(day) && new Date(day).toISOString().slice(0,10)===value.slice(0,10)
+    ? new Date(date).toISOString() : null;
+}
+const hosts = ['claude', 'codex'];
+const kinds = ['session_opened','model_or_window_changed','compaction_completed','model_request_started',
+  'model_request_completed','attachment_observed','coverage_gap','session_closed'];
+const labels = ['instructions','invoked_skills','compact_summary','file','compact_file_reference','skill_listing',
+  'hook_success','hook_additional_context'];
+const modelLabel = value => string(value,64) && /^(?:claude-(?:opus|sonnet|haiku|fable|mythos)(?:-\d+)+|gpt-[0-9]+(?:\.\d+)?(?:-(?:mini|nano|codex|pro|chat|latest|\d{2,4}))*|o[134](?:-(?:mini|pro|\d{2,4}))*)$/.test(value) ? value : null;
+const numFields = ['full_context_window_limit_tokens','active_context_tokens','prefill_input_tokens',
+  'auto_compact_scope_tokens','auto_compact_scope_limit_tokens','effective_fallback_buffer_tokens','post_turn_compact_threshold_percent'];
+const axes = ['host_build','model_epoch_id','window_epoch_id','host_window_id','baseline_revision'];
+function bindings(source) {
+  const out = {};
+  for (const key of axes) if (key in source) out[key] = opaque(source[key]);
+  if ('host_profile' in source) out.host_profile = choice(source.host_profile,['codex.compaction.3abf3101','claude.qualified.v1']);
+  if ('counting_method' in source) out.counting_method = opaque(source.counting_method);
+  if ('observation_phase' in source) out.observation_phase = choice(source.observation_phase,['request_completed','turn_end','pre_compaction','post_compaction','request_started','model_request_completed']);
+  if ('observation_seq' in source) out.observation_seq = integer(source.observation_seq);
+  return out;
+}
+function limits(source) {
+  if (!dictionary(source)) return null;
+  const out = bindings(source);
+  for (const key of [...numFields,'threshold_scope']) {
+    if (!(key in source)) continue;
+    const field = source[key];
+    const parse = v => key === 'threshold_scope' ? choice(v,['total','body_after_prefix','claude_documented']) :
+      typeof v === 'number' ? v : null;
+    if (!dictionary(field)) out[key] = parse(field);
+    else out[key] = { ...bindings(field), value:parse(field.value),
+      status:choice(field.status,['observed','estimated','pending','partial','unavailable','inconsistent']) ?? 'unavailable' };
+  }
+  return out;
+}
+function attachment(entry) {
+  const type = choice(entry.type,labels);
+  if (!type) return null;
+  const items = type === 'instructions' ? entry.files : type === 'invoked_skills' ? entry.skills : null;
+  if (Array.isArray(items)) {
+    if (!items.every(item => typeof item?.content === 'string')) return null;
+    return {type,bytes:items.reduce((n,item)=>n+Buffer.byteLength(item.content),0)};
+  }
+  if (type === 'instructions' || type === 'invoked_skills') return null;
+  return {type,bytes:Buffer.byteLength(JSON.stringify(entry))};
+}
+const countFields = ['input_tokens','output_tokens','cached_input_tokens','cache_write_input_tokens',
+  'cache_read_input_tokens','cache_creation_input_tokens','reasoning_output_tokens','total_tokens',
+  'inputTokens','outputTokens','cachedInputTokens','cacheReadInputTokens','cacheWriteInputTokens','totalTokens','reasoningOutputTokens'];
+function counters(usage) {
+  if (!dictionary(usage)) return {};
+  const out = {};
+  for (const key of countFields) if (key in usage) out[key] = typeof usage[key] === 'number' ? usage[key] : null;
+  if (dictionary(usage.cache_creation)) {
+    out.cache_creation = {};
+    for (const key of ['ephemeral_1h_input_tokens','ephemeral_5m_input_tokens'])
+      if (key in usage.cache_creation) out.cache_creation[key] = typeof usage.cache_creation[key] === 'number' ? usage.cache_creation[key] : null;
+  }
+  return out;
+}
+function normalize(row) {
+  if (!dictionary(row)) return {kind:'coverage_gap',reason:'SCHEMA_UNSUPPORTED'};
+  const p = dictionary(row.payload) ? row.payload : {};
+  const e = { ts:instant(row.timestamp), seq:integer(row.source_seq ?? row.ordinal), id:opaque(row.event_id),
+    kind:'coverage_gap',reason:'SCHEMA_UNSUPPORTED' };
+  if ('source_seq' in row && e.seq === null || 'ordinal' in row && e.seq === null) return e;
+  if ('event_kind' in row) {
+    if (row.schema_version !== '1' || !hosts.includes(row.host) || !kinds.includes(row.event_kind) ||
+        !string(row.session_id) || !string(row.stream_id)) return e;
+    if (row.event_kind.startsWith('model_request_') && (!string(row.request_id) ||
+        !['sampling','compaction','helper','agent','synthetic','unknown'].includes(row.request_kind))) return e;
+    if (row.event_kind==='attachment_observed' && (!labels.includes(row.attachment_kind) || integer(row.utf8_bytes)===null)) return e;
+    const provenance={schema_version:'1',host_build:opaque(row.host_build),scope_id:opaque(row.scope_id),
+      stream_id:opaque(row.stream_id),source_kind:choice(row.source_kind,['host_event','selected_transcript','host_handle']),
+      source_ref:opaque(row.source_ref)};
+    return {...e, provenance, host:row.host, normalized:true, sid:row.session_id, stream:opaque(row.stream_id), scope:opaque(row.scope_id),
+      cwd:string(row.cwd,4096), kind:row.event_kind, reason:'OBSERVATION_INCOMPLETE',
+      request:opaque(row.request_id), requestKind:choice(row.request_kind,['sampling','compaction','helper','agent','synthetic','unknown']),
+      boundary:opaque(row.boundary_id), started:integer(row.request_started_seq), position:integer(row.followup_position),
+      model:modelLabel(row.model), modelId:opaque(row.model), provider:choice(row.provider,['openai','anthropic','azure']),
+      providerId:opaque(row.provider), tier:choice(row.tier,['standard','priority','batch','flex','default']),
+      method:opaque(row.counting_method), modelEpoch:opaque(row.model_epoch_id), windowEpoch:opaque(row.window_epoch_id),
+      usage:counters(row.usage), usageScope:row.usage_scope===undefined?'per_request':choice(row.usage_scope,['per_request','cumulative','latest_current']), limits:limits(row.context_limits), trigger:choice(row.trigger,['auto','manual','idle']) ?? 'unknown',
+      pre:integer(row.pre_input_tokens), post:integer(row.summary_tokens), item:choice(row.attachment_kind,labels) && integer(row.utf8_bytes)!==null ?
+        {type:row.attachment_kind,bytes:row.utf8_bytes}:null,
+      subagent:row.is_subagent === true };
+  }
+  if (['session_meta','compacted','token_usage_record','event_msg','turn_context','response_item'].includes(row.type)) {
+    if (!dictionary(row.payload)) return e;
+    e.host='codex';
+    if (row.type === 'session_meta') return {...e,kind:'metadata',sid:string(p.id),cwd:string(p.cwd,4096),
+      subagent:p.source==='subagent' || dictionary(p.source) && 'subagent' in p.source};
+    if (row.type === 'compacted') return {...e,kind:'compaction_completed',pre:integer(p.latest_token_usage_record?.usage?.input_tokens)};
+    if (row.type === 'token_usage_record') return {...e,kind:'model_request_completed',thread:string(p.thread_id),
+      request:opaque(p.response_id),usage:counters(p.usage),model:modelLabel(p.model),modelId:opaque(p.model),requestKind:'unknown'};
+    if (row.type === 'event_msg' && p.type === 'token_count' && dictionary(p.info)) {
+      const info=p.info;
+      return {...e,kind:'host_usage',thread:string(p.thread_id),
+        limits:'model_context_window' in info?limits({full_context_window_limit_tokens:info.model_context_window}):null,
+        latest:dictionary(info.last_token_usage)?counters(info.last_token_usage):null,
+        total:dictionary(info.total_token_usage)?counters(info.total_token_usage):null};
+    }
+    if (row.type === 'turn_context') return {...e,kind:'model_or_window_changed',model:modelLabel(p.model),modelId:opaque(p.model)};
+    return {...e,kind:'ignore'};
+  }
+  if (['system','assistant','attachment','user','progress','summary','file-history-snapshot','queue-operation','last-prompt'].includes(row.type)) {
+    Object.assign(e,{host:'claude',sid:string(row.sessionId),cwd:string(row.cwd,4096),id:opaque(row.uuid)});
+    if (row.isSidechain === true) return {...e,kind:'sidechain'};
+    if (row.type === 'system' && row.subtype === 'compact_boundary') {
+      const m=row.compactMetadata;
+      if (m != null && !dictionary(m)) return e;
+      return {...e,kind:'compaction_completed',boundary:opaque(row.uuid),trigger:choice(m?.trigger,['auto','manual','idle']) ?? 'unknown',
+        pre:integer(m?.preTokens),post:integer(m?.postTokens)};
+    }
+    if (row.type === 'attachment' && dictionary(row.attachment)) return {...e,kind:'attachment_observed',item:attachment(row.attachment)};
+    if (row.type === 'user' && row.isCompactSummary === true) {
+      const content=row.message?.content;
+      return {...e,kind:'attachment_observed',item:typeof content==='string' || Array.isArray(content) ?
+        {type:'compact_summary',bytes:Buffer.byteLength(typeof content==='string'?content:JSON.stringify(content))}:null};
+    }
+    if (row.type === 'assistant' && dictionary(row.message)) {
+      const m=row.message;
+      if (typeof m.model === 'string' && m.model.includes('synthetic')) return {...e,kind:'ignore'};
+      return {...e,kind:'model_request_completed',request:opaque(m.id),usage:counters(m.usage),model:modelLabel(m.model),
+        modelId:opaque(m.model),requestKind:'unknown'};
+    }
+    if (row.type==='assistant' || row.type==='attachment') return e;
+    return {...e,kind:'ignore'};
+  }
+  return e;
+}
+
+
+function emptySession(offset) {
+  return {format:null,rootId:null,cwd:null,subagent:false,window:null,hostUsage:{latest_current:null,cumulative:null},requests:[],requestCount:0,
+    boundaries:[],boundaryCount:0,boundaryOffset:offset,baseItems:[],sourceDigest:null,bytesRead:0,
+    coverage:{status:'complete_through_watermark',reason:null,reasons:[],watermark_seq:null,lifecycle:'unknown',sequence:null}};
+}
+function reducer(s, options) {
+  const cv=s.coverage;
+  const active=new Map(), seen=new Map(), pending=new Map();
+  const sequenceHistory=new Map();
+  const baselines=new Map();
+  let baselineLimit=false;
+  function retainPriorBase() {
+    if (!current || current.number>s.boundaryOffset || current.baseStatus!=='observed') return;
+    const record=baselineRecord(s,current);
+    if (!record || baselines.has(record.key)) return;
+    if (baselines.size===128) baselineLimit=true;
+    else baselines.set(record.key,record);
+  }
+  // Evicted identity hashes can only suppress an ambiguous observation, never create a count.
+  const retired=new Uint8Array(256*1024);
+  function retiredIdentity(key,insert) {
+    const hash=createHash('sha256').update(key).digest();
+    let possiblySeen=true;
+    for (let i=0;i<4;i++) {
+      const bit=hash.readUInt32LE(4*i)%(retired.length*8), mask=1<<(bit%8);
+      if (!(retired[bit>>>3]&mask)) possiblySeen=false;
+      if (insert) retired[bit>>>3]|=mask;
+    }
+    return possiblySeen;
+  }
+  let current=null, first=null, collecting=false, stream=null, scope=null, previous=null, continuous=true;
+  let modelRevision=0, windowRevision=0, config={}, modelBinding=null, windowBinding=null;
+
+  function note(reason,status='partial') {
+    if (!cv.reasons.includes(reason)) cv.reasons.push(reason);
+    cv.reason ??= reason;
+    if (cv.status!=='inconsistent') cv.status=status;
+  }
+  function invalidate(b,reason,status='partial') {
+    if (!b) return;
+    b.base=null; b.baseReason=reason; b.baseStatus=status; b.followups=[]; b.bindingIncomplete=true;
+  }
+  function gap(reason) {
+    note(reason); continuous=false;
+    config={};modelBinding=windowBinding=s.window=null;
+    s.hostUsage={latest_current:null,cumulative:null};
+    if (current) {
+      if (current.baseStatus!=='observed') invalidate(current,reason);
+      else current.burstIncomplete=true;
+    }
+  }
+  function conflict(prior) {
+    note('CONFLICTING_RECORD','inconsistent');
+    invalidate(prior?.boundary,'CONFLICTING_RECORD','inconsistent');
+    invalidate(current,'CONFLICTING_RECORD','inconsistent');
+    if (prior?.request) {
+      const r=prior.request;
+      r.context=r.units=null; r.usage=null; r.inconsistent=true;
+    }
+  }
+  function remember(key, signature, boundary=current, request=null) {
+    if (!key) return true;
+    const old=seen.get(key);
+    if (old) {
+      if (signature!==old.signature) conflict(old);
+      return false;
+    }
+    if (seen.size>=IDS) {
+      if (retiredIdentity(key,false)) {
+        gap('IDENTITY_HISTORY_PARTIAL');
+        for (const b of s.boundaries) if (key==='b'+b.id || key.slice(1)===b.firstRequestId ||
+            b.followups.some(r=>r.id===key.slice(1))) invalidate(b,'IDENTITY_HISTORY_PARTIAL');
+        return false;
+      }
+      const oldest=seen.keys().next().value;
+      retiredIdentity(oldest,true);seen.delete(oldest);
+    }
+    seen.set(key,{signature,boundary:boundary && boundary.number>s.boundaryOffset && boundary.number<=s.boundaryOffset+PAGE?boundary:null,request});
+    return true;
+  }
+  function update(e) {
+    const old=config;
+    const changesModel = (e.modelId != null && old.modelId !== e.modelId) ||
+      (e.providerId != null && old.providerId !== e.providerId) || (e.method != null && old.method !== e.method) ||
+      (e.modelEpoch != null && old.modelEpoch !== e.modelEpoch);
+    if (changesModel) {
+      s.hostUsage={latest_current:null,cumulative:null};
+      modelRevision++; config={model:e.model??null,modelId:e.modelId??null,provider:e.provider??null,
+        providerId:e.providerId??null,method:e.method??null,modelEpoch:e.modelEpoch??null};
+      modelBinding=modelRevision; windowRevision++; windowBinding=null;
+    }
+    const limits=e.limits;
+    if (limits || e.windowEpoch) {
+      const w=limits?.full_context_window_limit_tokens;
+      const newWindow=integer(dictionary(w) && ['observed','estimated'].includes(w.status) ? w.value : w);
+      const windowKey=JSON.stringify([e.windowEpoch ?? limits?.window_epoch_id ?? null,limits?.host_window_id,
+        limits?.baseline_revision,...['full_context_window_limit_tokens','threshold_scope','auto_compact_scope_limit_tokens',
+          'effective_fallback_buffer_tokens','post_turn_compact_threshold_percent'].map(k=>limits?.[k])]);
+      if (windowKey!==config.windowKey) {
+        s.hostUsage={latest_current:null,cumulative:null};
+        windowRevision++; config.windowKey=windowKey; config.window=newWindow>0 ? newWindow : null;
+        windowBinding=windowRevision;
+      }
+    }
+    if(e.tier) config.tier=e.tier;
+    s.window=config.window??null;
+  }
+  function finish(closed) {
+    if (!current || current.bindingIncomplete || current.baseStatus==='inconsistent') return;
+    if (!closed && cv.lifecycle!=='closed' && [...active.values()].some(r=>r.seq>current.seq &&
+        (current.followups.length<3 || r.seq<current.followups.at(-1).followupOrder))) current.burstIncomplete=true;
+    if (current.firstRequestId && first?.complete) return;
+    if (closed || cv.lifecycle==='closed') {
+      current.baseStatus='unavailable'; current.baseReason='UNAVAILABLE_NO_ELIGIBLE_REQUEST';
+    } else if (cv.lifecycle==='active' && continuous) {
+      current.baseStatus='pending'; current.baseReason='PENDING_FIRST_REQUEST';
+    }
+  }
+  function candidate(id,started) {
+    if (!current || current.bindingIncomplete || started<=current.seq) return;
+    if (!first || started<first.seq) {
+      first={id,seq:started,complete:false};
+      current.firstRequestId=id; current.base=null; current.baseStatus='unavailable'; current.baseReason='REQUEST_BINDING_UNKNOWN';
+    }
+  }
+  function apply(e,seq) {
+    if (e.host && e.kind!=='sidechain') {
+      if (options.host && options.host!==e.host || s.format && s.format!==e.host) throw sourceError('SOURCE_SCOPE_MISMATCH');
+      s.format=e.host;
+      if (e.sid) {
+        if (s.rootId && s.rootId!==e.sid || options.sessionId && options.sessionId!==e.sid) throw sourceError('SOURCE_SCOPE_MISMATCH');
+        s.rootId=e.sid;
+      }
+      if (e.cwd) {
+        if (options.project && (!isAbsolute(e.cwd) || relative(options.project,e.cwd)!=='') ||
+            s.cwd && relative(s.cwd,e.cwd)!=='') throw sourceError('SOURCE_SCOPE_MISMATCH');
+        s.cwd=e.cwd;
+      }
+      if (e.subagent) throw sourceError('SOURCE_SCOPE_MISMATCH');
+    }
+    if (e.kind==='sidechain') return;
+    if (e.kind==='model_request_completed' && !e.normalized && e.host==='codex') {
+      if (!e.thread || !s.rootId) {gap('SOURCE_BINDING_UNKNOWN');return;}
+      if (e.thread!==s.rootId) return;
+    }
+    if (e.normalized) {
+      if (e.limits && ((e.limits.observation_seq!=null && e.limits.observation_seq!==seq) ||
+          (e.modelEpoch && e.limits.model_epoch_id && e.limits.model_epoch_id!==e.modelEpoch) ||
+          (e.windowEpoch && e.limits.window_epoch_id && e.limits.window_epoch_id!==e.windowEpoch))) {
+        note('LIMIT_BINDING_MISMATCH');
+        e.limits=null;
+      }
+      if (stream && stream!==e.stream || scope && e.scope && scope!==e.scope) { gap('SOURCE_BINDING_UNKNOWN'); return; }
+      stream=e.stream; scope??=e.scope;
+    }
+    if (e.kind==='coverage_gap') {gap(e.reason); return;}
+    if (e.kind==='ignore' || e.kind==='metadata') return;
+    if (cv.lifecycle==='closed') {gap('OBSERVATION_INCOMPLETE');return;}
+    const {ts,seq:ignoredSeq,id:ignoredId,...meaning}=e;
+    const signature=digest(JSON.stringify(meaning));
+    if (e.id && !remember('e'+e.id,signature)) return;
+    if (e.kind==='session_opened') {cv.lifecycle='active';return;}
+    if (e.kind==='session_closed') {cv.lifecycle='closed';finish(true);return;}
+    if (e.kind==='model_or_window_changed') {update(e);return;}
+    if (e.kind==='host_usage') {
+      if (!s.rootId) {gap('SOURCE_BINDING_UNKNOWN');return;}
+      if (e.thread && e.thread!==s.rootId) return;
+      update(e);
+      for (const [scope,raw] of [['latest_current',e.latest],['cumulative',e.total]]) {
+        s.hostUsage[scope]=raw?{seq,ts,modelEpoch:modelBinding,windowEpoch:windowBinding,
+          usage:normalizeUsage('codex',raw,{scope})}:null;
+      }
+      return;
+    }
+    if (e.kind==='compaction_completed') {
+      if (e.boundary && !remember('b'+e.boundary,signature,null)) return;
+      finish(true);
+      retainPriorBase();
+      update(e);
+      const number=++s.boundaryCount;
+      current={number,provenance:e.provenance??null,id:e.boundary??'boundary-'+seq,seq,ts,trigger:e.trigger??'unknown',pre:e.pre??null,post:e.post??null,
+        base:null,baseStatus:'unavailable',baseReason:'REQUEST_BINDING_UNKNOWN',firstRequestId:null,followups:[],
+        model:config.model??null,provider:config.provider??null,countingMethod:config.method??null,
+        modelEpoch:modelBinding,windowEpoch:windowBinding,window:config.window??null,contextLimits:{}};
+      if (number>s.boundaryOffset && number<=s.boundaryOffset+PAGE) {
+        s.boundaries.push(current);
+        if (e.boundary) seen.get('b'+e.boundary).boundary=current;
+      }
+      first=null; collecting=true; s.baseItems=[];
+      return;
+    }
+    if (e.kind==='attachment_observed') {
+      if (!collecting || !e.item) return;
+      const existing=s.baseItems.find(x=>x.type===e.item.type);
+      if (existing) existing.bytes+=e.item.bytes;
+      else s.baseItems.push({...e.item});
+      return;
+    }
+    if (['compaction','helper','agent','synthetic'].includes(e.requestKind)) return;
+    if (e.kind==='model_request_started') {
+      if (!e.request || e.requestKind!=='sampling') {gap('REQUEST_BINDING_UNKNOWN');return;}
+      if (!remember('s'+e.request,signature)) return;
+      if (active.size>=ACTIVE) {gap('REQUEST_LIMIT_EXCEEDED');return;}
+      update(e);
+      active.set(e.request,{seq,model:config.model,provider:config.provider,tier:config.tier,method:config.method,
+        modelEpoch:modelBinding,windowEpoch:windowBinding,window:config.window});
+      candidate(e.request,seq); collecting=false;
+      return;
+    }
+    if (e.kind!=='model_request_completed') return;
+    if (e.normalized && e.usageScope !== 'per_request') {
+      if (!e.usageScope) gap('SCHEMA_UNSUPPORTED');
+      return;
+    }
+    if (!e.request) {gap('REQUEST_BINDING_UNKNOWN');return;}
+    if (!remember('r'+e.request,signature)) return;
+    const start=active.get(e.request);
+    active.delete(e.request);
+    const moved=start && (start.modelEpoch!==modelBinding || start.windowEpoch!==windowBinding);
+    if (moved) {
+      e.limits=null;
+      note('LIMIT_BINDING_MISMATCH');
+    } else update(e);
+    const model=e.model??start?.model??config.model??null, provider=e.provider??start?.provider??config.provider??null;
+    const tier=e.tier??start?.tier??config.tier??null;
+    const usage=normalizeUsage(s.format,e.usage,{model,provider,tier,date:ts});
+    const linked=Boolean(e.requestKind==='sampling' && current && e.boundary && e.boundary===current.id && e.position===1);
+    const started=start?.seq ?? (e.requestKind==='sampling' && e.started<seq ? e.started : null);
+    const r={provenance:e.provenance??null,id:e.request,seq,linkedFirst:linked,startedSeq:started??null,ts,model,provider,tier,requestKind:e.requestKind??'unknown',usage,
+      context:usage.input_tokens.value,input:usage.uncached_input.value,cacheRead:usage.cache_read_input.value,cacheWrite:usage.cache_write_input.value,
+      write1h:usage.cache_write_1h.value,write5m:usage.cache_write_5m.value,output:usage.output.value,units:usage.units.value,
+      modelEpoch:start?.modelEpoch??modelBinding,windowEpoch:start?.windowEpoch??windowBinding,contextLimits:e.limits??{}};
+    s.requestCount++;
+    if (!options.light && s.requests.length<retained) s.requests.push(r);
+    else if (!options.light) note('REQUEST_SAMPLE_LIMIT');
+    if (s.requests.at(-1)===r) seen.get('r'+e.request).request=r;
+    if (!current || current.bindingIncomplete) return;
+    if (start && e.started!=null && start.seq!==e.started) {conflict();return;}
+    if (started==null && !linked) {
+      if (current.baseStatus!=='observed') invalidate(current,'REQUEST_BINDING_UNKNOWN','unavailable');
+      else current.burstIncomplete=true;
+      collecting=false;
+      return;
+    }
+    if (started!=null && started<=current.seq) return;
+    const order=linked && started==null ? current.seq+0.5 : started;
+    candidate(e.request,order);
+    r.followupOrder=order;
+    current.followups.push(r);
+    current.followups.sort((a,b)=>a.followupOrder-b.followupOrder);
+    if (current.followups.length>3) current.followups.pop();
+    if (first?.id!==e.request) return;
+    first.complete=true; collecting=false;
+    current.base=r.context; current.baseStatus=usage.input_tokens.status;
+    current.baseReason=r.context==null?'USAGE_UNAVAILABLE':null;
+    current.model=model;current.provider=provider;current.countingMethod=start?.method??config.method??usage.method;
+    current.modelEpoch=r.modelEpoch;current.windowEpoch=r.windowEpoch;
+    current.window=moved || start && start.windowEpoch!=null && start.windowEpoch!==windowBinding?null:config.window??null;
+    current.contextLimits=e.limits??{};
+  }
+  function advance(e,n) {
+    if (cv.sequence==='source_seq' && previous!=null && n!==previous+1) gap('SOURCE_SEQUENCE_GAP');
+    previous=n;
+    apply(e,n);
+    const checkpoint=sequenceHistory.get(n);
+    if (checkpoint && current && current.number>s.boundaryOffset && current.number<=s.boundaryOffset+PAGE) checkpoint.boundary=current;
+    if (continuous) cv.watermark_seq=n;
+  }
+  function release() {
+    if (!pending.size) return;
+    const n=Math.min(...pending.keys());
+    const e=pending.get(n);pending.delete(n);
+    advance(e,n);
+    while (pending.has(previous+1)) {
+      const next=previous+1, ready=pending.get(next);
+      pending.delete(next);advance(ready,next);
+    }
+  }
+  function feed(e,line) {
+    const sequence=e.seq==null?'line':'source_seq';
+    if (cv.sequence && cv.sequence!==sequence) {
+      while (pending.size) release();
+      gap('SOURCE_SEQUENCE_MIXED'); previous=null;
+    }
+    cv.sequence=sequence;
+    if (sequence==='line') {advance(e,line);return;}
+    const sig=digest(JSON.stringify(e));
+    const exact=sequenceHistory.get(e.seq);
+    if (exact || previous!=null && e.seq<=previous) {
+      if (!exact || exact.signature!==sig) {
+        gap('SOURCE_SEQUENCE_CONFLICT');conflict(exact);
+        if (e.request) conflict(seen.get('r'+e.request));
+        if (pending.has(e.seq)) pending.set(e.seq,{kind:'coverage_gap',reason:'SOURCE_SEQUENCE_CONFLICT'});
+      }
+      return;
+    }
+    if (sequenceHistory.size===IDS) sequenceHistory.delete(sequenceHistory.keys().next().value);
+    sequenceHistory.set(e.seq,{signature:sig});
+    pending.set(e.seq,e);
+    if (e.seq===previous+1 || previous===null && e.seq===0 || pending.size>=ACTIVE) release();
+  }
+  return {feed, finish(reason) {
+    while (pending.size) release();
+    if (reason) gap(reason);
+    if (!s.format && !reason) gap('SCHEMA_UNSUPPORTED');
+    finish(false);
+    if (s.boundaryOffset) {
+      retainPriorBase();
+      s.priorBaselines={offset:s.boundaryOffset,entries:[...baselines.values()],reason:baselineLimit?'BASELINE_CACHE_LIMIT':null};
+    }
+    if (s.boundaryCount>PAGE || s.boundaryOffset) note('BOUNDARY_PAGE');
+    if (options.sessionId && options.sessionId!==s.rootId || options.host && s.format && options.host!==s.format ||
+        options.project && !s.cwd) throw sourceError('SOURCE_SCOPE_MISMATCH');
+  }};
+}
+
+
+export async function readSession(file, options = {}) {
+  const cap=options.maxBytes ?? MAX_READ;
+  const offset=options.boundaryOffset ?? 0;
+  const deadline=options.deadline ?? performance.now()+29000;
+  if (integer(cap)===null || cap>MAX_READ || integer(offset)===null || !Number.isFinite(deadline) ||
+      options.host!=null && !hosts.includes(options.host)) throw sourceError('INVALID_INPUT');
+  const s=emptySession(offset);
+  const state=reducer(s,options);
+  if (performance.now()>=deadline) {
+    s.coverage={...s.coverage,status:'partial',reason:'DEADLINE_EXCEEDED',reasons:['DEADLINE_EXCEEDED']};
+    return s;
+  }
+  const source=await openSelected(file,options.sourceDigest);
+  s.sourceDigest=source.digest;
+  const buffer=Buffer.allocUnsafe(64*1024);
+  const decoder=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true});
+  let fragments=[], length=0, number=0, stop=null, eof=false;
+  const expires=()=>performance.now()>=deadline;
+  function emit() {
+    number++;
+    const bytes=fragments.length===1?fragments[0]:Buffer.concat(fragments,length);
+    fragments=[];length=0;
+    let text;
+    try {
+      text=decoder.decode(bytes);
+      if(number===1 && text[0]==='\uFEFF') text=text.slice(1);
+      if (/^[ \t\r]*$/.test(text)) return;
+      state.feed(normalize(JSON.parse(text)),number);
+    } catch(error) {
+      if (!(error instanceof SyntaxError) && !(error instanceof RangeError) && error.code!=='ERR_ENCODING_INVALID_ENCODED_DATA') throw error;
+      state.feed({kind:'coverage_gap',reason:'OBSERVATION_INCOMPLETE'},number);
+    }
+  }
+  try {
+    while (!stop && !eof) {
+      if (expires()) {stop='DEADLINE_EXCEEDED';break;}
+      if (BigInt(s.bytesRead)>=source.size) {eof=true;break;}
+      if (s.bytesRead>=cap) {stop='BYTE_LIMIT_EXCEEDED';break;}
+      const size=Math.min(buffer.length,cap-s.bytesRead,Number(source.size-BigInt(s.bytesRead)));
+      const {bytesRead}=await source.handle.read(buffer,0,size,null);
+      if (!bytesRead) {stop='OBSERVATION_INCOMPLETE';break;}
+      s.bytesRead+=bytesRead;
+      let begin=0;
+      while (begin<bytesRead) {
+        if (expires()) {stop='DEADLINE_EXCEEDED';break;}
+        let end=buffer.subarray(begin,bytesRead).indexOf(10);
+        const newline=end!==-1;
+        end=newline?begin+end:bytesRead;
+        if (length+end-begin>LINE) {stop='LINE_LIMIT_EXCEEDED';break;}
+        if (end>begin) {
+          const piece=buffer.subarray(begin,end);
+          fragments.push(newline?piece:Buffer.from(piece));length+=piece.length;
+        }
+        if (newline) emit();
+        begin=end+1;
+      }
+    }
+    if (eof && length) emit();
+    state.finish(stop??(expires()?'DEADLINE_EXCEEDED':null));
+    await source.verify();
+    return s;
+  } finally {
+    await source.handle.close();
+  }
+}
+export const readClaude=(file,options)=>readSession(file,{...options,host:'claude'});
+export const readCodex=(file,options)=>readSession(file,{...options,host:'codex'});
+export const detectFormat=async file=>(await readSession(file)).format;
+export async function readCodexMeta(file) {
+  const s=await readCodex(file,{light:true});
+  return s.rootId?{id:s.rootId,cwd:s.cwd,subagent:s.subagent}:null;
+}

@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FootprintReport",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "rows",
+    "interpretation"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "interpretation": {
+      "const": "observational"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metric",
+          "component",
+          "value",
+          "unit",
+          "method",
+          "coverage",
+          "sourceRef",
+          "encoding",
+          "version",
+          "occurrences",
+          "limitations",
+          "status"
+        ],
+        "properties": {
+          "metric": {
+            "enum": [
+              "package_bytes",
+              "package_tokens",
+              "source_occurrences",
+              "request_input",
+              "identified_input",
+              "unattributed_input",
+              "measurement_overhead"
+            ]
+          },
+          "component": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unit": {
+            "enum": [
+              "bytes",
+              "tokens",
+              "occurrences"
+            ]
+          },
+          "method": {
+            "enum": [
+              "manifest",
+              "pinned_tokenizer",
+              "bound_event",
+              "host_usage",
+              "bound_exclusive_span",
+              "observed_residual",
+              "serialized_output"
+            ]
+          },
+          "coverage": {
+            "type": "string"
+          },
+          "sourceRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "encoding": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "occurrences": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "missing": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "enum": [
+              "observed",
+              "estimated",
+              "partial",
+              "unavailable",
+              "inconsistent",
+              "pending"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

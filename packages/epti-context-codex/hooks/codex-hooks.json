@@ -1,0 +1,4 @@
+{
+  "description": "SessionStart precedes the follow-up request. Automatic delivery is unqualified.",
+  "hooks": {}
+}

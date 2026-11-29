@@ -1,0 +1,8 @@
+{
+  "product": "epti-context",
+  "host": "claude",
+  "output": "packages/epti-context-claude",
+  "discovery": ".claude-plugin/plugin.json",
+  "skillSource": "epti-context/skills/context/SKILL.md",
+  "hooks": "hooks/hooks.json"
+}

@@ -1,0 +1,503 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Context version 1 event envelope",
+  "description": "A single, structurally selected stream. Adapter extensions are ignored. Local file evidence never grants host delivery authority. If source_seq is absent, the file adapter uses physical line order.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "host",
+    "session_id",
+    "stream_id",
+    "event_kind"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "host": {
+      "enum": [
+        "claude",
+        "codex"
+      ]
+    },
+    "session_id": {
+      "$ref": "#/$defs/id"
+    },
+    "stream_id": {
+      "$ref": "#/$defs/id"
+    },
+    "scope_id": {
+      "$ref": "#/$defs/id"
+    },
+    "event_id": {
+      "$ref": "#/$defs/id"
+    },
+    "request_id": {
+      "$ref": "#/$defs/id"
+    },
+    "boundary_id": {
+      "$ref": "#/$defs/id"
+    },
+    "host_build": {
+      "$ref": "#/$defs/id"
+    },
+    "source_ref": {
+      "$ref": "#/$defs/id"
+    },
+    "counting_method": {
+      "$ref": "#/$defs/id"
+    },
+    "model_epoch_id": {
+      "$ref": "#/$defs/id"
+    },
+    "window_epoch_id": {
+      "$ref": "#/$defs/id"
+    },
+    "model": {
+      "$ref": "#/$defs/id"
+    },
+    "provider": {
+      "$ref": "#/$defs/id"
+    },
+    "tier": {
+      "$ref": "#/$defs/id"
+    },
+    "source_kind": {
+      "enum": [
+        "host_event",
+        "selected_transcript",
+        "host_handle"
+      ]
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cwd": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "event_kind": {
+      "enum": [
+        "session_opened",
+        "model_or_window_changed",
+        "compaction_completed",
+        "model_request_started",
+        "model_request_completed",
+        "attachment_observed",
+        "coverage_gap",
+        "session_closed"
+      ]
+    },
+    "source_seq": {
+      "$ref": "#/$defs/count"
+    },
+    "request_started_seq": {
+      "$ref": "#/$defs/count"
+    },
+    "pre_input_tokens": {
+      "$ref": "#/$defs/count"
+    },
+    "summary_tokens": {
+      "$ref": "#/$defs/count"
+    },
+    "utf8_bytes": {
+      "$ref": "#/$defs/count"
+    },
+    "followup_position": {
+      "$ref": "#/$defs/count"
+    },
+    "is_subagent": {
+      "type": "boolean"
+    },
+    "trigger": {
+      "enum": [
+        "auto",
+        "manual",
+        "idle",
+        "unknown"
+      ]
+    },
+    "request_kind": {
+      "enum": [
+        "sampling",
+        "compaction",
+        "helper",
+        "agent",
+        "synthetic",
+        "unknown"
+      ]
+    },
+    "usage_scope": {
+      "enum": [
+        "per_request",
+        "latest_current",
+        "cumulative"
+      ]
+    },
+    "usage": {
+      "type": "object",
+      "properties": {
+        "input_tokens": {
+          "$ref": "#/$defs/count"
+        },
+        "output_tokens": {
+          "$ref": "#/$defs/count"
+        },
+        "cached_input_tokens": {
+          "$ref": "#/$defs/count"
+        },
+        "cache_write_input_tokens": {
+          "$ref": "#/$defs/count"
+        },
+        "cache_read_input_tokens": {
+          "$ref": "#/$defs/count"
+        },
+        "cache_creation_input_tokens": {
+          "$ref": "#/$defs/count"
+        },
+        "reasoning_output_tokens": {
+          "$ref": "#/$defs/count"
+        },
+        "total_tokens": {
+          "$ref": "#/$defs/count"
+        },
+        "inputTokens": {
+          "$ref": "#/$defs/count"
+        },
+        "outputTokens": {
+          "$ref": "#/$defs/count"
+        },
+        "cachedInputTokens": {
+          "$ref": "#/$defs/count"
+        },
+        "cacheReadInputTokens": {
+          "$ref": "#/$defs/count"
+        },
+        "cacheWriteInputTokens": {
+          "$ref": "#/$defs/count"
+        },
+        "totalTokens": {
+          "$ref": "#/$defs/count"
+        },
+        "reasoningOutputTokens": {
+          "$ref": "#/$defs/count"
+        },
+        "cache_creation": {
+          "type": "object",
+          "properties": {
+            "ephemeral_1h_input_tokens": {
+              "$ref": "#/$defs/count"
+            },
+            "ephemeral_5m_input_tokens": {
+              "$ref": "#/$defs/count"
+            }
+          }
+        }
+      }
+    },
+    "attachment_kind": {
+      "enum": [
+        "instructions",
+        "invoked_skills",
+        "compact_summary",
+        "file",
+        "compact_file_reference",
+        "skill_listing",
+        "hook_success",
+        "hook_additional_context"
+      ]
+    },
+    "context_limits": {
+      "type": "object",
+      "properties": {
+        "host_build": {
+          "$ref": "#/$defs/id"
+        },
+        "counting_method": {
+          "$ref": "#/$defs/id"
+        },
+        "model_epoch_id": {
+          "$ref": "#/$defs/id"
+        },
+        "window_epoch_id": {
+          "$ref": "#/$defs/id"
+        },
+        "host_window_id": {
+          "$ref": "#/$defs/id"
+        },
+        "baseline_revision": {
+          "$ref": "#/$defs/id"
+        },
+        "host_profile": {
+          "enum": [
+            "codex.compaction.3abf3101",
+            "claude.qualified.v1"
+          ]
+        },
+        "observation_phase": {
+          "enum": [
+            "request_completed",
+            "model_request_completed",
+            "turn_end",
+            "pre_compaction",
+            "post_compaction",
+            "request_started"
+          ]
+        },
+        "observation_seq": {
+          "$ref": "#/$defs/count"
+        },
+        "full_context_window_limit_tokens": {
+          "$ref": "#/$defs/countObservation"
+        },
+        "active_context_tokens": {
+          "$ref": "#/$defs/countObservation"
+        },
+        "prefill_input_tokens": {
+          "$ref": "#/$defs/countObservation"
+        },
+        "auto_compact_scope_tokens": {
+          "$ref": "#/$defs/countObservation"
+        },
+        "auto_compact_scope_limit_tokens": {
+          "$ref": "#/$defs/countObservation"
+        },
+        "effective_fallback_buffer_tokens": {
+          "$ref": "#/$defs/countObservation"
+        },
+        "post_turn_compact_threshold_percent": {
+          "$ref": "#/$defs/countObservation"
+        },
+        "threshold_scope": {
+          "oneOf": [
+            {
+              "enum": [
+                "total",
+                "body_after_prefix",
+                "claude_documented"
+              ]
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "value",
+                "status"
+              ],
+              "properties": {
+                "host_build": {
+                  "$ref": "#/$defs/id"
+                },
+                "counting_method": {
+                  "$ref": "#/$defs/id"
+                },
+                "model_epoch_id": {
+                  "$ref": "#/$defs/id"
+                },
+                "window_epoch_id": {
+                  "$ref": "#/$defs/id"
+                },
+                "host_window_id": {
+                  "$ref": "#/$defs/id"
+                },
+                "baseline_revision": {
+                  "$ref": "#/$defs/id"
+                },
+                "host_profile": {
+                  "enum": [
+                    "codex.compaction.3abf3101",
+                    "claude.qualified.v1"
+                  ]
+                },
+                "observation_phase": {
+                  "enum": [
+                    "request_completed",
+                    "model_request_completed",
+                    "turn_end",
+                    "pre_compaction",
+                    "post_compaction",
+                    "request_started"
+                  ]
+                },
+                "observation_seq": {
+                  "$ref": "#/$defs/count"
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "total",
+                        "body_after_prefix",
+                        "claude_documented"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "observed",
+                    "estimated",
+                    "pending",
+                    "partial",
+                    "unavailable",
+                    "inconsistent"
+                  ]
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 128
+                },
+                "source": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event_kind": {
+            "enum": [
+              "model_request_started",
+              "model_request_completed"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "request_id",
+          "request_kind"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_kind": {
+            "const": "attachment_observed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "attachment_kind",
+          "utf8_bytes"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "countObservation": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/count"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "value",
+            "status"
+          ],
+          "properties": {
+            "host_build": {
+              "$ref": "#/$defs/id"
+            },
+            "counting_method": {
+              "$ref": "#/$defs/id"
+            },
+            "model_epoch_id": {
+              "$ref": "#/$defs/id"
+            },
+            "window_epoch_id": {
+              "$ref": "#/$defs/id"
+            },
+            "host_window_id": {
+              "$ref": "#/$defs/id"
+            },
+            "baseline_revision": {
+              "$ref": "#/$defs/id"
+            },
+            "host_profile": {
+              "enum": [
+                "codex.compaction.3abf3101",
+                "claude.qualified.v1"
+              ]
+            },
+            "observation_phase": {
+              "enum": [
+                "request_completed",
+                "model_request_completed",
+                "turn_end",
+                "pre_compaction",
+                "post_compaction",
+                "request_started"
+              ]
+            },
+            "observation_seq": {
+              "$ref": "#/$defs/count"
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/count"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "enum": [
+                "observed",
+                "estimated",
+                "pending",
+                "partial",
+                "unavailable",
+                "inconsistent"
+              ]
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 128
+            },
+            "source": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

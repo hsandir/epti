@@ -9,7 +9,7 @@ This repository contains two plugins you can install independently.
 | Plugin | When to use it | What you get |
 | --- | --- | --- |
 | **EPTI** | During implementation, code review, or before handing a flow to a user. | A FAST, STANDARD, or DEEP review matched to the change, with findings by severity. The end-to-end gate records which journeys someone can actually try. |
-| **[EPTI-Context](epti-context/README.md)** | When a long agent session has been compacted and you want to see how much room remains. | A local warning when the base grows or leaves little room, plus an on-demand report on session history and the estimated cost of different compaction points where the host records enough data. |
+| **[EPTI-Context](epti-context/README.md)** | When a long agent session has been compacted and you want to see how much room remains. | An explicit report on the selected session with compaction history, usage and coverage. |
 
 For example, a change to a webhook can affect who may send it, what happens if the sender retries, and how a failed delivery appears in logs. EPTI uses the kind of change to select the relevant audit domains. If a user journey crosses services, the end-to-end gate can also walk it in the target environment and record where it succeeds or stops. The project retains its own approval and release decisions.
 
@@ -66,7 +66,7 @@ The scripts under `scripts/` are quality gates for people who change EPTI; no sk
 | `.codex-plugin/`, `.agents/plugins/` | The Codex manifest and marketplace. |
 | `docs/` | The design package. |
 
-Version 0.4 has no hooks, no MCP server, no evidence ledger, no verification cache, no loop detector, and no telemetry. Those are later increments in `docs/plugin-design.md`. The one hook of this marketplace belongs to `epti-context`.
+Version 0.4 has no hooks, no MCP server, no evidence ledger, no verification cache, no loop detector, and no telemetry. Those are later increments in `docs/plugin-design.md`. The Context V2 profile disables automatic SessionStart delivery.
 
 ## Entry points
 
@@ -106,7 +106,7 @@ Claude Code:
 
 ```
 /plugin marketplace add <path to this folder>
-/plugin install epti@epti
+/plugin install epti@epti-v2
 ```
 
 To install from GitHub:
@@ -119,12 +119,12 @@ Codex:
 
 ```
 codex plugin marketplace add <path to this folder>
-codex plugin add epti@epti
+codex plugin add epti@epti-v2
 ```
 
-`epti-context` installs the same way under its own name (`epti-context@epti`).
+In this checkout, use `epti-context@epti-v2` for the V2 Context package.
 
-Check the Codex install with `codex plugin list`; the row `epti@epti` reads `installed, enabled`. Remove it with `codex plugin remove epti@epti`.
+Check the Codex install with `codex plugin list`; the row for the selected package reads `installed, enabled`. Remove it with `codex plugin remove epti@epti-v2`.
 
 ## Codex
 
@@ -142,7 +142,7 @@ Status of the Codex package: version 0.3 installed, and Codex listed all six ski
 
 ## epti-context
 
-A separate plugin in `epti-context/`, version 0.1.1: a passive context watch. After a compaction its one hook prints a single line only when the base after compaction leaves less than half the window or grew more than 15 percent since the first compaction; `/epti-context:context` prints the compaction history, a cost comparison of compaction points across the sessions of the project, and the base breakdown. Its script makes no network requests. Claude Code adds its hook output to model context. Details: `epti-context/README.md`.
+The V2 development copy of EPTI-Context is an independent, on-demand session report. Both host packages use selected local data. Pre-request SessionStart automation is disabled. See [usage and local verification](epti-context/README.md).
 
 ## Try it
 
@@ -167,9 +167,11 @@ node scripts/test-size-budget.mjs
 node epti-context/scripts/test-context-watch.mjs
 ```
 
+The V2 Context artifacts have an additional reproducibility check, `node scripts/build-context-packages.mjs --check`. The local V2 marketplace is named `epti-v2`. Install Context on Codex with `codex plugin marketplace add <path-to-v2>` and `codex plugin add epti-context@epti-v2`. The published V1 marketplace retains its own name.
+
 The fourth command fails when `codex/skills/` differs from a fresh build of `skills/`. The build itself converges: it writes every generated file and removes every file under `codex/skills/` that the source no longer produces. It never removes anything outside `codex/skills/`, and it refuses with exit status 2, changing nothing, when that directory is a link, resolves anywhere else, or holds a link. The fifth command checks the negative controls without a model call. The next two test the build and the size budgets on scratch copies under the system temporary directory, and print where. The last one tests `epti-context` on synthetic fixtures that hold numbers only.
 
-The language gate validates the listing icons and checks three things over every plugin text file: ASCII only; every word is in the reviewed closed vocabulary `scripts/vocabulary.txt`; no word is on the blocked word list. The blocked word list ships as truncated hashes in `scripts/blocklist.sha256.txt`, so the plugin holds no blocked text. The gate covers `epti-context/` too. It also enforces the size limits: the policy skill at most 80 lines, each other skill at most 60 lines. Byte budgets bound the text that every session loads, because a line limit cannot see a line that grows: `skills/policy/SKILL.md` at most 6,000 bytes (5,756 measured for version 0.4.2), the `description` fields of the seven `epti` skills together at most 1,500 bytes (1,469 measured), and the one `epti-context` description at most 220 bytes (198 measured). A description must be on one line.
+The language gate validates the listing icons and checks three things over every plugin text file: ASCII only; every word is in the reviewed closed vocabulary `scripts/vocabulary.txt`; no word is on the blocked word list. The blocked word list ships as truncated hashes in `scripts/blocklist.sha256.txt`, so the plugin holds no blocked text. The gate covers `epti-context/` too. It also enforces the size limits: the policy skill at most 80 lines, each other skill at most 60 lines. Byte budgets bound the text that every session loads, because a line limit cannot see a line that grows: `skills/policy/SKILL.md` at most 6,000 bytes (5,756 measured for version 0.4.2), the `description` fields of the seven `epti` skills together at most 1,500 bytes (1,469 measured), and the one `epti-context` description at most 220 bytes (198 measured in the published 0.1.1 baseline). A description must be on one line.
 
 When a new word enters a plugin file, the gate fails with "unknown word". Review the word; if it is English or an accepted technical term, add it to `scripts/vocabulary.txt`. `node scripts/check-language.mjs --list-words` prints the current word set.
 

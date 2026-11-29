@@ -1,7 +1,9 @@
-# Privacy: EPTI context
+# Context data and privacy
 
-- It reads local files only: the hook input the host passes, and the session transcript files of the current project on this computer.
-- From those files it keeps the model identifier, token counts, compaction numbers, time stamps, attachment sizes, file paths of attached instruction files, and skill and hook names. It never keeps, prints, or sends message text.
-- It stores nothing. It writes no file and keeps no record between runs.
-- The script makes no network requests. Claude Code adds a printed SessionStart warning to model context. That warning contains compaction counts, token usage and the report command. A requested report can also expose local instruction paths and skill names to the host.
-- It changes no setting.
+The report opens explicitly selected session files or a source supplied by an authorized host adapter. The default report processes one file locally. It performs no network request, writes no transcript or settings, and does not search session archives. Use explicit comparison to select additional files.
+
+The report shows numeric measurements, status and local references. The host can retain a tool response and send it to the model. A redirected output has an unknown recipient and stays redacted. Private attachment names, paths, message bodies and command output are excluded. A cursor grants no access. Selecting the source again rechecks its binding.
+
+The automatic SessionStart path is disabled on both hosts. The compatibility command with no arguments exits silently without reading stdin or opening the transcript.
+
+Continuity is optional and read-only. A task ID, projection file, environment setting or imported document cannot grant access to task records. Without an authorized provider, the explicit report still works.

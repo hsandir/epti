@@ -94,7 +94,7 @@ const twoThousandWords = ' the'.repeat(2000);
 // 5. The e2e skill description grown: it counts against the epti budget of 1,500 bytes.
 {
   const work = workCopy('e2e-description-grown');
-  growLine(path.join(work, 'skills', 'e2e', 'SKILL.md'), 'description:', ' the'.repeat(10));
+  growLine(path.join(work, 'skills', 'e2e', 'SKILL.md'), 'description:', ' the'.repeat(60));
   const run = gate(work);
   record('e2e description grown past the epti budget fails', [
     ['gate exits 1 (got ' + run.status + ')', run.status === 1],
@@ -105,7 +105,7 @@ const twoThousandWords = ' the'.repeat(2000);
 // 6. The epti-context description grown: the separate plugin has its own budget of 220 bytes.
 {
   const work = workCopy('context-description-grown');
-  growLine(path.join(work, 'epti-context', 'skills', 'context', 'SKILL.md'), 'description:', ' the'.repeat(10));
+  growLine(path.join(work, 'epti-context', 'skills', 'context', 'SKILL.md'), 'description:', ' the'.repeat(60));
   const run = gate(work);
   record('epti-context description grown past its budget fails', [
     ['gate exits 1 (got ' + run.status + ')', run.status === 1],

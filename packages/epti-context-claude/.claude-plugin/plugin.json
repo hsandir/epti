@@ -1,0 +1,27 @@
+{
+  "name": "epti-context",
+  "displayName": "EPTI-Context",
+  "license": "MIT",
+  "version": "0.2.0-dev.1",
+  "description": "Reports compaction history and measured token usage from selected local session files. The on-demand report identifies missing evidence and unknown measurements.",
+  "author": {
+    "name": "Hakan Sandir"
+  },
+  "homepage": "https://github.com/hsandir/epti",
+  "repository": "https://github.com/hsandir/epti",
+  "documentationUrl": "https://github.com/hsandir/epti/blob/main/epti-context/README.md",
+  "supportUrl": "https://github.com/hsandir/epti/issues",
+  "privacyPolicyUrl": "https://github.com/hsandir/epti/blob/main/epti-context/PRIVACY.md",
+  "keywords": [
+    "context",
+    "compaction",
+    "token-usage",
+    "cost"
+  ],
+  "engines": {
+    "claude-code": ">=2.1.328"
+  },
+  "network": {
+    "hosts": []
+  }
+}

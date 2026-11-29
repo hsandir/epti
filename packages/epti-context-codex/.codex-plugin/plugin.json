@@ -1,0 +1,30 @@
+{
+  "name": "epti-context",
+  "version": "0.2.0-dev.1",
+  "description": "Reports compaction history and measured token usage from selected local session files. The on-demand report identifies missing evidence and unknown measurements.",
+  "author": {
+    "name": "Hakan Sandir"
+  },
+  "homepage": "https://github.com/hsandir/epti",
+  "repository": "https://github.com/hsandir/epti",
+  "keywords": [
+    "context",
+    "compaction",
+    "token-usage"
+  ],
+  "skills": "./skills/",
+  "hooks": "./hooks/codex-hooks.json",
+  "interface": {
+    "displayName": "EPTI-Context",
+    "shortDescription": "Selected session context report",
+    "longDescription": "Reports compaction history and measured token usage from selected local session files. The on-demand report identifies missing evidence and unknown measurements.",
+    "developerName": "Hakan Sandir",
+    "category": "Productivity",
+    "capabilities": [
+      "Instructions"
+    ],
+    "defaultPrompt": [
+      "Use $epti-context:context to show the compaction history of this session."
+    ]
+  }
+}

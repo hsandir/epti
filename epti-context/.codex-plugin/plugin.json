@@ -1,7 +1,7 @@
 {
   "name": "epti-context",
-  "version": "0.1.1",
-  "description": "EPTI-Context, the context monitor for Enterprise Phase Transition Inspection, reports how much of the window a session uses after compaction. It warns when headroom shrinks and compares compaction points using local token counts.",
+  "version": "0.2.0-dev.1",
+  "description": "Reports compaction history and measured token usage from selected local session files. The on-demand report identifies missing evidence and unknown measurements.",
   "author": {
     "name": "Hakan Sandir"
   },
@@ -16,13 +16,12 @@
   "hooks": "./hooks/codex-hooks.json",
   "interface": {
     "displayName": "EPTI-Context",
-    "shortDescription": "Passive context watch after compaction",
-    "longDescription": "EPTI-Context, the context monitor for Enterprise Phase Transition Inspection, reports how much of the window a session uses after compaction. It warns when headroom shrinks and compares compaction points using local token counts.",
+    "shortDescription": "Selected session context report",
+    "longDescription": "Reports compaction history and measured token usage from selected local session files. The on-demand report identifies missing evidence and unknown measurements.",
     "developerName": "Hakan Sandir",
     "category": "Productivity",
     "capabilities": [
-      "Instructions",
-      "Lifecycle hooks"
+      "Instructions"
     ],
     "defaultPrompt": [
       "Use $epti-context:context to show the compaction history of this session."

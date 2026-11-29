@@ -149,8 +149,8 @@ function listAll(directory) {
   record('epti-context skill is built for Codex', [
     ['build exits 0 (got ' + made.status + ')', made.status === 0],
     ['check after the build exits 0 (got ' + after.status + ')', after.status === 0],
-    ['the command reads the session from the host', skill.includes('node "../../../scripts/context-watch.mjs" report --host codex')],
-    ['the session note is present', skill.includes('exact CODEX_THREAD_ID') && skill.includes('--transcript to resolve ambiguity')],
+    ['the command reads the session from the host', skill.includes('report --host codex --view model') && skill.includes('../../../runtime/context-watch.mjs')],
+    ['the selection and path instructions are present', skill.includes('Expand the script to an absolute path from this skill directory') && skill.includes('Never search an archive')],
     ['no Claude token is left', !/CLAUDE_|\$\{|\/epti-context:/.test(skill)],
   ]);
 }

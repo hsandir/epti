@@ -1,0 +1,6 @@
+epti-context/runtime/** text eol=lf
+epti-context/skills/** text eol=lf
+epti-context/codex/skills/** text eol=lf
+packages/epti-context-claude/** text eol=lf
+packages/epti-context-codex/** text eol=lf
+packages/epti-context-claude/.claude-plugin/icon.png binary
