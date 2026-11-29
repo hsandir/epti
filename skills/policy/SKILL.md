@@ -1,6 +1,6 @@
 ---
 name: policy
-description: EPTI execution policy: proportionate work, FAST/STANDARD/DEEP choice, truthful reports. Use once at the start of engineering work, again only if its text left context; a plugin reload or a skill list shown again is no new start.
+description: Apply the EPTI execution policy for proportionate work, FAST/STANDARD/DEEP selection and truthful reports. Use once at the start of engineering work, again only if its text left context; a plugin reload or a skill list shown again is no new start.
 ---
 
 # EPTI execution policy

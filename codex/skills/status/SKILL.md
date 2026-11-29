@@ -21,7 +21,7 @@ Report the items below as one short table, in this order. Run no audit and chang
 | Overlay language | If an overlay exists: whether every entry is English. Report a non-English entry by location only (`path:line`). Never echo or translate it. |
 | Declared scope | If an overlay exists: the domains its `## Project scope` section declares out of scope, each with its reason, or `none` when there is no such section. Mark a line the audit would refuse: no reason, a code that is not a domain, a rule ID, or SCC. |
 | Runtime mechanisms | None active. This plugin has no hooks, no evidence ledger, no verification cache, no loop detector, and no MCP server. |
-| Context watch | Not part of this plugin. `epti-context` is a separate plugin in the same marketplace; it holds the one hook. Say whether it is installed if that can be read, else `unknown`. |
+| Context watch | Not part of this plugin. `epti-context` is a separate plugin for on-demand session reports. Say whether it is installed if that can be read, else `unknown`. |
 | Enforcement | None. EPTI reports; the project enforces through its own hooks, CI gates, and review rules. |
 | Entry points | `$epti:fast`, `$epti:standard`, `$epti:deep`, `$epti:audit`, `$epti:e2e`, `$epti:status`. |
 

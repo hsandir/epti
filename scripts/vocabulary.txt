@@ -819,6 +819,7 @@ coordination
 copied
 copies
 copy
+copyfile
 copying
 copyright
 core
@@ -955,6 +956,7 @@ definition
 definitions
 defs
 degradation
+del
 delay
 delayed
 delegate
@@ -1085,6 +1087,7 @@ discard
 discarded
 discharge
 discipline
+disclaimer
 disclose
 discover
 discovered
@@ -3043,6 +3046,7 @@ redirect
 redirected
 redirects
 rediscovering
+redistribute
 reduce
 reducer
 reduces
@@ -3295,6 +3299,7 @@ rework
 rewrite
 rewrites
 rewritten
+rglob
 right
 rights
 rigid
@@ -3484,6 +3489,7 @@ shown
 shows
 shrinks
 shutdown
+shutil
 sibling
 sid
 side
@@ -3753,11 +3759,13 @@ synchronous
 syntactically
 syntax
 synthetic
+sys
 system
 systematic
 systems
 table
 tables
+tag
 tagged
 tail
 tails
@@ -3795,6 +3803,7 @@ terminal
 terminate
 terminates
 termination
+terms
 territory
 test
 testable
