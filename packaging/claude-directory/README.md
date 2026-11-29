@@ -16,6 +16,12 @@ Install in Claude Code with `/plugin install epti-engineering-review --marketpla
 
 Try `/epti-engineering-review:audit standard` followed by the path you want reviewed. For a user journey, give `/epti-engineering-review:e2e` the flow and environment. Review profiles and the end-to-end gate default to `auto`.
 
+## Data handling
+
+Claude reads the project files needed for the requested review with the permissions the user granted. Those files can contain names or email addresses. The end-to-end skill can write a journey catalog under `.epti/journeys/` in the local project. It records paths, expected screens and failure states. A path can itself contain personal data.
+
+For a live end-to-end check, the host browser or an authorized test sends requests and test inputs to the application under test and follows its redirects. The destination depends on the project. Production checks are read-only. Write tests require an authorized isolated environment and disposable records. EPTI operates no backend, declares no connectors and retains no data on a publisher server.
+
 ## Optional session measurements
 
 [EPTI-Context](https://github.com/hsandir/epti/releases/tag/epti-context-v0.2.0-dev.1) is a separate local plugin. Install it from the linked release to report token usage and compaction history for a session file you select. The engineering review plugin works independently.
