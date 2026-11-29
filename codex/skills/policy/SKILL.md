@@ -5,6 +5,7 @@ description: Apply the EPTI execution policy for proportionate work, FAST/STANDA
 
 # EPTI execution policy
 
+Paths in this skill are relative to the directory that holds this SKILL.md.
 This host offers no plugin settings, so the configured default profile is always `auto`.
 This host offers no plugin settings, so the configured E2E gate is always `auto`.
 
@@ -33,6 +34,7 @@ Batch independent operations; delegate only when expertise or parallel work outw
 Complete: outcome and applicable verification satisfied, deliverables available, no blocker hidden; then stop optional work. After lost context recover the requirements first; a missing record does not remove an obligation. Blocked: report what is known and unverified. A time, token, or repetition budget never completes a task. "Ready to try" for a user-visible flow changed across apps, services, or environments, or reported failing, needs `$epti:e2e` with every journey `executed_pass` or `reused_pass` under its evidence requirements (gate setting `auto`; `off` lifts this).
 
 ## 8. Report
+For a phase transition decision, read `references/decision.md` and apply it to the accepted scope.
 State what changed, the verification used, material limits. Label each check `executed_pass`, `executed_fail`, `runner_cached_pass`, `runner_mixed_pass`, `reused_pass` (only under a project or runner policy, naming the original run), `inconclusive`, or `not_run`; a check that did not run is never a pass. Profile line and labels belong in the final report, not a short progress message.
 
 ## 9. Audit once, at a milestone

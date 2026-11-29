@@ -130,7 +130,7 @@ for (const relative of files) {
   if (DATA_FILES.has(relative)) continue;
   lines.forEach((line, index) => {
     const manifestData = relative.endsWith('/context-generation.json') || relative.endsWith('/footprint.v1.json') ||
-      relative === 'packaging/context-tokens.v1.json' || relative === 'scripts/measure-context-footprint.py';
+      relative === 'test/fixtures/contracts/decision.json' || relative === 'packaging/context-tokens.v1.json' || relative === 'scripts/measure-context-footprint.py';
     const checkedLine = manifestData ? line.replace(/"[a-f0-9]{64}"/g, match => ' '.repeat(match.length)) : line;
     for (const { word, column } of wordsOf(checkedLine)) {
       if (!firstSeen.has(word)) firstSeen.set(word, relative + ':' + (index + 1) + ':' + column);

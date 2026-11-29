@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1",
+  "kind": "decision",
+  "id": "44444444-4444-4444-8444-444444444444",
+  "revision": 1,
+  "projectId": "11111111-1111-4111-8111-111111111111",
+  "parentIds": [],
+  "createdAt": "2026-11-29T00:00:00Z",
+  "actor": "fixture-writer",
+  "authorityRef": "local-contract-fixture",
+  "payload": {
+    "scopeRef": {
+      "scopeId": "22222222-2222-4222-8222-222222222222",
+      "revision": 1
+    },
+    "claimRevisionSet": [
+      {
+        "id": "33333333-3333-4333-8333-333333333333",
+        "revision": 1,
+        "digest": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    ],
+    "coverageRevisionSet": [],
+    "policyDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+    "factRevisionSet": [],
+    "evidenceIds": [],
+    "evaluatedAt": "2026-11-29T00:00:00Z",
+    "verdict": "inconclusive",
+    "reasons": [
+      "EVIDENCE_UNAVAILABLE"
+    ],
+    "gaps": [
+      "duplicate-no-extra-effect"
+    ],
+    "nextCheck": null
+  },
+  "digest": "2985f0cee52aa74c4585382a2d9cfcba94f5d272de865b7b986c5e5bd501bd00"
+}

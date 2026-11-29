@@ -13,6 +13,12 @@ This repository contains two plugins you can install independently.
 
 For example, a change to a webhook can affect who may send it, what happens if the sender retries, and how a failed delivery appears in logs. EPTI uses the kind of change to select the relevant audit domains. If a user journey crosses services, the end-to-end gate can also walk it in the target environment and record where it succeeds or stops. The project retains its own approval and release decisions.
 
+## Main EPTI 0.5.0-dev.1
+
+For a phase transition, the policy skill opens the [decision guide](skills/policy/references/decision.md). It explains which obligations were accepted, which observations apply and which gaps limit the result. This skill path gives an advisory review.
+
+The [decision core](src/core/decision.mjs) applies the same precedence to already qualified observations. It operates in memory. Authority resolution, evidence capture, persistent decisions and a release gate are pending. To exercise the decision table locally, run `node --test test/core/decision-table.test.mjs`. The [sample decision record](test/fixtures/contracts/decision.json) shows the separate stored identity and evaluated payload.
+
 ## What EPTI inspects
 
 Version 0.4.2 covers 22 domains and 119 distinct checks. A review opens the domains selected for the change and profile. Each row below describes the engineering question behind one domain.

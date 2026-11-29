@@ -2,10 +2,15 @@
 
 Every change to EPTI is recorded here. Versions follow semantic versioning.
 
-## Unreleased - EPTI-Context V2
+## Unreleased - main EPTI 0.5.0-dev.1
+
+- Add advisory phase decisions to the existing policy skill and implement the assertion, claim and scope decision table for qualified inputs.
+- Define separate schemas for the pure decision payload and stored record. The development tests cover conflicts, unknown authority, empty obligations and an independent negative observation.
+
+## EPTI-Context 0.2.0-dev.1
 
 - Scope the explicit report to selected sources. Separate observed input, active context, threshold scope and estimates. Disable automatic delivery from pre-request SessionStart callbacks.
-- Generate independent Context host packages. Release version and host qualification remain pending.
+- Publish independent Claude and Codex packages in the [Context development release](https://github.com/hsandir/epti/releases/tag/epti-context-v0.2.0-dev.1). The installed Codex report was exercised on Windows. Live Claude qualification remains pending.
 
 ## 0.4.2 and EPTI-Context 0.1.1
 
