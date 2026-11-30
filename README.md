@@ -4,7 +4,15 @@
 
 EPTI helps a team decide whether a change is ready for the next phase of engineering work. A developer can ask Claude Code or Codex to review a change, identify the checks it needs, and show the evidence behind the result. A finding points to code or to a command and its result. The report also identifies gaps that still need verification.
 
-This repository contains two plugins you can install independently.
+## Availability
+
+EPTI and EPTI-Context are available from this GitHub repository. As of 2026-11-29, neither plugin is listed in the official Claude or Codex store. The `marketplace` commands below register this repository as an installation source.
+
+| Source | Versions and purpose |
+| --- | --- |
+| [Main branch](https://github.com/hsandir/epti/tree/main) | EPTI 0.4.2 and EPTI-Context 0.1.1. |
+| [V2 development and install guide](https://github.com/hsandir/epti/tree/v2#install) | EPTI 0.5.0-dev.4 and EPTI-Context 0.2.0-dev.1. See the [V2 acceptance record](https://github.com/hsandir/epti/blob/v2/docs/v2-acceptance.md) for the checks and limits. |
+| [Context development release](https://github.com/hsandir/epti/releases/tag/epti-context-v0.2.0-dev.1) | Context packages for Claude Code and Codex. |
 
 | Plugin | When to use it | What you get |
 | --- | --- | --- |
@@ -23,7 +31,7 @@ To export all four verified packages and their digest inventory, run `python scr
 
 ## What EPTI inspects
 
-Version 0.4.2 covers 22 domains and 119 distinct checks. A review opens the domains selected for the change and profile. Each row below describes the engineering question behind one domain.
+EPTI V2 retains the 119 checks across 22 domains from version 0.4.2. A review opens the domains selected for the change and profile. Each row below describes the engineering question behind one domain.
 
 | Domain | What the review asks |
 | --- | --- |
@@ -52,11 +60,11 @@ Version 0.4.2 covers 22 domains and 119 distinct checks. A review opens the doma
 
 ## What it runs and reads
 
-EPTI is text that the host reads; it has no hook, no script that runs on its own, and no server. When a skill runs, the host model reads files of your project as the skill asks, with the permissions you gave the host. The end-to-end gate writes its journey catalogs to `.epti/journeys/` in your project and verifies user journeys through the host browser or trusted end-to-end tests. EPTI sends nothing anywhere and changes no setting. See `PRIVACY.md`.
+The host reads the seven EPTI skills. The optional Node runtime runs on request and can store local task and evidence records. When a skill runs, the host model reads files of your project as the skill asks, with the permissions you gave the host. The end-to-end gate writes its journey catalogs to `.epti/journeys/` in your project and verifies user journeys through the host browser or trusted end-to-end tests. EPTI sends nothing anywhere and changes no setting. See `PRIVACY.md`.
 
 The scripts under `scripts/` are quality gates for people who change EPTI; no skill runs them.
 
-## What version 0.4 contains
+## Plugin components
 
 | Part | Content |
 | --- | --- |
@@ -74,7 +82,7 @@ The scripts under `scripts/` are quality gates for people who change EPTI; no sk
 | `.codex-plugin/`, `.agents/plugins/` | The Codex manifest and marketplace. |
 | `docs/` | The design package. |
 
-Version 0.4 has no hooks, no MCP server, no evidence ledger, no verification cache, no loop detector, and no telemetry. Those are later increments in `docs/plugin-design.md`. The Context V2 profile disables automatic SessionStart delivery.
+The main V2 runtime records selected evidence in local task state. The Context V2 profile disables automatic SessionStart delivery.
 
 ## Entry points
 
@@ -148,7 +156,7 @@ The installed Codex package reads its own `skills/` directory. Its source is `co
 
 A profile named in the request still overrides the default on both hosts. After any change under `skills/` or `epti-context/skills/`, run the build, then the gates below.
 
-Status of the Codex package: version 0.3 installed, and Codex listed all six skills (measured on codex-cli 0.172.0, 2026-11-26). Version 0.4 was not installed on Codex, because a listing would change the global Codex configuration. The scenario suite has not been run on Codex, so no behavior claim is made for that host.
+Both V2 packages were installed and checked on Windows. The [acceptance record](docs/v2-acceptance.md) lists the host versions, test results and open qualification work.
 
 ## epti-context
 
@@ -177,7 +185,7 @@ node scripts/test-size-budget.mjs
 node epti-context/scripts/test-context-watch.mjs
 ```
 
-The V2 Context artifacts have an additional reproducibility check, `node scripts/build-context-packages.mjs --check`. The local V2 marketplace is named `epti-v2`. Install Context on Codex with `codex plugin marketplace add <path-to-v2>` and `codex plugin add epti-context@epti-v2`. The published V1 marketplace retains its own name.
+The V2 Context artifacts have an additional reproducibility check, `node scripts/build-context-packages.mjs --check`. The local V2 marketplace is named `epti-v2`. Install Context on Codex with `codex plugin marketplace add <path-to-v2>` and `codex plugin add epti-context@epti-v2`. The main branch uses the repository catalog name `epti`.
 
 The fourth command fails when `codex/skills/` differs from a fresh build of `skills/`. The build itself converges: it writes every generated file and removes every file under `codex/skills/` that the source no longer produces. It never removes anything outside `codex/skills/`, and it refuses with exit status 2, changing nothing, when that directory is a link, resolves anywhere else, or holds a link. The fifth command checks the negative controls without a model call. The next two test the build and the size budgets on scratch copies under the system temporary directory, and print where. The last one tests `epti-context` on synthetic fixtures that hold numbers only.
 
