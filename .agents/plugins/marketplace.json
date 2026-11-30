@@ -8,7 +8,7 @@
       "name": "epti",
       "source": {
         "source": "local",
-        "path": "./"
+        "path": "./packages/epti-codex"
       },
       "policy": {
         "installation": "AVAILABLE",

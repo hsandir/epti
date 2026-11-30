@@ -57,7 +57,7 @@ const twoThousandWords = ' the'.repeat(2000);
 // 2. One policy line grown by 2,000 copies of a word in the vocabulary. The line count is unchanged.
 {
   const work = workCopy('policy-line-grown');
-  growLine(path.join(work, POLICY), '- ', twoThousandWords);
+  growLine(path.join(work, POLICY), 'Read ', twoThousandWords);
   const run = gate(work);
   record('policy line grown by 2,000 words fails', [
     ['gate exits 1 (got ' + run.status + ')', run.status === 1],
@@ -94,7 +94,7 @@ const twoThousandWords = ' the'.repeat(2000);
 // 5. The e2e skill description grown: it counts against the epti budget of 1,500 bytes.
 {
   const work = workCopy('e2e-description-grown');
-  growLine(path.join(work, 'skills', 'e2e', 'SKILL.md'), 'description:', ' the'.repeat(60));
+  growLine(path.join(work, 'skills', 'e2e', 'SKILL.md'), 'description:', ' the'.repeat(400));
   const run = gate(work);
   record('e2e description grown past the epti budget fails', [
     ['gate exits 1 (got ' + run.status + ')', run.status === 1],
@@ -105,7 +105,7 @@ const twoThousandWords = ' the'.repeat(2000);
 // 6. The epti-context description grown: the separate plugin has its own budget of 220 bytes.
 {
   const work = workCopy('context-description-grown');
-  growLine(path.join(work, 'epti-context', 'skills', 'context', 'SKILL.md'), 'description:', ' the'.repeat(60));
+  growLine(path.join(work, 'epti-context', 'skills', 'context', 'SKILL.md'), 'description:', ' the'.repeat(400));
   const run = gate(work);
   record('epti-context description grown past its budget fails', [
     ['gate exits 1 (got ' + run.status + ')', run.status === 1],
@@ -116,7 +116,7 @@ const twoThousandWords = ' the'.repeat(2000);
 // 7. The policy grown past 6,000 bytes by one added line.
 {
   const work = workCopy('policy-over-budget');
-  fs.appendFileSync(path.join(work, POLICY), 'the' + ' the'.repeat(199) + '\n');
+  fs.appendFileSync(path.join(work, POLICY), 'the' + ' the'.repeat(1500) + '\n');
   const run = gate(work);
   record('policy over 6,000 bytes fails', [
     ['gate exits 1 (got ' + run.status + ')', run.status === 1],

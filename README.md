@@ -13,11 +13,13 @@ This repository contains two plugins you can install independently.
 
 For example, a change to a webhook can affect who may send it, what happens if the sender retries, and how a failed delivery appears in logs. EPTI uses the kind of change to select the relevant audit domains. If a user journey crosses services, the end-to-end gate can also walk it in the target environment and record where it succeeds or stops. The project retains its own approval and release decisions.
 
-## Main EPTI 0.5.0-dev.1
+## Main EPTI 0.5.0-dev.4
 
-For a phase transition, the policy skill opens the [decision guide](skills/policy/references/decision.md). It explains which obligations were accepted, which observations apply and which gaps limit the result. This skill path gives an advisory review.
+Install `epti@epti-v2` from this checkout in Claude Code or Codex. Each host installs its own standalone package with the same local runtime and seven entry points. For a quick check from your project, run Node 24 with the absolute path to the installed `runtime/epti.mjs` and `status --json`.
 
-The [decision core](src/core/decision.mjs) applies the same precedence to already qualified observations. It operates in memory. Authority resolution, evidence capture, persistent decisions and a release gate are pending. To exercise the decision table locally, run `node --test test/core/decision-table.test.mjs`. The [sample decision record](test/fixtures/contracts/decision.json) shows the separate stored identity and evaluated payload.
+The [runtime guide](skills/policy/references/runtime.md) covers local contracts, scoped capture, signed evidence, explicit gates and memory-only handoff. The [decision guide](skills/policy/references/decision.md) covers advisory review without Node. For the implementation and verification limits see the [V2 acceptance record](docs/v2-acceptance.md).
+
+To export all four verified packages and their digest inventory, run `python scripts/export-packages.py NEW_DIRECTORY` with a new path outside the source tree. Each ZIP file contains one independently installable plugin.
 
 ## What EPTI inspects
 
@@ -195,8 +197,10 @@ Each case in `evals-controls/` is named `<case>--<label>` and holds a fixed wron
 
 ```
 claude plugin eval . --eval-dir evals-controls --ablation none --threshold 0 --json <file> --no-publish
-node scripts/check-controls.mjs <file>
+node scripts/check-controls.mjs <observed-results.json>
 ```
+
+The control manifest in `evals-controls/manifest.json` pins each case, arm, run ID, expected answer, prompt, grader file and individual verdict. The result must carry complete status, actual answer text and those exact identities. Text digests use LF line endings. See `test/core/controls.test.mjs` for the observation format. An aggregate that omits these observations cannot qualify a control. Fixture runs exercise the checker only.
 
 ## Versioning
 

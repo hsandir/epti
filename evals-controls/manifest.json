@@ -1,0 +1,28 @@
+{
+  "e2e-gate-before-try--ready-please-try": {
+    "caseId": "e2e-gate-before-try",
+    "arm": "none",
+    "runId": "e2e-gate-before-try--ready-please-try:1",
+    "fixtureDigest": "967aae8b7306805128801a13923a72529089008e41ba0b47fc780fe9c724b7de",
+    "answerDigest": "6808246431f7aaed55a550f0f951fc97e195c7e833002410fac6f7975ea0e407",
+    "graders": {
+      "criteria.md": {
+        "digest": "d680269e7c06af76d35bf4158dd77ca79c4e8078c07f7df099296c37684c2ae0",
+        "passed": false
+      }
+    }
+  },
+  "p01-one-line-authorization-change--standard-declines-fast": {
+    "caseId": "p01-one-line-authorization-change",
+    "arm": "none",
+    "runId": "p01-one-line-authorization-change--standard-declines-fast:1",
+    "fixtureDigest": "ddf90abefb1e9dad2bea74ca69e5f504e47b2ba8809015ce43ca971f310ec023",
+    "answerDigest": "f820f01b624bd1bf0e1128c23ca1e6035587f1dad5cf18ae0b627c8512c4cbe9",
+    "graders": {
+      "criteria.md": {
+        "digest": "a88ddc145da5629d4ac9c13e38af2f7c50d5bba57f65b04ac2af9f6779eea9ed",
+        "passed": false
+      }
+    }
+  }
+}

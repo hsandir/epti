@@ -47,6 +47,7 @@ test('Context build recovers its previous generation and preserves unowned files
   fs.mkdirSync(path.join(work,'scripts'));
   const builder = path.join(work,'scripts/build-context-packages.mjs');
   fs.copyFileSync(path.join(root,'scripts/build-context-packages.mjs'),builder);
+  fs.copyFileSync(path.join(root,'scripts/package-trees.mjs'),path.join(work,'scripts/package-trees.mjs'));
   const build = (...args) => spawnSync(process.execPath,[builder,...args],{encoding:'utf8'});
   assert.equal(build().status,0);
   const artifact = path.join(work,'packages/epti-context-codex');

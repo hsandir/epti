@@ -38,7 +38,11 @@ shutil.copyfile(source.with_name("icon.png"), metadata / "icon.png")
 shutil.copyfile(root / "LICENSE", target / "LICENSE")
 shutil.copyfile(root / "packaging/claude-directory/README.md", target / "README.md")
 for file in (root / "skills").rglob("*.md"):
+    if file.relative_to(root).as_posix() == "skills/policy/references/runtime.md":
+        continue
     dest = target / file.relative_to(root)
     dest.parent.mkdir(parents=True, exist_ok=True)
     skill = file.read_text(encoding="utf-8").replace("/epti:", f"/{name}:")
+    skill = skill.replace("For local commands read `references/runtime.md`. With no runtime report advisory evidence and gaps.",
+                        "This directory edition reports advisory evidence and gaps.")
     dest.write_bytes(skill.encode("utf-8"))

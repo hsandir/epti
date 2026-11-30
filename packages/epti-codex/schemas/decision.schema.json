@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "decision.schema.json",
+  "title": "Decision record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "id",
+    "revision",
+    "projectId",
+    "parentIds",
+    "createdAt",
+    "actor",
+    "authorityRef",
+    "payload",
+    "digest"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1"
+    },
+    "kind": {
+      "const": "decision"
+    },
+    "id": {
+      "$ref": "decision-payload.schema.json#/$defs/uuid"
+    },
+    "revision": {
+      "$ref": "decision-payload.schema.json#/$defs/revision"
+    },
+    "projectId": {
+      "$ref": "decision-payload.schema.json#/$defs/uuid"
+    },
+    "parentIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "decision-payload.schema.json#/$defs/uuid"
+      }
+    },
+    "createdAt": {
+      "$ref": "decision-payload.schema.json#/$defs/utc"
+    },
+    "actor": {
+      "$ref": "decision-payload.schema.json#/$defs/text"
+    },
+    "authorityRef": {
+      "$ref": "decision-payload.schema.json#/$defs/text"
+    },
+    "payload": {
+      "$ref": "decision-payload.schema.json"
+    },
+    "digest": {
+      "$ref": "decision-payload.schema.json#/$defs/digest"
+    }
+  }
+}

@@ -4,3 +4,6 @@ epti-context/codex/skills/** text eol=lf
 packages/epti-context-claude/** text eol=lf
 packages/epti-context-codex/** text eol=lf
 packages/epti-context-claude/.claude-plugin/icon.png binary
+packages/epti-claude/** text eol=lf
+packages/epti-codex/** text eol=lf
+packages/epti-claude/.claude-plugin/icon.png binary

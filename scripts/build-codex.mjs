@@ -57,6 +57,7 @@ const TARGETS = [
     source: 'skills',
     output: 'codex/skills',
     replacements: [
+      ['${CLAUDE_PLUGIN_ROOT}/runtime/', '../../../runtime/', PATH_NOTE],
       ['${CLAUDE_PLUGIN_ROOT}/skills/policy/SKILL.md', '../policy/SKILL.md', PATH_NOTE],
       ['${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json', '../../../.codex-plugin/plugin.json', PATH_NOTE],
       ...SHARED_REPLACEMENTS,

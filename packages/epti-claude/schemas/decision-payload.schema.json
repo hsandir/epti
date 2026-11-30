@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "decision-payload.schema.json",
+  "title": "Decision payload",
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scopeRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scopeId",
+        "revision"
+      ],
+      "properties": {
+        "scopeId": {
+          "$ref": "#/$defs/uuid"
+        },
+        "revision": {
+          "$ref": "#/$defs/revision"
+        }
+      }
+    },
+    "revisionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "revision": {
+          "$ref": "#/$defs/revision"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scopeRef",
+    "claimRevisionSet",
+    "coverageRevisionSet",
+    "policyDigest",
+    "factRevisionSet",
+    "evidenceIds",
+    "evaluatedAt",
+    "verdict",
+    "reasons",
+    "gaps",
+    "nextCheck"
+  ],
+  "properties": {
+    "scopeRef": {
+      "$ref": "#/$defs/scopeRef"
+    },
+    "claimRevisionSet": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/revisionRef"
+      }
+    },
+    "coverageRevisionSet": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/revisionRef"
+      }
+    },
+    "policyDigest": {
+      "$ref": "#/$defs/digest"
+    },
+    "factRevisionSet": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/revisionRef"
+      }
+    },
+    "evidenceIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/uuid"
+      }
+    },
+    "evaluatedAt": {
+      "$ref": "#/$defs/utc"
+    },
+    "verdict": {
+      "enum": [
+        "supported",
+        "not_supported",
+        "inconclusive"
+      ]
+    },
+    "reasons": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/text"
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/text"
+      }
+    },
+    "nextCheck": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "recipeRef",
+            "reason"
+          ],
+          "properties": {
+            "recipeRef": {
+              "$ref": "#/$defs/revisionRef"
+            },
+            "reason": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

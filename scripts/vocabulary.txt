@@ -148,6 +148,7 @@ analysis
 analytics
 analyze
 ancestor
+anchor
 anchors
 and
 annotated
@@ -192,6 +193,7 @@ approved
 approving
 apps
 arbitrary
+arch
 architectural
 architecturally
 architecture
@@ -248,6 +250,7 @@ assigned
 assigning
 assignment
 assignments
+assigns
 assistance
 assistant
 associate
@@ -258,6 +261,7 @@ assuming
 assumption
 assumptions
 assurance
+asymmetric
 async
 at
 atomic
@@ -270,8 +274,10 @@ attempt
 attempted
 attempts
 attention
+attestation
 attested
 attests
+attr
 attributable
 attribute
 attributed
@@ -291,6 +297,7 @@ authenticity
 author
 authoring
 authoritative
+authorities
 authority
 authorization
 authorize
@@ -305,6 +312,7 @@ automatic
 automatically
 automation
 autonomous
+aux
 availability
 available
 average
@@ -390,6 +398,7 @@ bind
 binding
 bindings
 binds
+birthtime
 bisect
 bit
 blank
@@ -703,6 +712,7 @@ composition
 compute
 computer
 computing
+con
 concat
 concatenated
 conceal
@@ -737,6 +747,7 @@ conflicting
 conflicts
 conformance
 connect
+connected
 connecting
 connection
 connections
@@ -812,6 +823,7 @@ converged
 convergence
 converges
 conversation
+conversations
 conversely
 conversion
 convert
@@ -849,6 +861,7 @@ count
 counted
 counter
 counteract
+counterexample
 counterexamples
 counterfactual
 counters
@@ -874,6 +887,7 @@ creator
 credential
 credentials
 credible
+credit
 criteria
 criterion
 critical
@@ -901,6 +915,7 @@ cycles
 daemon
 damages
 dangerous
+darwin
 dash
 dashes
 data
@@ -935,6 +950,7 @@ decline
 declined
 declines
 decode
+decoded
 decoder
 decoding
 dedicated
@@ -1013,6 +1029,7 @@ derivations
 derivatives
 derive
 derived
+desc
 descend
 describe
 described
@@ -1099,6 +1116,7 @@ discipline
 disclaimer
 disclose
 discover
+discoverable
 discovered
 discovers
 discovery
@@ -1128,6 +1146,7 @@ divided
 do
 doc
 docs
+doctor
 document
 documentation
 documented
@@ -1168,11 +1187,13 @@ duplicate
 duplicated
 duplicates
 duplicating
+duplication
 durable
 duration
 durations
 during
 dynamic
+eacces
 each
 eager
 earlier
@@ -1180,18 +1201,22 @@ early
 earn
 easier
 easy
+ebusy
 echo
 echoed
 economic
 economical
 economically
 economics
+ed
 edge
 edit
 edited
 editing
+edition
 editor
 edits
+eexist
 effect
 effective
 effects
@@ -1224,6 +1249,7 @@ emitting
 empty
 en
 enabled
+enables
 enabling
 enc
 encode
@@ -1239,6 +1265,7 @@ encryption
 end
 ended
 ending
+endings
 endless
 endpoint
 endpoints
@@ -1254,8 +1281,12 @@ engineers
 engines
 english
 enhancement
+enoent
 enotdir
 enough
+enroll
+enrolled
+enrollment
 ensure
 enter
 entered
@@ -1278,6 +1309,7 @@ environment
 environments
 eof
 eol
+eperm
 ephemeral
 epoch
 epochs
@@ -1365,6 +1397,7 @@ exemption
 exemptions
 exercise
 exercised
+exercises
 exhausted
 exhaustion
 exhaustive
@@ -1380,6 +1413,7 @@ expand
 expanded
 expanding
 expansion
+expectation
 expected
 expects
 expense
@@ -1413,6 +1447,7 @@ exposes
 exposure
 exposures
 express
+expressly
 extend
 extended
 extends
@@ -1473,6 +1508,7 @@ fifth
 figure
 file
 filename
+filenames
 files
 filesystem
 fill
@@ -1547,6 +1583,7 @@ format
 formats
 formatter
 formatting
+formed
 forms
 formula
 formulas
@@ -1575,6 +1612,9 @@ frontmatter
 frontmatters
 frozen
 fs
+fstat
+fsync
+ftruncate
 fulfilling
 full
 fully
@@ -1615,6 +1655,7 @@ german
 get
 gets
 gettempdir
+getuid
 ghost
 git
 github
@@ -1624,6 +1665,7 @@ gives
 glob
 global
 globally
+gm
 go
 goal
 goals
@@ -1643,6 +1685,7 @@ graded
 grader
 graders
 grading
+grammar
 grant
 granted
 granting
@@ -1883,6 +1926,7 @@ info
 information
 informational
 infrastructure
+ingest
 ingestion
 inherit
 initial
@@ -2001,6 +2045,7 @@ isolates
 isolation
 issue
 issued
+issuer
 issues
 issuing
 it
@@ -2009,6 +2054,7 @@ items
 iterates
 iteration
 iterative
+iterator
 its
 itself
 job
@@ -2161,6 +2207,7 @@ loader
 loading
 loads
 local
+localappdata
 locale
 localization
 localized
@@ -2169,9 +2216,11 @@ locate
 located
 locating
 location
+locator
 lock
 locked
 lockfile
+locks
 log
 logged
 logger
@@ -2197,6 +2246,7 @@ lower
 lowercase
 lowers
 lowest
+lpt
 lstat
 machine
 machinery
@@ -2279,6 +2329,7 @@ mechanism
 mechanisms
 median
 medians
+mediated
 medium
 meet
 megabyte
@@ -2392,6 +2443,7 @@ na
 naive
 name
 named
+namelist
 names
 namespace
 namespaced
@@ -2423,6 +2475,7 @@ negotiable
 neighboring
 neither
 nested
+nesting
 net
 network
 never
@@ -2443,6 +2496,7 @@ noise
 non
 nonblock
 nonblocking
+nonce
 nondeterministic
 none
 nonfunctional
@@ -2470,6 +2524,7 @@ novelty
 now
 npm
 ns
+nul
 null
 nullable
 num
@@ -2519,6 +2574,7 @@ offer
 offered
 offers
 official
+offline
 offset
 ok
 old
@@ -2538,6 +2594,7 @@ opaque
 open
 openai
 openaipublic
+opendir
 opened
 opening
 opens
@@ -2560,8 +2617,10 @@ optimized
 option
 optional
 options
+opts
 opus
 or
+oracle
 orchestrated
 orchestration
 order
@@ -2650,6 +2709,7 @@ parsing
 part
 partial
 partially
+participant
 particular
 particularly
 parts
@@ -2676,6 +2736,7 @@ payloads
 payment
 peer
 peers
+pem
 penalty
 pending
 people
@@ -2723,6 +2784,7 @@ pid
 piece
 piecemeal
 pii
+pin
 pinned
 pins
 pipe
@@ -2762,11 +2824,13 @@ populate
 populated
 population
 port
+portability
 portable
 portion
 portions
 pos
 position
+positionals
 positioning
 positive
 positives
@@ -2804,7 +2868,9 @@ prefill
 prefix
 premature
 premium
+prepare
 prepared
+preregistered
 prescribes
 presence
 present
@@ -2815,6 +2881,7 @@ preserves
 preserving
 pressure
 pretending
+prev
 prevent
 prevented
 prevention
@@ -2835,6 +2902,7 @@ prior
 priority
 privacy
 private
+prn
 pro
 probe
 probed
@@ -2967,6 +3035,7 @@ raises
 raising
 ralph
 ran
+random
 randomness
 range
 ranges
@@ -3104,6 +3173,7 @@ register
 registered
 registers
 registration
+registrations
 registry
 regression
 regressions
@@ -3111,6 +3181,7 @@ regular
 regulates
 rehashing
 reinjecting
+reinstalling
 reinterpret
 reinterpreted
 reject
@@ -3132,6 +3203,7 @@ reliably
 reliance
 reload
 relocate
+relocation
 rely
 remain
 remained
@@ -3286,6 +3358,7 @@ reusable
 reuse
 reused
 reusing
+rev
 revalidate
 revalidates
 revalidation
@@ -3334,6 +3407,8 @@ rollout
 rollouts
 room
 root
+roots
+rotated
 rotation
 round
 rounded
@@ -3344,6 +3419,7 @@ routine
 routing
 row
 rows
+rss
 rt
 rule
 rulebook
@@ -3353,8 +3429,10 @@ run
 runnable
 runner
 running
+runpy
 runs
 runtime
+runtimes
 safe
 safeguard
 safely
@@ -3490,6 +3568,7 @@ shares
 sharing
 sharpen
 shell
+shift
 shim
 ship
 shipped
@@ -3522,6 +3601,7 @@ signatures
 signed
 significant
 signing
+signs
 silence
 silent
 silently
@@ -3609,6 +3689,7 @@ spends
 spent
 spike
 spinner
+spki
 splice
 split
 splits
@@ -3619,6 +3700,7 @@ spreads
 sql
 square
 src
+st
 stability
 stable
 stack
@@ -3702,6 +3784,7 @@ subarray
 subdirectories
 subfolder
 subject
+subjects
 sublicense
 submission
 submit
@@ -3761,10 +3844,12 @@ surface
 surfaced
 surfaces
 surrounding
+survive
 survives
 suspected
 suspends
 swallow
+swap
 sweep
 symbol
 symbolic
@@ -3792,6 +3877,7 @@ tainted
 take
 taken
 takes
+tap
 target
 targeted
 targeting
@@ -3808,6 +3894,7 @@ telemetry
 tell
 telling
 tells
+temp
 tempfile
 template
 templating
@@ -3829,6 +3916,7 @@ testable
 tested
 testing
 tests
+testzip
 text
 textual
 than
@@ -3946,6 +4034,7 @@ treating
 treatment
 treats
 tree
+trees
 trial
 trials
 tries
@@ -3987,7 +4076,9 @@ types
 typo
 typographic
 uat
+udfff
 ui
+uid
 uint
 ultra
 unacceptable
@@ -4023,14 +4114,17 @@ understandable
 understands
 understood
 undocumented
+unestablished
 unexamined
 unexpected
 unexplained
 unfinished
 unguarded
+unicode
 unidentified
 unified
 uniformly
+uninstalling
 union
 unique
 uniqueness
@@ -4044,6 +4138,7 @@ unknowns
 unless
 unlimited
 unlink
+unload
 unmocked
 unmount
 unnecessarily
@@ -4055,6 +4150,7 @@ unqualified
 unreachable
 unreadable
 unrecognized
+unregistered
 unrelated
 unreleased
 unreliable
@@ -4087,10 +4183,12 @@ updating
 upgrade
 upload
 uploads
+upper
 upstash
 uri
 url
 us
+usability
 usable
 usage
 usd
@@ -4130,8 +4228,10 @@ variants
 variation
 vary
 vector
+verb
 verbatim
 verbose
+verbs
 verdict
 verification
 verified
@@ -4166,6 +4266,7 @@ waiters
 waiting
 waits
 waived
+waiver
 walk
 walked
 walks
@@ -4253,6 +4354,7 @@ workload
 workloads
 works
 workspace
+workspaces
 workstreams
 worktree
 worktrees
@@ -4265,11 +4367,13 @@ write
 writer
 writers
 writes
+writestr
 writing
 written
 wrong
 wrote
 wx
+xdg
 year
 yet
 yield
@@ -4280,3 +4384,5 @@ your
 yourself
 za
 zero
+zip
+zipfile

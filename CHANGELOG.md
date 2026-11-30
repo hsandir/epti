@@ -2,7 +2,13 @@
 
 Every change to EPTI is recorded here. Versions follow semantic versioning.
 
-## Unreleased - main EPTI 0.5.0-dev.1
+## Unreleased - main EPTI 0.5.0-dev.4
+
+- Install standalone host packages with local task, rule, capture, decision and handoff commands.
+- Preserve all 119 rule units, unload detailed workflows from skill discovery, and verify budgets for both hosts.
+- Bind local receipts to selected subjects and signed external observations to an independently pinned policy and registered check.
+
+## Main EPTI 0.5.0-dev.1
 
 - Add advisory phase decisions to the existing policy skill and implement the assertion, claim and scope decision table for qualified inputs.
 - Define separate schemas for the pure decision payload and stored record. The development tests cover conflicts, unknown authority, empty obligations and an independent negative observation.

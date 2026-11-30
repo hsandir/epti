@@ -1,0 +1,197 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { generateKeyPairSync, randomUUID, sign } from 'node:crypto';
+import { canonical } from '../../src/shared/strict-json.mjs';
+import { spawn, spawnSync } from 'node:child_process';
+import { strictJSON, digest, hash } from '../../src/shared/strict-json.mjs';
+import { loadRules, selectRules, rulePage } from '../../src/core/rules.mjs';
+
+const root = new URL('../../', import.meta.url);
+const sources = new URL('skills/audit/references/', root);
+const sample = { schemaVersion:1, inventory:'closed', assertions:[{key:'artifact',file:'artifact.txt',sha256:hash('expected')}] };
+
+function fixture(t, host) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'epti-runtime-'));
+  const project = path.join(tmp,'workspace');
+  const state = path.join(tmp,'state');
+  fs.mkdirSync(project);
+  t.after(() => fs.rmSync(tmp,{recursive:true,force:true}));
+  const installed = process.env['EPTI_TEST_' + host.toUpperCase() + '_ROOT'];
+  const script = installed ? path.join(installed,'runtime/epti.mjs') : fileURLToPath(new URL('packages/epti-' + host + '/runtime/epti.mjs',root));
+  function run(args, data, expected = 0) {
+    const result = spawnSync(process.execPath,[script,...args],{cwd:project,encoding:'utf8',
+      env:{...process.env,LOCALAPPDATA:state,XDG_STATE_HOME:state}, input:data && JSON.stringify(data)});
+    assert.equal(result.status,expected,result.stderr + result.stdout);
+    return JSON.parse(result.stdout || result.stderr);
+  }
+  return {run,project,state,script};
+}
+
+for (const host of ['codex','claude']) {
+  test(host + ' installed package workflow, stale evidence, handoff and gates', t => {
+    const {run,project,state} = fixture(t,host);
+    assert.equal(run(['doctor']).stateWrite,false);
+    assert.ok(!fs.existsSync(state));
+    fs.writeFileSync(path.join(project,'artifact.txt'),'expected');
+    const task = run(['task','--input','-','--accept-local'],sample);
+    const select = ['--task',task.taskId];
+    assert.equal(run(['evaluate',...select]).verdict,'inconclusive');
+    assert.equal(run(['capture',...select,'--recipe','artifact','--source','other','--expected-revision','1'],null,69).code,'PERMISSION_DENIED');
+    const captured = run(['capture',...select,'--recipe','artifact','--source','artifact.txt','--expected-revision','1','--evaluate']);
+    assert.equal(captured.verdict,'supported');
+    assert.equal(run(['evaluate',...select,'--require-supported','--gate-mode','local']).verdict,'supported');
+    assert.equal(run(['evaluate',...select,'--require-supported'],null,3).verdict,'inconclusive');
+    assert.equal(run(['resume','--input','-'],run(['handoff',...select])).verdict,'supported');
+    const model = run(['evaluate',...select,'--view','model']);
+    assert.equal(model.control.decision.verdict,'supported');
+    assert.ok(Buffer.byteLength(JSON.stringify(model)) < 4096);
+    assert.equal(run(['evaluate',...select,'--view','full']).payload.verdict,'supported');
+    const locator = run(['handoff',...select]);
+    assert.equal(run(['history',...select]).revision,1);
+    assert.equal(run(['state','migrate',...select,'--dry-run']).writeRequired,false);
+    fs.writeFileSync(path.join(project,'artifact.txt'),'different');
+    assert.equal(run(['evaluate',...select]).verdict,'inconclusive');
+    assert.equal(run(['capture',...select,'--recipe','artifact','--source','artifact.txt','--expected-revision','1'],null,75).code,'STATE_CONFLICT');
+    assert.equal(run(['capture',...select,'--recipe','artifact','--source','artifact.txt','--expected-revision','2','--evaluate']).verdict,'not_supported');
+    assert.equal(run(['evaluate',...select,'--require-supported','--gate-mode','local'],null,2).verdict,'not_supported');
+    const head = path.join(state,'EPTI','projects',locator.anchor,'tasks',task.taskId,'head.json');
+    fs.writeFileSync(head,'{}');
+    const recovered = run(['resume','--input','-'],locator);
+    assert.equal(recovered.validity,'recovered_stale');
+    assert.equal(recovered.verdict,'inconclusive');
+    assert.deepEqual(recovered.evidenceIds,[]);
+  });
+
+  test(host + ' no-write carrier needs a fresh local observation', t => {
+    const {run,project,state} = fixture(t,host);
+    const carrier = run(['task','--state','memory','--input','-'],sample);
+    const input = ['--state','memory','--input','-'];
+    assert.equal(run(['evaluate',...input],carrier).verdict,'inconclusive');
+    assert.equal(run(['evaluate',...input],{...carrier,accepted:true},64).code,'INVALID_INPUT');
+    fs.writeFileSync(path.join(project,'artifact.txt'),'expected');
+    assert.equal(run(['capture',...input,'--recipe','artifact','--source','artifact.txt','--accept-local','--evaluate'],carrier).verdict,'supported');
+    assert.ok(!fs.existsSync(state));
+    fs.renameSync(project,project + '-old');
+    fs.mkdirSync(project);
+    assert.equal(run(['evaluate',...input],carrier,69).code,'PROJECT_MISMATCH');
+  });
+}
+
+test('each rule retains its meaning under positive, negative and unknown facts', () => {
+  const catalog = loadRules(sources);
+  assert.equal(catalog.length,119);
+  for (const rule of catalog) {
+    for (const [value, expected] of [[true,'applicable'],[false,'not_applicable'],[null,'unknown']]) {
+      const facts = Object.fromEntries(rule.requires.map(key => [key,value]));
+      const found = selectRules([rule],{facts})[0];
+      assert.equal(found.applicability,expected,rule.id);
+      const original = fs.readFileSync(new URL(rule.domain.toLowerCase() + '.md',sources),'utf8').replaceAll('\r\n','\n');
+      assert.ok(found.body.length > 30 && original.includes(found.body),rule.id);
+      assert.equal(selectRules([rule],{facts,mandatory:[rule.id],profile:'fast'})[0].applicability,'applicable');
+    }
+  }
+  const opts = {facts:{'delivery.retry_possible':true,'effect.persistent':true}};
+  const selected = selectRules(catalog, opts);
+  assert.equal(selected.find(rule => rule.id === 'JOB-05').applicability,'applicable');
+  const ids = [];
+  let cursor = null;
+  do {
+    const page = rulePage(selected,opts,cursor);
+    ids.push(...page.units.map(unit => unit.id));
+    cursor = page.nextCursor;
+    if (cursor) assert.throws(() => rulePage(selected,{},cursor),{code:'CURSOR_INVALID'});
+  } while (cursor);
+  assert.deepEqual(ids,selected.map(unit => unit.id));
+});
+
+test('strict JSON rejects duplicate keys, excessive nesting and unsafe scalar values', () => {
+  for (const text of ['{"x":0,"\\u0078":1}','"\\udfff"','1e999','9007199254740992','['.repeat(65)+']'.repeat(65)]) {
+    assert.throws(() => strictJSON(text));
+  }
+  assert.equal(digest(strictJSON('{"b":2,"a":1}')),digest({a:1,b:2}));
+});
+
+test('externally pinned policy, signed results, conflicting observations and revocation', t => {
+  const {run,project,state} = fixture(t,'codex');
+  const c = structuredClone(sample);
+  c.assertions[0].kind = 'test_assertion';
+  fs.writeFileSync(path.join(project,'artifact.txt'),'expected');
+  const task = run(['task','--input','-'],c);
+  const args = ['--task',task.taskId];
+  const info = run(['detail',...args]);
+  const selection = {key:'artifact',testFile:'artifact.test.mjs',testName:'accepted behavior'};
+  fs.writeFileSync(path.join(project,selection.testFile),
+    "import test from 'node:test'; import assert from 'node:assert/strict'; test('accepted behavior', () => assert.equal(2, 3));");
+  const plan = run(['prepare',...args,'--input','-'],selection);
+  const recorded = run(['record',...args,'--input','-','--expected-revision','1'],{kind:'check_recipe',selection});
+  assert.equal(recorded.executed,false);
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const actual = spawnSync(plan.executable,plan.argv,{cwd:project,encoding:'utf8',env});
+  assert.equal(actual.status,1);
+  assert.match(actual.stdout,/not ok 1 - accepted behavior/);
+  const {publicKey, privateKey} = generateKeyPairSync('ed25519');
+  const expiresAt = new Date(Date.now()+120000).toISOString();
+  const policy = {schemaVersion:1,issuer:'fixture',origin:'verified_ci',projectAnchor:info.projectAnchor,
+    contractDigest:info.contractDigest,inputsDigest:plan.inputsDigest,environmentDigest:plan.environmentDigest,
+    reporterDigest:plan.reporterDigest,expiresAt,publicKey:publicKey.export({type:'spki',format:'pem'})};
+  const pin = digest(policy);
+  const folder = path.join(state,'EPTI','authorities');
+  fs.mkdirSync(folder,{recursive:true});
+  const file = path.join(folder,pin+'.json');
+  fs.writeFileSync(file,JSON.stringify(policy));
+  const gate = ['evaluate',...args,'--require-supported','--gate-policy',pin];
+  const make = outcome => {
+    const signed = {schemaVersion:1,id:randomUUID(),taskId:task.taskId,projectAnchor:info.projectAnchor,
+      contractDigest:info.contractDigest,policyRef:pin,origin:policy.origin,issuer:policy.issuer,
+      assertion:'artifact',subjectDigest:hash('expected'),inputsDigest:policy.inputsDigest,
+      environmentDigest:policy.environmentDigest,reporterDigest:policy.reporterDigest,
+      outcome,observedAt:new Date().toISOString(),expiresAt};
+    return {...signed,signature:sign(null,Buffer.from(canonical(signed)),privateKey).toString('base64')};
+  };
+  const ingest = rev => ['import',...args,'--input','-','--gate-policy',pin,'--expected-revision',String(rev)];
+  assert.equal(run(gate,null,3).verdict,'inconclusive');
+  const positive = make('passed_assertion');
+  const negative = make('failed_assertion');
+  assert.equal(run(ingest(2),{...negative,outcome:'passed_assertion'},69).code,'RECEIPT_UNAVAILABLE');
+  assert.equal(run(ingest(2),negative).revision,3);
+  assert.equal(run(gate,null,2).verdict,'not_supported');
+  assert.equal(run(ingest(3),negative).revision,3);
+  assert.equal(run(ingest(3),positive).revision,4);
+  assert.ok(run(gate,null,3).gaps.includes('QUALIFIED_CONFLICT'));
+  fs.appendFileSync(path.join(project,selection.testFile),'\n// Changed test.');
+  assert.deepEqual(run(gate,null,3).evidenceIds,[]);
+  fs.unlinkSync(file);
+  assert.equal(run(gate,null,3).assurance,'unestablished');
+});
+
+
+test('concurrent captures commit exactly one revision', async t => {
+  const {run,project,state,script} = fixture(t,'codex');
+  fs.writeFileSync(path.join(project,'artifact.txt'),'expected');
+  const task = run(['task','--input','-','--accept-local'],sample);
+  const args = [script,'capture','--task',task.taskId,'--recipe','artifact','--source','artifact.txt','--expected-revision','1','--evaluate'];
+  function capture() {
+    const child = spawn(process.execPath,args,{cwd:project,stdio:'ignore',env:{...process.env,LOCALAPPDATA:state,XDG_STATE_HOME:state}});
+    return new Promise((resolve,reject) => {
+      child.once('error',reject);
+      child.once('close',resolve);
+    });
+  }
+  const results = await Promise.all([capture(),capture()]);
+  assert.deepEqual(results.sort((a,b) => a-b),[0,75]);
+  const decision = run(['evaluate','--task',task.taskId]);
+  assert.equal(decision.verdict,'supported');
+  assert.equal(decision.evidenceIds.length,1);
+  assert.equal(run(['detail','--task',task.taskId]).revision,2);
+  const locator = run(['handoff','--task',task.taskId]);
+  const full = path.join(state,'EPTI','projects',locator.anchor,'history.bin');
+  const fd = fs.openSync(full,'wx');
+  try { fs.ftruncateSync(fd,20 * 1024 * 1024); } finally { fs.closeSync(fd); }
+  assert.equal(run(['capture',...args.slice(2,-2),'2','--evaluate'],null,73).code,'STATE_LIMIT');
+  assert.equal(run(['resume','--input','-'],locator).verdict,'supported');
+});

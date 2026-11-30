@@ -23,7 +23,7 @@ const VOCABULARY = 'scripts/vocabulary.txt';
 const BLOCKLIST = 'scripts/blocklist.sha256.txt';
 const ICON_FILES = new Set([
   '.claude-plugin/icon.png', 'epti-context/.claude-plugin/icon.png',
-  'packages/epti-context-claude/.claude-plugin/icon.png',
+  'packages/epti-context-claude/.claude-plugin/icon.png', 'packages/epti-claude/.claude-plugin/icon.png',
   'assets/epti-icon.png', 'epti-context/assets/epti-context-icon.png',
 ]);
 const DATA_FILES = new Set([VOCABULARY, BLOCKLIST]);
@@ -129,8 +129,8 @@ for (const relative of files) {
   if (nonAsciiLines > 3) problems.push('non-ASCII bytes on ' + (nonAsciiLines - 3) + ' more lines of ' + relative);
   if (DATA_FILES.has(relative)) continue;
   lines.forEach((line, index) => {
-    const manifestData = relative.endsWith('/context-generation.json') || relative.endsWith('/footprint.v1.json') ||
-      relative === 'test/fixtures/contracts/decision.json' || relative === 'packaging/context-tokens.v1.json' || relative === 'scripts/measure-context-footprint.py';
+    const manifestData = relative.endsWith('/package-generation.json') || relative.endsWith('/context-generation.json') || relative.endsWith('/footprint.v1.json') ||
+      relative === 'test/fixtures/contracts/decision.json' || relative === 'evals-controls/manifest.json' || relative === 'packaging/context-tokens.v1.json' || relative === 'scripts/measure-context-footprint.py';
     const checkedLine = manifestData ? line.replace(/"[a-f0-9]{64}"/g, match => ' '.repeat(match.length)) : line;
     for (const { word, column } of wordsOf(checkedLine)) {
       if (!firstSeen.has(word)) firstSeen.set(word, relative + ':' + (index + 1) + ':' + column);

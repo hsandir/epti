@@ -1,0 +1,42 @@
+# EPTI V2 acceptance record
+
+Design revision (3), section 21, is the release contract. Main EPTI 0.5.0-dev.4 is a development build. Use the baseline comparison for the requirement groups, published behavior and target tests. A passing development check covers only the named behavior. The release decision remains inconclusive.
+
+| Area | Implemented and locally testable | Open release evidence or work |
+| --- | --- | --- |
+| Decisions and authority | Pure assertion, claim and mandatory scope decisions, distinct stored record and payload, explicit local acceptance and externally pinned signatures. Closed byte identity assertions can pass locally. | Full mandate, fact, exception, waiver and authority graph across policy revisions. Native grant qualification on each host. |
+| Evidence and execution | Register a named Node test with its selected inputs and executable digest. Import a signed observation from an enrolled policy and verify it again on use. A file digest only answers a byte identity assertion. | Host-mediated execution and qualified CI, browser and human providers. Named test selection alone cannot establish isolation or complete dependency coverage. |
+| Audit and journeys | All 119 rule IDs retain their source text. Rules accept positive, negative and unknown facts. Mandatory IDs survive profile changes. Rule pages bind to the project and selection. The E2E skill guides manual verification. | Independent semantic oracle for all predicates, policy exceptions and profile coverage. Qualified journey and counterexample runs for redirects, cleanup and isolated mutations. |
+| Persistence and recovery | Compare-and-swap writes, immutable revisions, previous head recovery, separate project binding, a 20 MiB project write limit and draft-only memory transport. Recovery returns inconclusive. | Age-based history retention, crash recovery of abandoned locks, migration of older formats, authorized relocation and purge. |
+| Host packages | Separate Claude and Codex packages for each product. Generated trees contain one host manifest and a digest inventory. Node exercises the installed main runtimes with disposable workspaces. | Real model invocation, permission prompts and portability beyond observed host versions and Windows. |
+| Context | Scoped explicit reports, parser fixtures and local package checks are recorded in the Context development release. | Live recipient and first eligible request qualification, real compaction and continuity. |
+| Token cost and benchmarks | Offline reference-token measurements cover skill entries and descriptions. Local control fixtures require the answer, prompt, exact grader set and run identity. | Host-native token counters, p95 and RSS qualification, the preregistered four-arm benchmark, independent provenance of scored runs and the 24-person usability study. All live model scenarios are `not_run`. |
+| Security and distribution | Bounded inputs, selected regular files, current subject checks, project-bound state and local-only execution plans. | The complete threat matrix, independent maintainer review, signed release inventory and store review of this runtime build. |
+
+## Observed on Windows
+
+On 2026-11-29 the user installations used Node 24.15.0, Codex CLI 0.172.0 and Claude Code 2.1.332. Both hosts loaded the 0.5.0-dev.4 main runtime. The 37 main tests, 68 Context tests, three schema tests, seven generator cases and eight size cases passed. Both Claude packages passed local strict directory validation. Offline source totals for the eight entries were 513 reference tokens for Codex and 490 for Claude against the 992 limit.
+
+In clean host profiles, both products installed from the portable marketplace. Each could be removed while its companion continued to serve a real request. Reinstalling the main plugin restored the selected rule lookup. Two independent archive exports produced four identical ZIP files and the same SHA-256 inventory.
+
+The synced Windows checkout temporarily refused a directory rename. The build completed in a separate directory. The generated files, the final working tree and the installed packages were compared before handoff. Rerun the source checks on an independent checkout when verifying a release.
+
+## Reproduce the local checks
+
+Use Node 24. From the source directory run the commands below. Set EPTI_TEST_CODEX_ROOT and EPTI_TEST_CLAUDE_ROOT to the two installed plugin roots to direct the runtime suite to user installations. Test projects and state are temporary. The schema check uses Python with jsonschema. The footprint check uses the pinned tokenizer and its cached encodings.
+
+```sh
+node scripts/build-codex.mjs --check
+node scripts/build-main-packages.mjs --check
+node scripts/build-context-packages.mjs --check
+node --test test/core/*.test.mjs
+python test/core/decision-schema.py
+node epti-context/scripts/test-context-watch.mjs
+node scripts/test-build-codex.mjs
+node scripts/test-size-budget.mjs
+node scripts/check-controls.mjs
+node scripts/check-language.mjs
+python scripts/measure-main-footprint.py
+```
+
+A local signature fixture controls its own test key. Production assurance requires a separately enrolled and qualified issuer. A local passing suite cannot supply missing host, benchmark or participant observations.
