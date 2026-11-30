@@ -2,6 +2,8 @@
 
 EPTI helps engineers review a change and decide whether a user journey is ready to try. It includes seven Claude Code skills and 119 audit rules across 22 engineering domains.
 
+The V2 directory edition adds a guide for phase decisions. It asks which assertions matter, which observations support each one or show a failure, and what still needs to be checked. Its conclusions are advisory. The [full Claude Code development package](https://github.com/hsandir/epti/tree/v2/packages/epti-claude) includes the optional Node runtime for local task state and signed evidence.
+
 Install in Claude Code with `/plugin install epti-engineering-review --marketplace hsandir/epti-engineering-review`.
 
 | Skill | When to use it |

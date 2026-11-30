@@ -45,4 +45,9 @@ for file in (root / "skills").rglob("*.md"):
     skill = file.read_text(encoding="utf-8").replace("/epti:", f"/{name}:")
     skill = skill.replace("For local commands read `references/runtime.md`. With no runtime report advisory evidence and gaps.",
                         "This directory edition reports advisory evidence and gaps.")
+    skill = skill.replace("Use the status command in the policy runtime guide. ", "")
+    skill = skill.replace("Read the local runtime status. Report its available adapters and limits.",
+                         "Report that this directory edition provides advisory skills only.")
+    skill = skill.replace("If runtime access is available, use the rule catalog for complete rule units.",
+                         "Use the bundled rule index and domain files for complete rule units.")
     dest.write_bytes(skill.encode("utf-8"))
