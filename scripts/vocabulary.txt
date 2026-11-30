@@ -876,6 +876,7 @@ covers
 cowork
 cp
 cpu
+cpus
 crash
 crawler
 create
@@ -1657,6 +1658,7 @@ gets
 gettempdir
 getuid
 ghost
+gi
 git
 github
 give
@@ -2226,6 +2228,7 @@ logged
 logger
 logging
 logic
+logical
 logs
 long
 longer
@@ -2734,6 +2737,7 @@ paused
 payload
 payloads
 payment
+peak
 peer
 peers
 pem
@@ -3990,6 +3994,7 @@ topic
 tort
 total
 totaled
+totalmem
 totals
 touch
 touches

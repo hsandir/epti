@@ -110,20 +110,22 @@ Plugin text is English and ASCII. The listing icons are PNG images. Output is En
 
 ## Install
 
-Claude Code:
+For the V2 build from GitHub, first obtain the development branch.
+
+```sh
+git clone --branch v2 --single-branch https://github.com/hsandir/epti.git epti-v2
+```
+
+Use the absolute path to that checkout or to the portable marketplace in the commands below.
+
+Claude Code
 
 ```
 /plugin marketplace add <path to this folder>
 /plugin install epti@epti-v2
 ```
 
-To install from GitHub:
-
-```
-/plugin install epti --marketplace hsandir/epti
-```
-
-Codex:
+Codex
 
 ```
 codex plugin marketplace add <path to this folder>
@@ -136,7 +138,7 @@ Check the Codex install with `codex plugin list`; the row for the selected packa
 
 ## Codex
 
-The Codex package reads `codex/skills/`, which `node scripts/build-codex.mjs` builds from `skills/`; the same run builds `epti-context/codex/skills/` from `epti-context/skills/`. The build changes three things and copies every other byte:
+The installed Codex package reads its own `skills/` directory. Its source is `codex/skills/`, which `node scripts/build-codex.mjs` builds from `skills/`; the same run builds `epti-context/codex/skills/` from `epti-context/skills/`. The build changes three things and copies every other byte:
 
 | Claude package | Codex package |
 | --- | --- |

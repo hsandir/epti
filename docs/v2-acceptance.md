@@ -21,6 +21,18 @@ In clean host profiles, both products installed from the portable marketplace. E
 
 The synced Windows checkout temporarily refused a directory rename. The build completed in a separate directory. The generated files, the final working tree and the installed packages were compared before handoff. Rerun the source checks on an independent checkout when verifying a release.
 
+## Local runtime measurements
+
+Thirty samples per operation on Windows 10.0.26200 with 20 logical CPUs, 63.7 GiB memory and Node 24.15.0. Each Context sample starts a new process. Cache state was uncontrolled. The pure decision fixture uses 100 claims with ten resolved observations each. It excludes evidence lookup. Section 14.3 specifies a separate two-CPU reference environment.
+
+| Operation | p50 ms | p95 ms | Peak RSS MiB |
+| --- | ---: | ---: | ---: |
+| Pure decision | 0.15 | 0.56 | 61.43 |
+| Codex passive Context | 49.36 | 73.62 | 57.42 |
+| Codex explicit Context | 116.22 | 144.18 | 73.52 |
+| Claude passive Context | 58.57 | 76.74 | 57.44 |
+| Claude explicit Context | 117.22 | 135.14 | 73.30 |
+
 ## Reproduce the local checks
 
 Use Node 24. From the source directory run the commands below. Set EPTI_TEST_CODEX_ROOT and EPTI_TEST_CLAUDE_ROOT to the two installed plugin roots to direct the runtime suite to user installations. Test projects and state are temporary. The schema check uses Python with jsonschema. The footprint check uses the pinned tokenizer and its cached encodings.
@@ -37,6 +49,7 @@ node scripts/test-size-budget.mjs
 node scripts/check-controls.mjs
 node scripts/check-language.mjs
 python scripts/measure-main-footprint.py
+node scripts/measure-local-runtime.mjs
 ```
 
 A local signature fixture controls its own test key. Production assurance requires a separately enrolled and qualified issuer. A local passing suite cannot supply missing host, benchmark or participant observations.
