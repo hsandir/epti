@@ -4,7 +4,9 @@
 
 EPTI-Context is the independent context monitor in the [Enterprise Phase Transition Inspection (EPTI)](../README.md) project. After a host compacts a long session, the first request shows how much history and instruction text still occupies the window. Use the warning to spot a growing base and the report to compare the cost of compaction points. Version 0.1.1 supports Claude Code and Codex.
 
-## Install
+This page documents version 0.1.1 on the main branch. For version 0.2.0-dev.1 see the [V2 Context guide](https://github.com/hsandir/epti/blob/v2/epti-context/README.md). Both versions are distributed through GitHub.
+
+## Install from GitHub
 
 ```
 /plugin install epti-context --marketplace hsandir/epti

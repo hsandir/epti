@@ -960,6 +960,7 @@ determine
 determines
 determinism
 deterministic
+dev
 developer
 developers
 development
@@ -3478,6 +3479,7 @@ system
 systematic
 table
 tables
+tag
 tail
 take
 taken

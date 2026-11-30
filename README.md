@@ -4,7 +4,15 @@
 
 EPTI helps a team decide whether a change is ready for the next phase of engineering work. A developer can ask Claude Code or Codex to review a change, identify the checks it needs, and show the evidence behind the result. A finding points to code or to a command and its result. The report also identifies gaps that still need verification.
 
-This repository contains two plugins you can install independently.
+## Availability
+
+EPTI and EPTI-Context are available from this GitHub repository. As of 2026-11-29, neither plugin is listed in the official Claude or Codex store. The `marketplace` commands below register this repository as an installation source.
+
+| Source | Versions and purpose |
+| --- | --- |
+| [Main branch](https://github.com/hsandir/epti/tree/main) | EPTI 0.4.2 and EPTI-Context 0.1.1. |
+| [V2 development and install guide](https://github.com/hsandir/epti/tree/v2#install) | EPTI 0.5.0-dev.4 and EPTI-Context 0.2.0-dev.1. See the [V2 acceptance record](https://github.com/hsandir/epti/blob/v2/docs/v2-acceptance.md) for the checks and limits. |
+| [Context development release](https://github.com/hsandir/epti/releases/tag/epti-context-v0.2.0-dev.1) | Context packages for Claude Code and Codex. |
 
 | Plugin | When to use it | What you get |
 | --- | --- | --- |
@@ -100,7 +108,7 @@ Declared domains are named in the header of every audit report and are left out 
 
 Plugin text is English and ASCII. The listing icons are PNG images. Output is English by default, whatever the language of the request or of the audited files. Fixed vocabulary is never translated: profile names, dispositions, result words, rule IDs, severity levels, table headings, paths, and commands. If the host project's own instruction file sets a conversation language, report prose follows it; that rule lives in the project, never in the plugin or the overlay.
 
-## Install
+## Install from the main branch
 
 Claude Code:
 
@@ -109,7 +117,7 @@ Claude Code:
 /plugin install epti@epti
 ```
 
-To install from GitHub:
+To add the main branch directly from GitHub in Claude Code:
 
 ```
 /plugin install epti --marketplace hsandir/epti
