@@ -11,7 +11,7 @@ EPTI and EPTI-Context are available from this GitHub repository. As of 2026-11-2
 | Source | Versions and purpose |
 | --- | --- |
 | [Main branch](https://github.com/hsandir/epti/tree/main) | EPTI 0.4.2 and EPTI-Context 0.1.1. |
-| [V2 development and install guide](https://github.com/hsandir/epti/tree/v2#install) | EPTI 0.5.0-dev.4 and EPTI-Context 0.2.0-dev.1. See the [V2 acceptance record](https://github.com/hsandir/epti/blob/v2/docs/v2-acceptance.md) for the checks and limits. |
+| [V2 development and install guide](https://github.com/hsandir/epti/tree/v2#install) | EPTI 0.5.0-dev.4 and EPTI-Context 0.2.0-dev.2. See the [V2 acceptance record](https://github.com/hsandir/epti/blob/v2/docs/v2-acceptance.md) for the checks and limits. |
 | [Context development release](https://github.com/hsandir/epti/releases/tag/epti-context-v0.2.0-dev.1) | Context packages for Claude Code and Codex. |
 
 ### Claude directory sources
@@ -20,7 +20,7 @@ Each plugin has its own submission. Use the repository, branch and plugin path t
 
 | Plugin and version | Repository | Branch | Plugin path |
 | --- | --- | --- | --- |
-| [EPTI-Context 0.2.0-dev.1](https://github.com/hsandir/epti/tree/v2/packages/epti-context-claude) | `hsandir/epti` | `v2` | `packages/epti-context-claude` |
+| [EPTI-Context 0.2.0-dev.2](https://github.com/hsandir/epti/tree/v2/packages/epti-context-claude) | `hsandir/epti` | `v2` | `packages/epti-context-claude` |
 | [Engineering Review 0.4.2](https://github.com/hsandir/epti-engineering-review/tree/main) | `hsandir/epti-engineering-review` | `main` | Leave empty (repository root) |
 | [Engineering Review 0.5.0-dev.4 candidate](https://github.com/hsandir/epti-engineering-review/tree/v2-directory) | `hsandir/epti-engineering-review` | `v2-directory` | Leave empty (repository root) |
 
