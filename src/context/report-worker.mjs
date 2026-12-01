@@ -1,10 +1,14 @@
 import { workerData, parentPort } from 'node:worker_threads';
+import { currentSession } from './current-session.mjs';
 import { options } from './options.mjs';
 import { renderReport } from './report.mjs';
 
 try {
   const p = options(workerData.argv);
+  if (!p.files.length && !p.host && !p.compare && process.env.CODEX_THREAD_ID && !process.env.CLAUDE_SESSION_ID) p.host='codex';
+  if (!p.files.length && !p.host && !p.compare && process.env.CLAUDE_SESSION_ID && !process.env.CODEX_THREAD_ID) p.host='claude';
   const host = {
+    selectSession:id=>currentSession(p.host,id),
     recipient:p.view === 'model' ? 'model_visible_tool' : workerData.terminal ? 'local_terminal' : 'unknown',
     sessionId:p.host === 'codex' ? process.env.CODEX_THREAD_ID : p.host === 'claude' ? process.env.CLAUDE_SESSION_ID : undefined,
   };

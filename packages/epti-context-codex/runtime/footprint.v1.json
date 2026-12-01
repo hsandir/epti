@@ -21,12 +21,12 @@
     },
     {
       "component": "context.skill.body",
-      "sourceRef": "724925f8643791061d6a59031b324123f427ff360227ad4780c0755f85912610",
-      "bytes": 482,
+      "sourceRef": "b8e0200edb768c3c073fa0e4a310968be9a7ac67a0904c1efdeaf52b164f8a15",
+      "bytes": 472,
       "version": "tiktoken-0.12.0",
       "counts": {
-        "o200k_base": 112,
-        "cl100k_base": 113
+        "o200k_base": 106,
+        "cl100k_base": 108
       }
     }
   ]

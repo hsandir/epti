@@ -9,7 +9,9 @@ node "/absolute/plugin/path/runtime/context-watch.mjs" report --transcript "/sel
 
 From a local checkout, add the V2 marketplace and install `epti-context@epti-v2`. For Claude Code, use `/plugin marketplace add <path-to-v2>` then `/plugin install epti-context@epti-v2`. For Codex, use `codex plugin marketplace add <path-to-v2>` then `codex plugin add epti-context@epti-v2`.
 
-Select a file you have permission to read. Without a qualified host index, a session ID alone yields SESSION_UNAVAILABLE. A file without project identity is marked unbound_local_file. Comparing files requires a matching project binding.
+Invoke the Context skill once. It runs the local report, presents the tables and reduction advice in the language of your request, and links the detailed Markdown file. The runtime writes the English report in a private temporary directory. It includes the retained component rows and all observed compactions within the read budget. The chat preview shows up to eight compactions.
+
+The normal CLI entry is `report --host codex` or `report --host claude`. Codex selects only the active thread from its local state index. Claude checks the current session ID under the project directory. When the source is unavailable, select a file you have permission to read with `--transcript FILE`. A file without project identity is marked unbound_local_file. Comparing files requires a matching project binding.
 
 | Option | Behavior |
 | --- | --- |
@@ -24,7 +26,7 @@ Select a file you have permission to read. Without a qualified host index, a ses
 | --view model or --view full | Select a small model page or local detail. The skill output is visible to the model. Unknown recipients receive redacted output. |
 | --format json and --cursor TOKEN | Return a structured page. Repeat the same selection for another page. A changed source invalidates the cursor. |
 
-The first model page shows up to six recent pre-compaction input counts and the largest visible components. Follow the cursor for earlier boundaries and individual component rows. Startup items include visible setup text and tool definitions. Before each compaction, the report groups visible records since the previous boundary or session start. These byte totals can include material the host already dropped. They cannot establish per-component occupancy at the boundary. After each compaction, retained history and observed attachments have their own rows. The report keeps up to 128 visible retained parts per boundary and 128 startup items. Private text and names stay local. Byte counts measure visible text or serialized tool definitions. Token estimates use bytes divided by four. Opaque content stays unattributed. Review advice identifies an area to inspect. Actual savings require a comparable measurement after the change.
+The first explicit JSON model page shows up to six recent pre-compaction input counts and the largest visible components. Follow the cursor for earlier boundaries and individual component rows. Startup items include visible setup text and tool definitions. Before each compaction, the report groups visible records since the previous boundary or session start. These byte totals can include material the host already dropped. They cannot establish per-component occupancy at the boundary. After each compaction, retained history and observed attachments have their own rows. The report keeps up to 128 visible retained parts per boundary and 128 startup items. Private text and names stay local. Byte counts measure visible text or serialized tool definitions. Token estimates use bytes divided by four. Opaque content stays unattributed. Review advice identifies an area to inspect. Actual savings require a comparable measurement after the change.
 
 The reader processes large rows within a bounded buffer. Oversized records can contribute boundary metadata while their detailed content remains unavailable. A live append is accepted when the selected prefix can be verified within the read budget. After a gap, last observed usage remains historical until another valid counter arrives. The first observed follow-up counter can be a host snapshot. Measuring the exact first eligible request requires a bound request start. A scenario window applies only to observed input.
 
@@ -44,4 +46,4 @@ From the repository root, run `node scripts/build-codex.mjs`, then `node scripts
 | Read-only continuity | Local tests cover a trusted adapter, successful and revoked grants, unavailable sources and bounded pages. The main V2 plugin is available. A real host grant provider remains pending. |
 | Other operating systems, workload cost and task outcomes | No live qualification or comparative user study in this run. |
 
-The pre-release package version is 0.2.0-dev.2. Installation from the local V2 marketplace is independent of GitHub or a directory submission.
+The pre-release package version is 0.2.0-dev.3. Installation from the local V2 marketplace is independent of GitHub or a directory submission.

@@ -23,6 +23,10 @@
       "4680a5c75114bbcf41b3284e080538016f0de36c630c6484f00c96be57702512"
     ],
     [
+      "context/current-session.mjs",
+      "f82c8871db301910a05df74e109aa385c109b528d45c79495f202ff6faf3b803"
+    ],
+    [
       "context/data/tariffs.v1.json",
       "76929ebc710b5e6c108d5039e509185f91287c2a1205ca171eccadfe1989a920"
     ],
@@ -39,12 +43,16 @@
       "d58feb08e73d2fd75a25f6a93ed25766a733ba6588b2be0806a5dc6628340736"
     ],
     [
+      "context/markdown.mjs",
+      "d0879d33b45d830cfcf8b53139714e98311fc90d0a389ebb738e269625f89e52"
+    ],
+    [
       "context/numbers.mjs",
       "a673b987581431744ffad1bba0dfad889a40d2d131fc2ac4c1b264a67e92abcd"
     ],
     [
       "context/options.mjs",
-      "91239a5d2b8f9ae074728c7c10548e316c5dcb6c8eca9ba4af74022bb68846ca"
+      "9f42390ed98dd558b67dd062371f47bb3142e73ada50a40c738acb0f64e822fe"
     ],
     [
       "context/readers.mjs",
@@ -52,11 +60,11 @@
     ],
     [
       "context/report-worker.mjs",
-      "a6145acdbe06ddf76c32a424a8bec5e279a2836dabacfc2c8b97ce6eaabe4d34"
+      "63ee1f95c12a81812b77a94c6b3f4617525cc4a7731dadb8068a49fdaa616b57"
     ],
     [
       "context/report.mjs",
-      "7f6c4ea2bc9b4a3ada73ff32833d5806a5c9e9beff02d0758598ed675df27843"
+      "67b94f3d66e232732b37ee63c38ceff87196ce0dcdf8f86d2d47a86e62201456"
     ],
     [
       "context/sources.mjs",
@@ -72,7 +80,7 @@
     ],
     [
       "footprint.v1.json",
-      "a00679a2cc170bc6638e54b56264b80f0b71afbc0eba6cfa6929ac02e6a62afa"
+      "d3e8f5ca504861aebdfed7e2f5d8367c4d495956fb96928236dc6416eba38fbb"
     ]
   ]
 }

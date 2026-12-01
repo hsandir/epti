@@ -20,13 +20,13 @@
         "refTok": 15
       },
       "body": {
-        "bytes": 481,
-        "sha256": "af2ca46521d2e9c2ff65c11b2441bd4056af105cd233d9325358cc6a89578c66",
+        "bytes": 471,
+        "sha256": "63150dae802e9f57cc52c905aaa7ea49293dc6227e72fe673f8eba0264f16f76",
         "counts": {
-          "o200k_base": 115,
-          "cl100k_base": 116
+          "o200k_base": 109,
+          "cl100k_base": 111
         },
-        "refTok": 116
+        "refTok": 111
       }
     },
     "codex": {
@@ -40,13 +40,13 @@
         "refTok": 15
       },
       "body": {
-        "bytes": 482,
-        "sha256": "724925f8643791061d6a59031b324123f427ff360227ad4780c0755f85912610",
+        "bytes": 472,
+        "sha256": "b8e0200edb768c3c073fa0e4a310968be9a7ac67a0904c1efdeaf52b164f8a15",
         "counts": {
-          "o200k_base": 112,
-          "cl100k_base": 113
+          "o200k_base": 106,
+          "cl100k_base": 108
         },
-        "refTok": 113
+        "refTok": 108
       }
     }
   }

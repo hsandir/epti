@@ -43,14 +43,16 @@ export function options(argv) {
   if (files.length > 32 || !p.compare && files.length > 1 || p.periods && !p.compare) invalid();
   if (new Set(files.map(file => process.platform === 'win32' ? file.toLowerCase() : file)).size !== files.length) throw failure('SESSION_AMBIGUOUS');
   if (p.compare && p.session || p.compare && p.continuity || p.project && p.compare && files.length) invalid();
-  if (p.host && !['claude','codex'].includes(p.host) || p.format && !['text','json'].includes(p.format) ||
+  if (p.host && !['claude','codex'].includes(p.host) || p.format && !['text','json','markdown'].includes(p.format) ||
       p.view && !['model','full'].includes(p.view) || p.footprint && p.footprint !== 'epti') invalid();
   if (!p.continuity && [p.scope,p['scope-revision'],p['task-revision'],p.projection].some(Boolean)) invalid();
+  const specialized=['compare','continuity','footprint','window','floor','since','until','periods','cursor'].some(key=>seen.has(key));
+  if (p.format==='markdown' && specialized) invalid();
   const since = time(p.since) ?? -Infinity, until = time(p.until) ?? Infinity;
   if (since > until || p.periods && p.periods.length > 2048) invalid();
   return { files, host:p.host, session:p.session, project:p.project && path.resolve(p.project), compare:p.compare ?? false,
     since,until,periods:p.periods,scenarioWindow:integer(p.window,1),floor:integer(p.floor,0) ?? 0,
-    format:p.format ?? 'text', view:p.view, cursor:p.cursor, footprint:p.footprint, continuity:p.continuity,
+    format:p.format ?? (specialized || p.view ? 'text' : 'markdown'), view:p.view, cursor:p.cursor, footprint:p.footprint, continuity:p.continuity,
     scope:p.scope,scopeRevision:integer(p['scope-revision'],1),taskRevision:integer(p['task-revision'],1),projection:p.projection };
 }
 

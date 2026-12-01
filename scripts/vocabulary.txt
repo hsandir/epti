@@ -506,6 +506,7 @@ cancellation
 cancelled
 cancels
 candidate
+candidates
 cannot
 canonical
 cap
@@ -917,6 +918,7 @@ cv
 cwd
 cycle
 cycles
+da
 daemon
 damages
 dangerous
@@ -1867,6 +1869,7 @@ implementer
 implementers
 implementing
 implements
+implicit
 implicitly
 implied
 implies
@@ -2011,6 +2014,7 @@ interruption
 interruptions
 intersection
 interval
+intervals
 intervening
 intervention
 into
@@ -2889,6 +2893,7 @@ prescribes
 presence
 present
 presented
+presents
 preserve
 preserved
 preserves
@@ -2900,6 +2905,7 @@ prevent
 prevented
 prevention
 prevents
+preview
 previous
 previously
 price
@@ -2913,6 +2919,7 @@ print
 printed
 prints
 prior
+priorities
 priority
 privacy
 private
@@ -3714,6 +3721,7 @@ spots
 spread
 spreads
 sql
+sqlite
 square
 src
 st

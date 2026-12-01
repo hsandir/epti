@@ -2,6 +2,11 @@
 
 Every change to EPTI is recorded here. Versions follow semantic versioning.
 
+## EPTI-Context 0.2.0-dev.3
+
+- Generate the startup and compaction tables, reduction advice and a linked local Markdown report from one invocation.
+- Select the current host session by exact identity or use an explicitly selected transcript.
+
 ## EPTI-Context 0.2.0-dev.2
 
 - Resume after large records, verify live file growth and preserve previously observed token counts with their scope.

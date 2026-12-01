@@ -6,6 +6,7 @@ import { readSession } from './readers.mjs';
 import { history, compare, parsePeriods, breakdown } from './analysis.mjs';
 import { composition, reviewFor } from './composition.mjs';
 import { footprint } from './footprint.mjs';
+import { markdownReport } from './markdown.mjs';
 import { readContinuity } from './continuity.mjs';
 
 const MAX_READ = 128 * 1024 * 1024;
@@ -147,6 +148,9 @@ export async function renderReport(p, host = {}, deadline = performance.now() + 
   const bound = sessions.every(s => s.rootId && s.cwd && !s.subagent);
   if (p.compare && (!bound || sessions.some(s => path.relative(first.cwd,s.cwd) !== ''))) throw failure('SOURCE_SCOPE_MISMATCH');
 
+  if (p.format==='markdown') {
+    return markdownReport(first,files[0],{host:p.host,sessionId:p.session??host.sessionId,project:p.project??host.project},deadline,bytesLeft);
+  }
   const recipient = host.recipient ?? 'unknown';
   const local = ['local_terminal','local_user_ui'].includes(recipient);
   const view = local && p.view !== 'model' ? 'full' : 'model';
