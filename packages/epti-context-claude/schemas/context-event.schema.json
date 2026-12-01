@@ -205,6 +205,9 @@
         "file",
         "compact_file_reference",
         "skill_listing",
+          "agent_listing_delta",
+          "deferred_tools_delta",
+          "mcp_instructions_delta",
         "hook_success",
         "hook_additional_context"
       ]

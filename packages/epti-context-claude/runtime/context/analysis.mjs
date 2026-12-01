@@ -144,7 +144,7 @@ export function history(session,{scenarioWindow=null}={}) {
     if (initial?.base === 0) growthReason = 'ZERO_BASELINE';
     const base = limits.base_input_tokens.value;
     return {number:b.number ?? (session.boundaryOffset ?? 0)+index+1,id:b.id,ts:b.ts ?? null,trigger:b.trigger,pre:b.pre ?? null,post:b.post ?? null,
-      base,baseStatus:limits.base_input_tokens.status,baseReason:limits.base_input_tokens.reason,
+      firstObserved:b.firstObserved,base,baseStatus:limits.base_input_tokens.status,baseReason:limits.base_input_tokens.reason,
       modelEpoch:b.modelEpoch ?? null,windowEpoch:b.windowEpoch ?? null,firstRequestId:b.firstRequestId ?? null,
       firstComparableBoundaryId:initial?.id ?? null,growthStatus:growthReason ? 'unavailable' : 'observed',growthReason,
       growth:initial?.base > 0 ? (base-initial.base)/initial.base : null,

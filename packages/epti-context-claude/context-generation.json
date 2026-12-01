@@ -8,7 +8,7 @@
     ],
     [
       ".claude-plugin/plugin.json",
-      "04077da7d2be76d30dff8d146f88f415fb75df8ed993d778a347fa2c960bf44e"
+      "bb25652e2272968e53376b58677a3d4291332c8642907a961c699a6d2640450c"
     ],
     [
       "LICENSE",
@@ -20,7 +20,7 @@
     ],
     [
       "README.md",
-      "844b7bd24934819673ae066e7c715364cb8ad8704d5cfb18f7b649f4816c1510"
+      "10cc35522c8b21f6e4fb5b527f8b3dcee6b538220572dc45cac72dbb5b589d72"
     ],
     [
       "hooks/hooks.json",
@@ -32,11 +32,15 @@
     ],
     [
       "runtime/context/analysis.mjs",
-      "5fc8a2012019013fd7f2e6227914f9f21980bf0e316cacd1e56b3369b4178c0c"
+      "c3d4fd341f8df9bc81ab44e51d80caf011afa72e4e58819805356e5056500fa2"
     ],
     [
       "runtime/context/cli.mjs",
       "a04a1020672c7422cadfc7dfe3239630b35fa89292cb4d466b6bb61329606591"
+    ],
+    [
+      "runtime/context/composition.mjs",
+      "ef18cb56ba5ef6b9236f67fd08e8d882cf687a463543fdac728cfd2e1950db12"
     ],
     [
       "runtime/context/continuity.mjs",
@@ -55,6 +59,10 @@
       "a1e596e76e48a46751e74eaf60ceba48beca092774263fdb64748c5bc8a27115"
     ],
     [
+      "runtime/context/large-row.mjs",
+      "d58feb08e73d2fd75a25f6a93ed25766a733ba6588b2be0806a5dc6628340736"
+    ],
+    [
       "runtime/context/numbers.mjs",
       "a673b987581431744ffad1bba0dfad889a40d2d131fc2ac4c1b264a67e92abcd"
     ],
@@ -64,7 +72,7 @@
     ],
     [
       "runtime/context/readers.mjs",
-      "5d34c8be8165e37522a058e866ee05e3b7c23c62fbdfce068f6577e6e86d313b"
+      "605a79f5e00ac092e80471c9bcd5e476184e45f3cb9a558c2809e82f65428c4d"
     ],
     [
       "runtime/context/report-worker.mjs",
@@ -72,11 +80,11 @@
     ],
     [
       "runtime/context/report.mjs",
-      "3c517cb075260f1fde4714ab83f5929ef7900a2d3e6517a27febf7af3ac20e95"
+      "7f6c4ea2bc9b4a3ada73ff32833d5806a5c9e9beff02d0758598ed675df27843"
     ],
     [
       "runtime/context/sources.mjs",
-      "a17e2469f130614a39da39df69d193e5926fa58cf79ed635d08ae98c8fa27dae"
+      "3151a9a42c3859860d25d1baf4e6159f4c029c4b1261a99962c5b599d55c0652"
     ],
     [
       "runtime/context/usage.mjs",
@@ -88,15 +96,15 @@
     ],
     [
       "runtime/footprint.v1.json",
-      "af70e2026b4056131d77420bcc411fddc31e16edacadf9e113bead5852a386d3"
+      "a00679a2cc170bc6638e54b56264b80f0b71afbc0eba6cfa6929ac02e6a62afa"
     ],
     [
       "schemas/context-event.schema.json",
-      "38bdb75bb5918789eee820929d8f5bb92ff92c94fb8325958c7cd3f8d3300243"
+      "545ccf93850b137a266adbf83e92dbbfd5e4e621e55c0fff2ff09e22e05bc8db"
     ],
     [
       "schemas/context-report.schema.json",
-      "1b8c0ffceadc295906dd4fc133fc913e5de50efacc7fd2622fae8ae2eabd9cb5"
+      "0e225977d601f83f9b45dea5218f6771016ecc7f8e8d80aecba6d8a56287fdb3"
     ],
     [
       "schemas/footprint-report.schema.json",
@@ -108,7 +116,7 @@
     ],
     [
       "skills/context/SKILL.md",
-      "7c9e8ad56ceb5f07ac58607f08a8c3a7f2d6d1ee689c67043d756a07a1f4103c"
+      "1908ee3b98af5b63eb0cdbf6eb82fdd04bfc12dc6af0d1699d40def8445d3818"
     ]
   ]
 }

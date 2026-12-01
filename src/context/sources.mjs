@@ -24,19 +24,40 @@ export async function openSelected(file, expectedDigest) {
     handle = await open(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0));
     const stat = await handle.stat({ bigint: true });
     const digest = fingerprint(path, stat);
-    async function verify() {
-      try {
-        const current = await lstat(path, { bigint: true });
-        if (current.isFile() && fingerprint(path, current) === digest &&
-            relative(path, await realpath(path)) === '' && fingerprint(path, await handle.stat({ bigint:true })) === digest) return;
-      } catch {
-        // A file disappearing during the observation invalidates the selected snapshot.
-      }
-      throw sourceError('SOURCE_SCOPE_MISMATCH');
+    const sameFile = other => other.isFile() && other.dev===stat.dev && other.ino===stat.ino && other.birthtimeNs===stat.birthtimeNs;
+    async function checkedStat() {
+      const current=await lstat(path,{bigint:true});
+      if (!sameFile(current) || relative(path,await realpath(path))!=='') throw sourceError('SOURCE_SCOPE_MISMATCH');
+      return current;
     }
-    if (!stat.isFile() || stat.ino === 0n || digest !== fingerprint(path, before)) throw sourceError('SOURCE_SCOPE_MISMATCH');
+    async function verify(prefix) {
+      try {
+        const current=await checkedStat();
+        if (fingerprint(path,current)===digest) return 0;
+        if (!prefix || expectedDigest || current.size<=stat.size) throw sourceError('SOURCE_SCOPE_MISMATCH');
+        if (prefix.budget<prefix.length) throw sourceError('BYTE_LIMIT_EXCEEDED');
+        const buffer=Buffer.allocUnsafe(64*1024);
+        const hash=createHash('sha256');
+        let position=0;
+        while (position<prefix.length) {
+          if (performance.now()>=prefix.deadline) throw sourceError('DEADLINE_EXCEEDED');
+          const {bytesRead}=await handle.read(buffer,0,Math.min(buffer.length,prefix.length-position),position);
+          if (!bytesRead) throw sourceError('SOURCE_SCOPE_MISMATCH');
+          hash.update(buffer.subarray(0,bytesRead));
+          position+=bytesRead;
+        }
+        if (hash.digest('hex')!==prefix.hash || fingerprint(path,await checkedStat())!==fingerprint(path,current))
+          throw sourceError('SOURCE_SCOPE_MISMATCH');
+        return position;
+      } catch (error) {
+        if (['DEADLINE_EXCEEDED','BYTE_LIMIT_EXCEEDED'].includes(error.code)) throw error;
+        throw sourceError('SOURCE_SCOPE_MISMATCH');
+      }
+    }
+    if (!stat.isFile() || stat.ino===0n || !sameFile(before) ||
+        (digest!==fingerprint(path,before) && stat.size<=before.size)) throw sourceError('SOURCE_SCOPE_MISMATCH');
     if (expectedDigest != null && expectedDigest !== digest) throw sourceError('CURSOR_SOURCE_CHANGED');
-    await verify();
+    await checkedStat();
     return { handle, digest, size: stat.size, verify };
   } catch (error) {
     if (handle) await handle.close();

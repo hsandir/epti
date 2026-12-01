@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import { isAbsolute, relative } from 'node:path';
 import { openSelected, sourceError } from './sources.mjs';
+import { projectLargeRow } from './large-row.mjs';
+import { retainedItems, intervalParts } from './composition.mjs';
 import { baselineRecord } from './analysis.mjs';
 import { normalizeUsage } from './usage.mjs';
 
@@ -26,7 +28,7 @@ function instant(value) {
 const hosts = ['claude', 'codex'];
 const kinds = ['session_opened','model_or_window_changed','compaction_completed','model_request_started',
   'model_request_completed','attachment_observed','coverage_gap','session_closed'];
-const labels = ['instructions','invoked_skills','compact_summary','file','compact_file_reference','skill_listing',
+const labels = ['agent_listing_delta','deferred_tools_delta','mcp_instructions_delta','instructions','invoked_skills','compact_summary','file','compact_file_reference','skill_listing',
   'hook_success','hook_additional_context'];
 const modelLabel = value => string(value,64) && /^(?:claude-(?:opus|sonnet|haiku|fable|mythos)(?:-\d+)+|gpt-[0-9]+(?:\.\d+)?(?:-(?:mini|nano|codex|pro|chat|latest|\d{2,4}))*|o[134](?:-(?:mini|pro|\d{2,4}))*)$/.test(value) ? value : null;
 const numFields = ['full_context_window_limit_tokens','active_context_tokens','prefill_input_tokens',
@@ -61,7 +63,7 @@ function attachment(entry) {
   const items = type === 'instructions' ? entry.files : type === 'invoked_skills' ? entry.skills : null;
   if (Array.isArray(items)) {
     if (!items.every(item => typeof item?.content === 'string')) return null;
-    return {type,bytes:items.reduce((n,item)=>n+Buffer.byteLength(item.content),0)};
+    return {type,count:items.length,bytes:items.reduce((n,item)=>n+Buffer.byteLength(item.content),0)};
   }
   if (type === 'instructions' || type === 'invoked_skills') return null;
   return {type,bytes:Buffer.byteLength(JSON.stringify(entry))};
@@ -80,7 +82,7 @@ function counters(usage) {
   }
   return out;
 }
-function normalize(row) {
+function normalize(row,startup=false) {
   if (!dictionary(row)) return {kind:'coverage_gap',reason:'SCHEMA_UNSUPPORTED'};
   const p = dictionary(row.payload) ? row.payload : {};
   const e = { ts:instant(row.timestamp), seq:integer(row.source_seq ?? row.ordinal), id:opaque(row.event_id),
@@ -107,12 +109,20 @@ function normalize(row) {
         {type:row.attachment_kind,bytes:row.utf8_bytes}:null,
       subagent:row.is_subagent === true };
   }
+  if (['world_state','inter_agent_communication_metadata'].includes(row.type) && dictionary(row.payload))
+    return {...e,host:'codex',kind:'ignore'};
   if (['session_meta','compacted','token_usage_record','event_msg','turn_context','response_item'].includes(row.type)) {
     if (!dictionary(row.payload)) return e;
     e.host='codex';
-    if (row.type === 'session_meta') return {...e,kind:'metadata',sid:string(p.id),cwd:string(p.cwd,4096),
+    if (row.type === 'session_meta') return {...e,kind:'metadata',startup:typeof p.base_instructions?.text==='string' ? Buffer.byteLength(p.base_instructions.text) : null,sid:string(p.id),cwd:string(p.cwd,4096),
       subagent:p.source==='subagent' || dictionary(p.source) && 'subagent' in p.source};
-    if (row.type === 'compacted') return {...e,kind:'compaction_completed',pre:integer(p.latest_token_usage_record?.usage?.input_tokens)};
+    if (row.type==='response_item') {
+      const setup=startup && (p.type==='additional_tools' || p.type==='message' && (p.role==='developer' ||
+        p.role==='user' && typeof p.content?.[0]?.text==='string' && p.content[0].text.startsWith('# AGENTS.md instructions for ')));
+      const items=setup?retainedItems([p]):null;
+      return {...e,kind:setup?'startup_items':'startup_end',items:items?.items,parts:items?.groups??intervalParts(p)};
+    }
+    if (row.type === 'compacted') return {...e,kind:'compaction_completed',retained:retainedItems(p.replacement_history),pre:integer(p.latest_token_usage_record?.usage?.input_tokens)};
     if (row.type === 'token_usage_record') return {...e,kind:'model_request_completed',thread:string(p.thread_id),
       request:opaque(p.response_id),usage:counters(p.usage),model:modelLabel(p.model),modelId:opaque(p.model),requestKind:'unknown'};
     if (row.type === 'event_msg' && p.type === 'token_count' && dictionary(p.info)) {
@@ -154,7 +164,7 @@ function normalize(row) {
 
 
 function emptySession(offset) {
-  return {format:null,rootId:null,cwd:null,subagent:false,window:null,hostUsage:{latest_current:null,cumulative:null},requests:[],requestCount:0,
+  return {format:null,rootId:null,cwd:null,subagent:false,window:null,hostUsage:{latest_current:null,cumulative:null},lastObserved:null,lastCumulative:null,latestRequest:null,requests:[],requestCount:0,
     boundaries:[],boundaryCount:0,boundaryOffset:offset,baseItems:[],sourceDigest:null,bytesRead:0,
     coverage:{status:'complete_through_watermark',reason:null,reasons:[],watermark_seq:null,lifecycle:'unknown',sequence:null}};
 }
@@ -183,7 +193,8 @@ function reducer(s, options) {
     }
     return possiblySeen;
   }
-  let current=null, first=null, collecting=false, stream=null, scope=null, previous=null, continuous=true;
+  let interval=new Map();
+  let starting=true, current=null, first=null, collecting=false, stream=null, scope=null, previous=null, continuous=true;
   let modelRevision=0, windowRevision=0, config={}, modelBinding=null, windowBinding=null;
 
   function note(reason,status='partial') {
@@ -195,10 +206,19 @@ function reducer(s, options) {
     if (!b) return;
     b.base=null; b.baseReason=reason; b.baseStatus=status; b.followups=[]; b.bindingIncomplete=true;
   }
+  function observe(sample) {
+    s.latestRequest=null;
+    if (!sample?.usage || sample.usage.input_tokens.value==null && sample.usage.output.value==null) return;
+    s.latestRequest=s.lastObserved=sample;
+    if (current && sample.seq>current.seq && !current.bindingIncomplete && !current.counterGap && !current.firstObserved) {
+      current.firstObserved=sample;
+    }
+  }
   function gap(reason) {
-    note(reason); continuous=false;
+    starting=false; note(reason); continuous=false; active.clear(); collecting=false;
+    if (current) current.counterGap=true;
     config={};modelBinding=windowBinding=s.window=null;
-    s.hostUsage={latest_current:null,cumulative:null};
+    s.hostUsage={latest_current:null,cumulative:null}; s.latestRequest=null;
     if (current) {
       if (current.baseStatus!=='observed') invalidate(current,reason);
       else current.burstIncomplete=true;
@@ -211,6 +231,8 @@ function reducer(s, options) {
     if (prior?.request) {
       const r=prior.request;
       r.context=r.units=null; r.usage=null; r.inconsistent=true;
+      if (s.lastObserved===r) s.lastObserved=null;
+      if (s.latestRequest===r) s.latestRequest=null;
     }
   }
   function remember(key, signature, boundary=current, request=null) {
@@ -239,7 +261,7 @@ function reducer(s, options) {
       (e.providerId != null && old.providerId !== e.providerId) || (e.method != null && old.method !== e.method) ||
       (e.modelEpoch != null && old.modelEpoch !== e.modelEpoch);
     if (changesModel) {
-      s.hostUsage={latest_current:null,cumulative:null};
+      s.hostUsage={latest_current:null,cumulative:null}; s.latestRequest=null;
       modelRevision++; config={model:e.model??null,modelId:e.modelId??null,provider:e.provider??null,
         providerId:e.providerId??null,method:e.method??null,modelEpoch:e.modelEpoch??null};
       modelBinding=modelRevision; windowRevision++; windowBinding=null;
@@ -252,7 +274,7 @@ function reducer(s, options) {
         limits?.baseline_revision,...['full_context_window_limit_tokens','threshold_scope','auto_compact_scope_limit_tokens',
           'effective_fallback_buffer_tokens','post_turn_compact_threshold_percent'].map(k=>limits?.[k])]);
       if (windowKey!==config.windowKey) {
-        s.hostUsage={latest_current:null,cumulative:null};
+        s.hostUsage={latest_current:null,cumulative:null}; s.latestRequest=null;
         windowRevision++; config.windowKey=windowKey; config.window=newWindow>0 ? newWindow : null;
         windowBinding=windowRevision;
       }
@@ -309,6 +331,20 @@ function reducer(s, options) {
       stream=e.stream; scope??=e.scope;
     }
     if (e.kind==='coverage_gap') {gap(e.reason); return;}
+    if (e.kind==='metadata' && e.startup!=null) s.startup={bytes:e.startup,ts:e.ts};
+    for (const item of e.parts??(e.item?[e.item]:[])) {
+      interval.set(item.type,(interval.get(item.type)??0)+item.bytes);
+    }
+    if (starting && ['startup_items','attachment_observed'].includes(e.kind)) {
+      const items=e.items??(e.item?[e.item]:[]);
+      s.startupItems??=[];
+      for (const item of items) {
+        if (s.startupItems.length>=128) {note('STARTUP_ITEM_LIMIT');break;}
+        s.startupItems.push({type:item.type,bytes:item.bytes,ts:e.ts});
+      }
+    }
+    if (['startup_end','host_usage','compaction_completed','model_request_started','model_request_completed'].includes(e.kind)) starting=false;
+    if (e.kind==='startup_items' || e.kind==='startup_end') return;
     if (e.kind==='ignore' || e.kind==='metadata') return;
     if (cv.lifecycle==='closed') {gap('OBSERVATION_INCOMPLETE');return;}
     const {ts,seq:ignoredSeq,id:ignoredId,...meaning}=e;
@@ -325,10 +361,13 @@ function reducer(s, options) {
         s.hostUsage[scope]=raw?{seq,ts,modelEpoch:modelBinding,windowEpoch:windowBinding,
           usage:normalizeUsage('codex',raw,{scope})}:null;
       }
+      observe(s.hostUsage.latest_current);
+      if (s.hostUsage.cumulative) s.lastCumulative=s.hostUsage.cumulative;
       return;
     }
     if (e.kind==='compaction_completed') {
       if (e.boundary && !remember('b'+e.boundary,signature,null)) return;
+      s.latestRequest=null;
       finish(true);
       retainPriorBase();
       update(e);
@@ -342,12 +381,16 @@ function reducer(s, options) {
         if (e.boundary) seen.get('b'+e.boundary).boundary=current;
       }
       first=null; collecting=true; s.baseItems=[];
+      current.before=[...interval].map(([type,bytes])=>({type,bytes})).sort((a,b)=>b.bytes-a.bytes);
+      interval=new Map();
+      current.attachments=s.baseItems;
+      current.retained=e.retained;
       return;
     }
     if (e.kind==='attachment_observed') {
       if (!collecting || !e.item) return;
       const existing=s.baseItems.find(x=>x.type===e.item.type);
-      if (existing) existing.bytes+=e.item.bytes;
+      if (existing) {existing.bytes+=e.item.bytes; existing.count=(existing.count??1)+(e.item.count??1);}
       else s.baseItems.push({...e.item});
       return;
     }
@@ -385,10 +428,11 @@ function reducer(s, options) {
       context:usage.input_tokens.value,input:usage.uncached_input.value,cacheRead:usage.cache_read_input.value,cacheWrite:usage.cache_write_input.value,
       write1h:usage.cache_write_1h.value,write5m:usage.cache_write_5m.value,output:usage.output.value,units:usage.units.value,
       modelEpoch:start?.modelEpoch??modelBinding,windowEpoch:start?.windowEpoch??windowBinding,contextLimits:e.limits??{}};
+    observe(r);
     s.requestCount++;
     if (!options.light && s.requests.length<retained) s.requests.push(r);
     else if (!options.light) note('REQUEST_SAMPLE_LIMIT');
-    if (s.requests.at(-1)===r) seen.get('r'+e.request).request=r;
+    seen.get('r'+e.request).request=r;
     if (!current || current.bindingIncomplete) return;
     if (start && e.started!=null && start.seq!==e.started) {conflict();return;}
     if (started==null && !linked) {
@@ -454,7 +498,29 @@ function reducer(s, options) {
     pending.set(e.seq,e);
     if (e.seq===previous+1 || previous===null && e.seq===0 || pending.size>=ACTIVE) release();
   }
-  return {feed, finish(reason) {
+  return {feed, get starting() {return starting;}, large(row,line) {
+    const event=normalize(row);
+    if (row?.type==='response_item' && dictionary(row.payload)) {
+      event.kind='ignore';starting=false;
+      const bytes=integer(row.payload.output?.utf8_bytes);
+      if (bytes!=null && ['function_call_output','custom_tool_call_output'].includes(row.payload.type)) {
+        event.parts=[{type:'tool_output',bytes}];
+      }
+      const input=row.payload.type==='custom_tool_call'?row.payload.input:row.payload.type==='function_call'?row.payload.arguments:null;
+      if (integer(input?.utf8_bytes)!=null) event.parts=[{type:'tool_input',bytes:input.utf8_bytes}];
+    }
+    if (row && ['session_meta','response_item','compacted','system','world_state','inter_agent_communication_metadata'].includes(row.type) &&
+        ['metadata','ignore','compaction_completed','sidechain'].includes(event.kind)) {
+      note('LINE_LIMIT_EXCEEDED');
+      feed(event,line);
+      return;
+    }
+    if (event.host) apply({...event,kind:event.kind==='sidechain'?'sidechain':'metadata'},line);
+
+    while (pending.size) release();
+    gap('LINE_LIMIT_EXCEEDED');
+    previous=null;
+  }, finish(reason) {
     while (pending.size) release();
     if (reason) gap(reason);
     if (!s.format && !reason) gap('SCHEMA_UNSUPPORTED');
@@ -486,7 +552,8 @@ export async function readSession(file, options = {}) {
   s.sourceDigest=source.digest;
   const buffer=Buffer.allocUnsafe(64*1024);
   const decoder=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true});
-  let fragments=[], length=0, number=0, stop=null, eof=false;
+  const prefix=createHash('sha256');
+  let fragments=[], length=0, number=0, stop=null, eof=false, oversized=null;
   const expires=()=>performance.now()>=deadline;
   function emit() {
     number++;
@@ -497,7 +564,7 @@ export async function readSession(file, options = {}) {
       text=decoder.decode(bytes);
       if(number===1 && text[0]==='\uFEFF') text=text.slice(1);
       if (/^[ \t\r]*$/.test(text)) return;
-      state.feed(normalize(JSON.parse(text)),number);
+      state.feed(normalize(JSON.parse(text),state.starting),number);
     } catch(error) {
       if (!(error instanceof SyntaxError) && !(error instanceof RangeError) && error.code!=='ERR_ENCODING_INVALID_ENCODED_DATA') throw error;
       state.feed({kind:'coverage_gap',reason:'OBSERVATION_INCOMPLETE'},number);
@@ -511,6 +578,7 @@ export async function readSession(file, options = {}) {
       const size=Math.min(buffer.length,cap-s.bytesRead,Number(source.size-BigInt(s.bytesRead)));
       const {bytesRead}=await source.handle.read(buffer,0,size,null);
       if (!bytesRead) {stop='OBSERVATION_INCOMPLETE';break;}
+      prefix.update(buffer.subarray(0,bytesRead));
       s.bytesRead+=bytesRead;
       let begin=0;
       while (begin<bytesRead) {
@@ -518,7 +586,17 @@ export async function readSession(file, options = {}) {
         let end=buffer.subarray(begin,bytesRead).indexOf(10);
         const newline=end!==-1;
         end=newline?begin+end:bytesRead;
-        if (length+end-begin>LINE) {stop='LINE_LIMIT_EXCEEDED';break;}
+        if (!oversized && length+end-begin>LINE) {
+          oversized=projectLargeRow();
+          for (const fragment of fragments) oversized.write(fragment);
+          fragments=[]; length=0;
+        }
+        if (oversized) {
+          oversized.write(buffer.subarray(begin,end));
+          if (newline) { state.large(oversized.finish(),++number); oversized=null; }
+          begin=end+1;
+          continue;
+        }
         if (end>begin) {
           const piece=buffer.subarray(begin,end);
           fragments.push(newline?piece:Buffer.from(piece));length+=piece.length;
@@ -527,9 +605,15 @@ export async function readSession(file, options = {}) {
         begin=end+1;
       }
     }
-    if (eof && length) emit();
+    const rechecked=await source.verify({length:s.bytesRead,hash:prefix.digest('hex'),budget:cap-s.bytesRead,deadline});
+    s.bytesRead+=rechecked;
+    if (rechecked) {
+      s.snapshotGrew=true;
+      if ((length || oversized) && !stop) stop='OBSERVATION_INCOMPLETE';
+    }
+    if (oversized && eof && !stop) state.large(oversized.finish(),++number);
+    if (eof && length && !stop) emit();
     state.finish(stop??(expires()?'DEADLINE_EXCEEDED':null));
-    await source.verify();
     return s;
   } finally {
     await source.handle.close();

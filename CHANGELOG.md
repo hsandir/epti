@@ -2,6 +2,11 @@
 
 Every change to EPTI is recorded here. Versions follow semantic versioning.
 
+## EPTI-Context 0.2.0-dev.2
+
+- Resume after large records, verify live file growth and preserve previously observed token counts with their scope.
+- Report input before each compaction, visible startup and retained component sizes, and evidence-based review suggestions.
+
 ## Unreleased - main EPTI 0.5.0-dev.4
 
 - Install standalone host packages with local task, rule, capture, decision and handoff commands.

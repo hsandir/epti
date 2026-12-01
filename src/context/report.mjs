@@ -4,6 +4,7 @@ import path from 'node:path';
 import { failure, selectSources } from './options.mjs';
 import { readSession } from './readers.mjs';
 import { history, compare, parsePeriods, breakdown } from './analysis.mjs';
+import { composition, reviewFor } from './composition.mjs';
 import { footprint } from './footprint.mjs';
 import { readContinuity } from './continuity.mjs';
 
@@ -35,6 +36,12 @@ function field(value,status,reason) {
   return {value:value ?? null,status:status ?? (value == null ? 'unavailable' : 'observed'),reason:reason ?? null};
 }
 
+function observedUsage(sample,p) {
+  if (!sample?.usage || !inRange(sample.ts,p)) return null;
+  return {input_tokens:sample.usage.input_tokens.value,output_tokens:sample.usage.output.value,
+    observation_seq:sample.seq,time:sample.ts,usage_scope:sample.usage.scope};
+}
+
 function boundaryRow(row, session, limit, p) {
   const measured = row.limits ?? {};
   const entry = {
@@ -45,6 +52,7 @@ function boundaryRow(row, session, limit, p) {
     full_active_headroom:measured.full_active_headroom,
     growth:row.growth,growth_reason:row.growthReason ?? null,
   };
+  if (row.firstObserved?.usage) entry.first_observed_followup_usage=observedUsage(row.firstObserved,p);
   if (limit === 'full') {
     entry.context_limits = measured;
     entry.boundary_ref = row.id;
@@ -161,20 +169,54 @@ export async function renderReport(p, host = {}, deadline = performance.now() + 
   const records = [];
   const moreBlocks = sessions.some(s => s.boundaryCount > c.block + WINDOW);
   const compactSummary = view === 'model' && !p.compare && !p.footprint && !p.continuity && c.block === 0;
+  function startupItems(s) {
+    const items=(s.startupItems??[]).filter(item=>inRange(item.ts,p));
+    if (s.startup && inRange(s.startup.ts,p)) items.unshift({type:'base_instructions',bytes:s.startup.bytes});
+    return items;
+  }
   if (compactSummary) {
     const partialHistory = first.boundaryCount > first.boundaries.length;
     const h = !partialHistory ? history(first,{scenarioWindow:p.scenarioWindow}).filter(row => inRange(row.ts,p)).at(-1) : null;
-    const latest = first.hostUsage?.latest_current;
-    const visibleUsage = latest && inRange(latest.ts,p) ? latest.usage : null;
+    const latest = observedUsage(first.latestRequest,p);
+    const historical = observedUsage(first.lastObserved,p);
+    const firstCounter = observedUsage(h?.firstObserved,p);
+    const selectedBoundaries=first.boundaries.filter(b=>inRange(b.ts,p));
+    const last=selectedBoundaries.at(-1);
+    const parts=composition(last);
+    const setup=startupItems(first).sort((a,b)=>b.bytes-a.bytes);
+    const startup=first.startup && inRange(first.startup.ts,p) ? first.startup.bytes : null;
     records.push({kind:'summary',data:{
       source:1,coverage_reasons:first.coverage.reasons,observed_window_tokens:first.window,
-      latest_request_input_tokens:visibleUsage?.input_tokens?.value ?? null,
-      latest_request_output_tokens:visibleUsage?.output?.value ?? null,
+      latest_request_input_tokens:latest?.input_tokens ?? null,
+      latest_request_output_tokens:latest?.output_tokens ?? null,
+      ...(!latest && historical ? {last_observed_usage:historical} : {}),
+      ...(firstCounter ? {first_observed_followup_usage:firstCounter} : {}),
+      ...(first.snapshotGrew ? {snapshot_grew:true} : {}),
+      ...(p.scenarioWindow && latest?.input_tokens!=null ? {scenario_input_headroom:{
+        value:(p.scenarioWindow-latest.input_tokens)/p.scenarioWindow,window_tokens:p.scenarioWindow,
+        basis:'request_input_tokens',status:'estimated'}} : {}),
       last_boundary_number:h ? (first.boundaries[h.number-1]?.number ?? h.number) : null,
+      ...(selectedBoundaries.length ? {pre_input_by_compaction:selectedBoundaries.slice(-6).map(b=>[b.number,b.pre])} : {}),
+      ...(startup!=null ? {startup_instruction_bytes:startup} : {}),
+      ...(setup.length ? {startup_visible_items:setup.length,startup_largest:setup[0].type,
+        startup_largest_bytes:setup[0].bytes,startup_review:reviewFor(setup[0].type)} : {}),
+      ...(last?.before?.length && p.since===-Infinity && p.until===Infinity ? {before_compaction:{
+        basis:'visible_interval_bytes',type:last.before[0].type,bytes:last.before[0].bytes,
+        review:reviewFor(last.before[0].type)}} : {}),
+      composition:parts.groups.length ? {phase:'after_compaction',boundary:last.number,method:'visible_bytes/4',
+        largest:parts.groups.slice(0,3).map(r=>({type:r.type,bytes:r.bytes,estimated_tokens:r.bytes/4})),
+        review:parts.advice?.review,details:'See paged component records.'} :
+        {status:'unavailable',reason:'NO_VISIBLE_COMPONENT_SIZES'},
       first_followup_input:field(h?.base,h?.baseStatus,h?.baseReason ?? (h ? null : partialHistory ? 'BOUNDARY_PAGE' : 'NO_BOUNDARY_OBSERVED')),
       full_active_headroom:h?.limits.full_active_headroom ?? field(null,'unavailable','ACTIVE_CONTEXT_UNKNOWN'),
       growth:h?.growth ?? null,
     }});
+  }
+  if (c.block === 0 && p.footprint) {
+    const inventory = await manifest();
+    for (const s of sessions) {
+      for (const data of footprint({...s,requests:s.requests.filter(r => inRange(r.ts,p))},inventory,{recipient}).rows) records.push({kind:'footprint',data});
+    }
   }
   let periods = null;
   try { periods = parsePeriods(p.periods); } catch { throw failure('INVALID_INPUT'); }
@@ -182,10 +224,38 @@ export async function renderReport(p, host = {}, deadline = performance.now() + 
     for (const row of history(s,{scenarioWindow:p.scenarioWindow})) {
       if (inRange(row.ts,p)) records.push(boundaryRow({...row,number:s.boundaries[row.number-1]?.number ?? row.number},index+1,view,p));
     }
+    if (!c.block) {
+      for (const [j,item] of startupItems(s).entries()) {
+        if (item.bytes/4>=p.floor) records.push({kind:'component',data:{source:index+1,phase:'startup',item:j+1,
+          type:item.type,bytes:item.bytes,estimated_tokens:item.bytes/4,method:'bytes/4',review:reviewFor(item.type)}});
+      }
+    }
+    for (const b of s.boundaries.filter(b=>inRange(b.ts,p))) {
+      if (p.since===-Infinity && p.until===Infinity) for (const item of b.before??[]) {
+        if (item.bytes/4>=p.floor) records.push({kind:'component',data:{source:index+1,boundary:b.number,phase:'before_compaction',
+          basis:'visible_interval_bytes',...item,estimated_tokens:item.bytes/4,method:'bytes/4',review:reviewFor(item.type)}});
+      }
+      const parts=composition(b);
+      if (!parts.groups.length && !b.retained) continue;
+      records.push({kind:'composition',data:{source:index+1,boundary:b.number,phase:'after_compaction',
+        visible_retained_items:b.retained?.visible??null,opaque_retained_items:b.retained?.opaque??null,
+        retained_items_listed:b.retained?.items.length??null,review:parts.advice}});
+      for (const item of [...(b.retained?.items??[]),...(b.attachments??[])]) {
+        if (item.bytes/4>=p.floor) records.push({kind:'component',data:{source:index+1,boundary:b.number,
+          phase:'after_compaction',review:reviewFor(item.type),basis:item.item?'retained_history':'attachment',...item,estimated_tokens:item.bytes/4,method:'bytes/4'}});
+      }
+    }
     if (c.block === 0) {
       records.push({kind:'source',data:{number:index+1,host:s.format,coverage:s.coverage.status,
         reasons:s.coverage.reasons,watermark_seq:s.coverage.watermark_seq,lifecycle:s.coverage.lifecycle,
         bytes_read:s.bytesRead,request_samples:s.requests.length,observed_window_tokens:s.window ?? null}});
+      if (!s.latestRequest && s.lastObserved) {
+        const last=observedUsage(s.lastObserved,p);
+        if (last) records.push({kind:'host_usage',data:{source:index+1,scope:'last_observed',...last}});
+      }
+      if (!s.hostUsage.cumulative && s.lastCumulative && inRange(s.lastCumulative.ts,p)) {
+        records.push({kind:'host_usage',data:{source:index+1,scope:'last_observed_cumulative',...observedUsage(s.lastCumulative,p)}});
+      }
       const selectedRequests = s.requests.filter(r => inRange(r.ts,p));
       const input = selectedRequests.map(r => r.context).filter(Number.isSafeInteger);
       const output = selectedRequests.map(r => r.output).filter(Number.isSafeInteger);
@@ -193,9 +263,11 @@ export async function renderReport(p, host = {}, deadline = performance.now() + 
         const sum = values.reduce((n,v) => n + v,0);
         return values.length && Number.isSafeInteger(sum) ? sum : null;
       };
-      records.push({kind:'usage',data:{source:index+1,unit:'tokens',scope:'selected_request_samples',
+      const usageRow={kind:'usage',data:{source:index+1,unit:'tokens',scope:'selected_request_samples',
         samples:selectedRequests.length,input_samples:input.length,output_samples:output.length,
-        input_tokens:total(input),output_tokens:total(output)}});
+        input_tokens:total(input),output_tokens:total(output)}};
+      if (p.footprint) records.splice(index,0,usageRow);
+      else records.push(usageRow);
       const usageKeys = ['uncached_input','cache_read_input','cache_write_input','cache_write_5m','cache_write_1h','output','reasoning_output'];
       for (const kind of ['latest_current','cumulative']) {
         const native = s.hostUsage?.[kind];
@@ -229,12 +301,6 @@ export async function renderReport(p, host = {}, deadline = performance.now() + 
     }
     records.push({kind:'interpretation',data:{excluded:comparison.excluded,from:comparison.from,until:comparison.until,
       note:'Selected observations only. Workload and model mix can differ.'}});
-  }
-  if (c.block === 0 && p.footprint) {
-    const inventory = await manifest();
-    for (const s of sessions) {
-      for (const data of footprint({...s,requests:s.requests.filter(r => inRange(r.ts,p))},inventory,{recipient}).rows) records.push({kind:'footprint',data});
-    }
   }
   if (p.continuity) {
     const selected = host.selection;

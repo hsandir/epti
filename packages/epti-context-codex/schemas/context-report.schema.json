@@ -375,6 +375,12 @@
                   "string",
                   "null"
                 ]
+              },
+              "first_observed_followup_usage": {
+                "type": [
+                  "object",
+                  "null"
+                ]
               }
             },
             "required": [
@@ -685,6 +691,38 @@
             "properties": {
               "kind": {
                 "const": "summary"
+              },
+              "data": {
+                "type": "object"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "data"
+            ],
+            "properties": {
+              "kind": {
+                "const": "composition"
+              },
+              "data": {
+                "type": "object"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "data"
+            ],
+            "properties": {
+              "kind": {
+                "const": "component"
               },
               "data": {
                 "type": "object"
