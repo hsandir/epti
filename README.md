@@ -4,27 +4,40 @@
 
 EPTI helps a team decide whether a change is ready for the next phase of engineering work. A developer can ask Claude Code or Codex to review a change, identify the checks it needs, and show the evidence behind the result. A finding points to code or to a command and its result. The report also identifies gaps that still need verification.
 
-## Availability
+## Install the latest V2 development packages
 
-EPTI and EPTI-Context are available from this GitHub repository. As of 2026-11-29, neither plugin is listed in the official Claude or Codex store. The `marketplace` commands below register this repository as an installation source.
+| Plugin | Version | Try it |
+| --- | --- | --- |
+| EPTI | 0.5.0-dev.5 | Review a diff for retry or data integrity risks. See the rule, code and checks behind each finding. |
+| EPTI-Context | 0.2.0-dev.6 | See which instruction files reappear after compaction, their visible size, and the last 24 hours of reloads. |
 
-| Source | Versions and purpose |
-| --- | --- |
-| [Main branch](https://github.com/hsandir/epti/tree/main) | EPTI 0.4.2 and EPTI-Context 0.1.1. |
-| [V2 development and install guide](https://github.com/hsandir/epti/tree/v2#install) | EPTI 0.5.0-dev.4 and EPTI-Context 0.2.0-dev.3. See the [V2 acceptance record](https://github.com/hsandir/epti/blob/v2/docs/v2-acceptance.md) for the checks and limits. |
-| [Context development release](https://github.com/hsandir/epti/releases/tag/epti-context-v0.2.0-dev.1) | Context packages for Claude Code and Codex. |
+**Windows with Claude Code**. Download the [two-plugin installer ZIP](https://github.com/hsandir/epti/releases/download/v2-dev-2026-12-03/EPTI-Claude-Windows.zip), extract it and run `Install-Claude.cmd`. Keep the extracted folder. Open a new session and enter `/epti:status` or `/epti-context:context`. The Context report requires Node.js 24.
+
+**Codex**. Run these commands in your terminal, open a new session and enter `$epti:status` or `$epti-context:context`.
+
+```sh
+codex plugin marketplace add hsandir/epti --ref v2
+codex plugin add epti@epti-v2
+codex plugin add epti-context@epti-v2
+```
+
+Both packages are distributed directly from GitHub. Registering the repository as a marketplace is a local installation step. Neither development package is published in the official Claude or Codex store. [V2 guide](https://github.com/hsandir/epti/tree/v2#install) and [all downloads](https://github.com/hsandir/epti/releases/tag/v2-dev-2026-12-03).
 
 ### Claude directory sources
 
-Each plugin has its own submission. Use the repository, branch and plugin path together when selecting the source.
+Use the repository, branch and plugin path together when selecting a directory submission source. The engineering review directory candidate is maintained separately from the full V2 runtime package.
 
 | Plugin and version | Repository | Branch | Plugin path |
 | --- | --- | --- | --- |
-| [EPTI-Context 0.2.0-dev.3](https://github.com/hsandir/epti/tree/v2/packages/epti-context-claude) | `hsandir/epti` | `v2` | `packages/epti-context-claude` |
+| [EPTI-Context 0.2.0-dev.6](https://github.com/hsandir/epti/tree/v2/packages/epti-context-claude) | `hsandir/epti` | `v2` | `packages/epti-context-claude` |
 | [Engineering Review 0.4.2](https://github.com/hsandir/epti-engineering-review/tree/main) | `hsandir/epti-engineering-review` | `main` | Leave empty (repository root) |
 | [Engineering Review 0.5.0-dev.4 candidate](https://github.com/hsandir/epti-engineering-review/tree/v2-directory) | `hsandir/epti-engineering-review` | `v2-directory` | Leave empty (repository root) |
 
 For a new Context submission, check that the manifest name is `epti-context` and that the only skill is `context`. The package runs its report with local Node scripts. Local validation checks the package structure. The directory applies its own publisher and executable code requirements.
+
+## Original main-branch versions
+
+The remaining reference describes EPTI 0.4.2 and EPTI-Context 0.1.1 on this branch. For current behavior, use the [V2 documentation](https://github.com/hsandir/epti/tree/v2).
 
 | Plugin | When to use it | What you get |
 | --- | --- | --- |
