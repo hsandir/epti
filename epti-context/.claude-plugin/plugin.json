@@ -2,7 +2,7 @@
   "name": "epti-context",
   "displayName": "EPTI-Context",
   "license": "MIT",
-  "version": "0.2.0-dev.3",
+  "version": "0.2.0-dev.6",
   "description": "Reports compaction history and measured token usage from selected local session files. The on-demand report identifies missing evidence and unknown measurements.",
   "author": {
     "name": "Hakan Sandir"

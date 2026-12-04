@@ -8,7 +8,7 @@
     ],
     [
       "context/analysis.mjs",
-      "c3d4fd341f8df9bc81ab44e51d80caf011afa72e4e58819805356e5056500fa2"
+      "6957d5f4b867e43b1321750749bb7057a24e99a13df3e3e2d69096ae3c6aba3f"
     ],
     [
       "context/cli.mjs",
@@ -16,7 +16,7 @@
     ],
     [
       "context/composition.mjs",
-      "ef18cb56ba5ef6b9236f67fd08e8d882cf687a463543fdac728cfd2e1950db12"
+      "8f8aa4ab4677695815462db8287c1a0d62405fa34791cd3a4253783bdb00fb0c"
     ],
     [
       "context/continuity.mjs",
@@ -24,7 +24,11 @@
     ],
     [
       "context/current-session.mjs",
-      "f82c8871db301910a05df74e109aa385c109b528d45c79495f202ff6faf3b803"
+      "ce8567beac0029d7c6290036245b20a9a6f82e1e94edcdcf9efbd3e8793eedc0"
+    ],
+    [
+      "context/daily-reader.mjs",
+      "3300cfe1689ae7aaeecbae837b2bfed02496212aad53ab4d9144d6e9b0f29da1"
     ],
     [
       "context/data/tariffs.v1.json",
@@ -40,11 +44,11 @@
     ],
     [
       "context/large-row.mjs",
-      "d58feb08e73d2fd75a25f6a93ed25766a733ba6588b2be0806a5dc6628340736"
+      "35727acf58f32a35c21b2a14375c23fdc3c42a29766ef95992a4ca4d30e9f266"
     ],
     [
       "context/markdown.mjs",
-      "d0879d33b45d830cfcf8b53139714e98311fc90d0a389ebb738e269625f89e52"
+      "4d63163922b31e95d3e00082b59557cf7570e543975e24efb1a09614d7bdbf54"
     ],
     [
       "context/numbers.mjs",
@@ -56,15 +60,19 @@
     ],
     [
       "context/readers.mjs",
-      "605a79f5e00ac092e80471c9bcd5e476184e45f3cb9a558c2809e82f65428c4d"
+      "a4a0b73a9c3fc10ffc323718c74464e1c80455deff89bd4c2a996e9ccdf11793"
     ],
     [
       "context/report-worker.mjs",
-      "63ee1f95c12a81812b77a94c6b3f4617525cc4a7731dadb8068a49fdaa616b57"
+      "99fa91076439178c2c6f83f6d655f4aea169ceceea608fa0a308ecbe8589e507"
     ],
     [
       "context/report.mjs",
-      "67b94f3d66e232732b37ee63c38ceff87196ce0dcdf8f86d2d47a86e62201456"
+      "b2fb8fdd78d3a6dc62d7f8cec316abf88ac313abb77c8814aa9cc8807b9a7881"
+    ],
+    [
+      "context/savings.mjs",
+      "4bee55aa967a90dee341e9107764f11149b0bce2d2c76ae783278bd02bce9984"
     ],
     [
       "context/sources.mjs",
@@ -80,7 +88,7 @@
     ],
     [
       "footprint.v1.json",
-      "d3e8f5ca504861aebdfed7e2f5d8367c4d495956fb96928236dc6416eba38fbb"
+      "718a8664b83f2bd37e2dea69d3f5a8355ac550e516e766288f89f9bea1f2e42a"
     ]
   ]
 }

@@ -49,6 +49,17 @@ def export(target):
                 inventory.append(dict(file=archive.name, sha256=hashlib.sha256(archive.read_bytes()).hexdigest(),
                                       generationDigest=expected[marker], files=len(expected)))
         (stage / "inventory.json").write_bytes((json.dumps(inventory, indent=2) + "\n").encode())
+        catalog = json.loads((ROOT / ".claude-plugin/marketplace.json").read_bytes())
+        catalog["name"] = "epti-portable"
+        with zipfile.ZipFile(stage / "EPTI-Claude-Windows.zip", "x", zipfile.ZIP_DEFLATED) as portable:
+            portable.writestr(".claude-plugin/marketplace.json", json.dumps(catalog, indent=2) + "\n")
+            portable.write(ROOT / "packaging/Install-Claude.cmd", "Install-Claude.cmd")
+            for plugin in catalog["plugins"]:
+                folder = plugin["source"].removeprefix("./")
+                entry, = [item for item in inventory if item["file"].startswith(Path(folder).name + "-")]
+                with zipfile.ZipFile(stage / entry["file"]) as plugin_zip:
+                    for name in plugin_zip.namelist():
+                        portable.writestr(folder + "/" + name, plugin_zip.read(name))
         if target.exists():
             raise FileExistsError(target)
         os.rename(stage, target)

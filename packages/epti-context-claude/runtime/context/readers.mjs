@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
-import { isAbsolute, relative } from 'node:path';
+import { realpathSync } from 'node:fs';
+import { isAbsolute, relative, sep, parse as pathParts } from 'node:path';
 import { openSelected, sourceError } from './sources.mjs';
 import { projectLargeRow } from './large-row.mjs';
-import { retainedItems, intervalParts } from './composition.mjs';
+import { retainedItems, intervalParts, contentId, fileLabel, mergeFileSizes } from './composition.mjs';
 import { baselineRecord } from './analysis.mjs';
 import { normalizeUsage } from './usage.mjs';
 
@@ -30,7 +31,7 @@ const kinds = ['session_opened','model_or_window_changed','compaction_completed'
   'model_request_completed','attachment_observed','coverage_gap','session_closed'];
 const labels = ['agent_listing_delta','deferred_tools_delta','mcp_instructions_delta','instructions','invoked_skills','compact_summary','file','compact_file_reference','skill_listing',
   'hook_success','hook_additional_context'];
-const modelLabel = value => string(value,64) && /^(?:claude-(?:opus|sonnet|haiku|fable|mythos)(?:-\d+)+|gpt-[0-9]+(?:\.\d+)?(?:-(?:mini|nano|codex|pro|chat|latest|\d{2,4}))*|o[134](?:-(?:mini|pro|\d{2,4}))*)$/.test(value) ? value : null;
+const modelLabel = value => string(value,64) && /^(?:claude-(?:opus|sonnet|haiku|fable|mythos)(?:-\d+)+|gpt-[0-9]+(?:\.\d+)?(?:-(?:mini|nano|astra|sol|terra|luna|codex|pro|chat|latest|\d{2,4}))*|o[134](?:-(?:mini|pro|\d{2,4}))*)$/.test(value) ? value : null;
 const numFields = ['full_context_window_limit_tokens','active_context_tokens','prefill_input_tokens',
   'auto_compact_scope_tokens','auto_compact_scope_limit_tokens','effective_fallback_buffer_tokens','post_turn_compact_threshold_percent'];
 const axes = ['host_build','model_epoch_id','window_epoch_id','host_window_id','baseline_revision'];
@@ -57,16 +58,30 @@ function limits(source) {
   }
   return out;
 }
+function instructionFiles(entry) {
+  const files={};
+  const items=entry.type==='instructions' && Array.isArray(entry.files) ? entry.files :
+    entry.type==='nested_memory' ? [entry.content] :
+    entry.type==='file' && entry.content?.type==='text' ? [entry.content.file] : [];
+  for (const item of items) {
+    const name=fileLabel(item?.path??item?.filePath);
+    if (name && typeof item?.content==='string') files[name]=(files[name]??0)+Buffer.byteLength(item.content);
+  }
+  return files;
+}
 function attachment(entry) {
+  if (entry.type==='nested_memory' && typeof entry.content?.content==='string') {
+    return {type:'instructions',bytes:Buffer.byteLength(entry.content.content),contentId:contentId(entry.content.content)};
+  }
   const type = choice(entry.type,labels);
   if (!type) return null;
   const items = type === 'instructions' ? entry.files : type === 'invoked_skills' ? entry.skills : null;
   if (Array.isArray(items)) {
     if (!items.every(item => typeof item?.content === 'string')) return null;
-    return {type,count:items.length,bytes:items.reduce((n,item)=>n+Buffer.byteLength(item.content),0)};
+    return {type,contentId:contentId(JSON.stringify(items.map(item=>item.content))),count:items.length,bytes:items.reduce((n,item)=>n+Buffer.byteLength(item.content),0)};
   }
   if (type === 'instructions' || type === 'invoked_skills') return null;
-  return {type,bytes:Buffer.byteLength(JSON.stringify(entry))};
+  return {type,contentId:contentId(JSON.stringify(entry)),bytes:Buffer.byteLength(JSON.stringify(entry))};
 }
 const countFields = ['input_tokens','output_tokens','cached_input_tokens','cache_write_input_tokens',
   'cache_read_input_tokens','cache_creation_input_tokens','reasoning_output_tokens','total_tokens',
@@ -115,16 +130,23 @@ function normalize(row,startup=false) {
     if (!dictionary(row.payload)) return e;
     e.host='codex';
     if (row.type === 'session_meta') return {...e,kind:'metadata',startup:typeof p.base_instructions?.text==='string' ? Buffer.byteLength(p.base_instructions.text) : null,sid:string(p.id),cwd:string(p.cwd,4096),
-      subagent:p.source==='subagent' || dictionary(p.source) && 'subagent' in p.source};
+      forked:Boolean(p.forked_from_id),subagent:p.source==='subagent' || dictionary(p.source) && 'subagent' in p.source};
     if (row.type==='response_item') {
       const setup=startup && (p.type==='additional_tools' || p.type==='message' && (p.role==='developer' ||
-        p.role==='user' && typeof p.content?.[0]?.text==='string' && p.content[0].text.startsWith('# AGENTS.md instructions for ')));
-      const items=setup?retainedItems([p]):null;
-      return {...e,kind:setup?'startup_items':'startup_end',items:items?.items,parts:items?.groups??intervalParts(p)};
+        p.role==='user' && typeof p.content?.[0]?.text==='string' && /^# (?:AGENTS(?:\.override)?|CLAUDE(?:\.local)?|CODEX|MEMORY)\.md instructions for /i.test(p.content[0].text)));
+      const items=setup?retainedItems([p],false):null;
+      const call=['custom_tool_call','function_call','mcp_tool_call'].includes(p.type);
+      return {...e,call:call && (string(p.namespace)??string(p.name)),unboundCall:call && !string(p.namespace) && !string(p.name),
+        kind:setup?'startup_items':'startup_end',files:items?.files,items:items?.items,parts:items?.groups??intervalParts(p)};
     }
-    if (row.type === 'compacted') return {...e,kind:'compaction_completed',retained:retainedItems(p.replacement_history),pre:integer(p.latest_token_usage_record?.usage?.input_tokens)};
+    if (row.type === 'compacted') {
+      const prior=p.latest_token_usage_record;
+      return {...e,kind:'compaction_completed',retained:retainedItems(p.replacement_history),pre:integer(prior?.usage?.input_tokens),
+        checkpoint:prior && {thread:string(prior.thread_id),previous:opaque(prior.response_id),compact:opaque(p.compaction_response_id),
+          total:counters(prior.thread_token_usage)}};
+    }
     if (row.type === 'token_usage_record') return {...e,kind:'model_request_completed',thread:string(p.thread_id),
-      request:opaque(p.response_id),usage:counters(p.usage),model:modelLabel(p.model),modelId:opaque(p.model),requestKind:'unknown'};
+      request:opaque(p.response_id),threadTotal:counters(p.thread_token_usage),usage:counters(p.usage),model:modelLabel(p.model),modelId:opaque(p.model),requestKind:'unknown'};
     if (row.type === 'event_msg' && p.type === 'token_count' && dictionary(p.info)) {
       const info=p.info;
       return {...e,kind:'host_usage',thread:string(p.thread_id),
@@ -144,7 +166,7 @@ function normalize(row,startup=false) {
       return {...e,kind:'compaction_completed',boundary:opaque(row.uuid),trigger:choice(m?.trigger,['auto','manual','idle']) ?? 'unknown',
         pre:integer(m?.preTokens),post:integer(m?.postTokens)};
     }
-    if (row.type === 'attachment' && dictionary(row.attachment)) return {...e,kind:'attachment_observed',item:attachment(row.attachment)};
+    if (row.type === 'attachment' && dictionary(row.attachment)) return {...e,kind:'attachment_observed',item:attachment(row.attachment),files:instructionFiles(row.attachment)};
     if (row.type === 'user' && row.isCompactSummary === true) {
       const content=row.message?.content;
       return {...e,kind:'attachment_observed',item:typeof content==='string' || Array.isArray(content) ?
@@ -193,7 +215,10 @@ function reducer(s, options) {
     }
     return possiblySeen;
   }
+  const {since=-Infinity,until=Infinity}=options;
+  const inRange=ts=>since===-Infinity && until===Infinity || Date.parse(ts)>=since && Date.parse(ts)<=until;
   let interval=new Map();
+  let outsideProject=false;
   let starting=true, current=null, first=null, collecting=false, stream=null, scope=null, previous=null, continuous=true;
   let modelRevision=0, windowRevision=0, config={}, modelBinding=null, windowBinding=null;
 
@@ -210,7 +235,7 @@ function reducer(s, options) {
     s.latestRequest=null;
     if (!sample?.usage || sample.usage.input_tokens.value==null && sample.usage.output.value==null) return;
     s.latestRequest=s.lastObserved=sample;
-    if (current && sample.seq>current.seq && !current.bindingIncomplete && !current.counterGap && !current.firstObserved) {
+    if (current && inRange(sample.ts) && sample.seq>current.seq && !current.bindingIncomplete && !current.counterGap && !current.firstObserved) {
       current.firstObserved=sample;
     }
   }
@@ -225,12 +250,16 @@ function reducer(s, options) {
     }
   }
   function conflict(prior) {
+    if (prior?.boundary) prior.boundary.corroboratedFirst=null;
+    if (current) current.corroboratedFirst=null;
     note('CONFLICTING_RECORD','inconsistent');
     invalidate(prior?.boundary,'CONFLICTING_RECORD','inconsistent');
     invalidate(current,'CONFLICTING_RECORD','inconsistent');
     if (prior?.request) {
       const r=prior.request;
-      r.context=r.units=null; r.usage=null; r.inconsistent=true;
+      if (!r.inconsistent) s.requestCount--;
+      for (const key of ['context','units','input','cacheRead','cacheWrite','write1h','write5m','output','usage']) r[key]=null;
+      r.inconsistent=true;
       if (s.lastObserved===r) s.lastObserved=null;
       if (s.latestRequest===r) s.latestRequest=null;
     }
@@ -277,6 +306,7 @@ function reducer(s, options) {
         s.hostUsage={latest_current:null,cumulative:null}; s.latestRequest=null;
         windowRevision++; config.windowKey=windowKey; config.window=newWindow>0 ? newWindow : null;
         windowBinding=windowRevision;
+        config.windowTag=e.windowEpoch??limits?.window_epoch_id??null;
       }
     }
     if(e.tier) config.tier=e.tier;
@@ -300,6 +330,13 @@ function reducer(s, options) {
       current.firstRequestId=id; current.base=null; current.baseStatus='unavailable'; current.baseReason='REQUEST_BINDING_UNKNOWN';
     }
   }
+  function sameProject(expected,actual) {
+    if (!isAbsolute(actual)) return false;
+    if (relative(expected,actual)==='') return true;
+    if (pathParts(expected).root.toLowerCase()!==pathParts(actual).root.toLowerCase()) return false;
+    try {return relative(realpathSync.native(expected),realpathSync.native(actual))==='';}
+    catch {return false;}
+  }
   function apply(e,seq) {
     if (e.host && e.kind!=='sidechain') {
       if (options.host && options.host!==e.host || s.format && s.format!==e.host) throw sourceError('SOURCE_SCOPE_MISMATCH');
@@ -308,14 +345,25 @@ function reducer(s, options) {
         if (s.rootId && s.rootId!==e.sid || options.sessionId && options.sessionId!==e.sid) throw sourceError('SOURCE_SCOPE_MISMATCH');
         s.rootId=e.sid;
       }
-      if (e.cwd) {
-        if (options.project && (!isAbsolute(e.cwd) || relative(options.project,e.cwd)!=='') ||
-            s.cwd && relative(s.cwd,e.cwd)!=='') throw sourceError('SOURCE_SCOPE_MISMATCH');
+      if (e.cwd && e.sid && s.cwd && e.host==='claude' && !e.normalized) {
+        const part=relative(s.cwd,e.cwd);
+        if (!isAbsolute(e.cwd) || part==='..' || part.startsWith('..'+sep) || isAbsolute(part)) {
+          if (!outsideProject) {
+            gap('PROJECT_SCOPE_GAP');
+            current=null; first=null; interval.clear(); s.baseItems=[];
+          }
+          outsideProject=true;
+          return;
+        }
+        outsideProject=false;
+      } else if (e.cwd) {
+        if (s.cwd ? relative(s.cwd,e.cwd)!=='' : options.project && !sameProject(options.project,e.cwd)) throw sourceError('SOURCE_SCOPE_MISMATCH');
         s.cwd=e.cwd;
       }
+      if (e.forked) s.forked=true;
       if (e.subagent) throw sourceError('SOURCE_SCOPE_MISMATCH');
     }
-    if (e.kind==='sidechain') return;
+    if (e.kind==='sidechain' || outsideProject) return;
     if (e.kind==='model_request_completed' && !e.normalized && e.host==='codex') {
       if (!e.thread || !s.rootId) {gap('SOURCE_BINDING_UNKNOWN');return;}
       if (e.thread!==s.rootId) return;
@@ -331,11 +379,17 @@ function reducer(s, options) {
       stream=e.stream; scope??=e.scope;
     }
     if (e.kind==='coverage_gap') {gap(e.reason); return;}
+    if (current && e.call) {
+      if (current.toolCalls.size<1024) current.toolCalls.add(contentId(e.call));else current.unboundCall=true;
+    }
+    if (current && e.unboundCall) current.unboundCall=true;
     if (e.kind==='metadata' && e.startup!=null) s.startup={bytes:e.startup,ts:e.ts};
-    for (const item of e.parts??(e.item?[e.item]:[])) {
+    for (const item of inRange(e.ts) ? e.parts??(e.item?[e.item]:[]) : []) {
       interval.set(item.type,(interval.get(item.type)??0)+item.bytes);
     }
+    const startupAttachment=starting && e.kind==='attachment_observed';
     if (starting && ['startup_items','attachment_observed'].includes(e.kind)) {
+      if (e.files && e.kind==='startup_items') mergeFileSizes(s.startupFiles??={},e.files);
       const items=e.items??(e.item?[e.item]:[]);
       s.startupItems??=[];
       for (const item of items) {
@@ -358,9 +412,18 @@ function reducer(s, options) {
       if (e.thread && e.thread!==s.rootId) return;
       update(e);
       for (const [scope,raw] of [['latest_current',e.latest],['cumulative',e.total]]) {
-        s.hostUsage[scope]=raw?{seq,ts,modelEpoch:modelBinding,windowEpoch:windowBinding,
+        s.hostUsage[scope]=raw?{seq,ts,model:config.model,modelEpoch:modelBinding,windowEpoch:windowBinding,windowTokens:config.window,
           usage:normalizeUsage('codex',raw,{scope})}:null;
       }
+      // Codex can emit an all-zero usage snapshot immediately after compaction without a request.
+      // Compare cumulative counters before accepting this unbound snapshot as a follow-up.
+      const priorTotal=s.lastCumulative?.usage;
+      const total=s.hostUsage.cumulative?.usage;
+      const reset=current && !current.firstObserved && priorTotal && total &&
+        e.latest?.input_tokens===0 && e.latest?.output_tokens===0 &&
+        priorTotal.input_tokens.value!=null && priorTotal.output.value!=null &&
+        priorTotal.input_tokens.value===total.input_tokens.value && priorTotal.output.value===total.output.value;
+      if (reset) s.hostUsage.latest_current=null;
       observe(s.hostUsage.latest_current);
       if (s.hostUsage.cumulative) s.lastCumulative=s.hostUsage.cumulative;
       return;
@@ -376,7 +439,15 @@ function reducer(s, options) {
         base:null,baseStatus:'unavailable',baseReason:'REQUEST_BINDING_UNKNOWN',firstRequestId:null,followups:[],
         model:config.model??null,provider:config.provider??null,countingMethod:config.method??null,
         modelEpoch:modelBinding,windowEpoch:windowBinding,window:config.window??null,contextLimits:{}};
-      if (number>s.boundaryOffset && number<=s.boundaryOffset+PAGE) {
+      let keep=number>s.boundaryOffset && number<=s.boundaryOffset+PAGE;
+      if (options.dailyScan) {
+        const time=Date.parse(ts);
+        keep=time>=options.dailyFrom && time<options.dailyUntil;
+        if (!Number.isFinite(time)) s.dailyUndated=(s.dailyUndated??0)+1;
+        if (time<options.dailyFrom && (!s.dailyAnchor || time>=Date.parse(s.dailyAnchor.ts))) s.dailyAnchor=current;
+        if (keep && s.boundaries.length>=PAGE) {keep=false;s.dailyOverflow=(s.dailyOverflow??0)+1;}
+      }
+      if (keep) {
         s.boundaries.push(current);
         if (e.boundary) seen.get('b'+e.boundary).boundary=current;
       }
@@ -384,14 +455,27 @@ function reducer(s, options) {
       current.before=[...interval].map(([type,bytes])=>({type,bytes})).sort((a,b)=>b.bytes-a.bytes);
       interval=new Map();
       current.attachments=s.baseItems;
+      current.reloadAttachments=[];
       current.retained=e.retained;
+      current.fileSizes={...e.retained?.files};
+      current.boundaryModel=config.model;
+      current.boundaryWindow=windowBinding;
+      current.toolCalls=new Set();
+      current.checkpoint=e.checkpoint;
       return;
     }
     if (e.kind==='attachment_observed') {
-      if (!collecting || !e.item) return;
+      if (!inRange(ts)) return;
+      if (startupAttachment) mergeFileSizes(s.startupFiles??={},e.files);
+      if (!collecting) return;
+      mergeFileSizes(current.fileSizes??={},e.files);
+      if (!e.item) return;
+      const {contentId:identity,...item}=e.item;
+      if (current.reloadAttachments.length<128) current.reloadAttachments.push({...item,identity,ts});
+      else note('RELOAD_ITEM_LIMIT');
       const existing=s.baseItems.find(x=>x.type===e.item.type);
       if (existing) {existing.bytes+=e.item.bytes; existing.count=(existing.count??1)+(e.item.count??1);}
-      else s.baseItems.push({...e.item});
+      else s.baseItems.push(item);
       return;
     }
     if (['compaction','helper','agent','synthetic'].includes(e.requestKind)) return;
@@ -401,7 +485,7 @@ function reducer(s, options) {
       if (active.size>=ACTIVE) {gap('REQUEST_LIMIT_EXCEEDED');return;}
       update(e);
       active.set(e.request,{seq,model:config.model,provider:config.provider,tier:config.tier,method:config.method,
-        modelEpoch:modelBinding,windowEpoch:windowBinding,window:config.window});
+        modelEpoch:modelBinding,windowEpoch:windowBinding,modelTag:config.modelEpoch,windowTag:config.windowTag,modelId:config.modelId,providerId:config.providerId,window:config.window});
       candidate(e.request,seq); collecting=false;
       return;
     }
@@ -414,8 +498,12 @@ function reducer(s, options) {
     if (!remember('r'+e.request,signature)) return;
     const start=active.get(e.request);
     active.delete(e.request);
-    const moved=start && (start.modelEpoch!==modelBinding || start.windowEpoch!==windowBinding);
+    const differs=(a,b)=>a!=null && b!=null && a!==b;
+    const moved=start && (start.modelEpoch!==modelBinding || start.windowEpoch!==windowBinding ||
+      differs(start.modelTag,e.modelEpoch??e.limits?.model_epoch_id) || differs(start.windowTag,e.windowEpoch??e.limits?.window_epoch_id) ||
+      differs(start.modelId,e.modelId) || differs(start.providerId,e.providerId) || differs(start.method,e.method));
     if (moved) {
+      update(e);
       e.limits=null;
       note('LIMIT_BINDING_MISMATCH');
     } else update(e);
@@ -428,11 +516,26 @@ function reducer(s, options) {
       context:usage.input_tokens.value,input:usage.uncached_input.value,cacheRead:usage.cache_read_input.value,cacheWrite:usage.cache_write_input.value,
       write1h:usage.cache_write_1h.value,write5m:usage.cache_write_5m.value,output:usage.output.value,units:usage.units.value,
       modelEpoch:start?.modelEpoch??modelBinding,windowEpoch:start?.windowEpoch??windowBinding,contextLimits:e.limits??{}};
+    r.windowTokens=moved ? null : config.window;
+    if (current?.checkpoint && e.threadTotal) {
+      const cp=current.checkpoint;
+      current.checkpoint=null;
+      const required=['input_tokens','output_tokens','total_tokens'];
+      const fields=[...new Set([...required,...Object.keys(cp.total),...Object.keys(e.threadTotal),...Object.keys(e.usage)])];
+      if (!current.counterGap && !current.bindingIncomplete && inRange(ts) && e.thread===cp.thread && cp.thread===s.rootId &&
+          cp.previous && cp.compact && cp.previous!==r.id && cp.compact!==r.id && e.usage.total_tokens>0 &&
+          e.usage.total_tokens===e.usage.input_tokens+e.usage.output_tokens &&
+          fields.every(k=>integer(e.threadTotal[k])!=null && integer(cp.total[k])!=null && integer(e.usage[k])!=null &&
+            e.threadTotal[k]-cp.total[k]===e.usage[k])) current.corroboratedFirst=r;
+    }
     observe(r);
     s.requestCount++;
     if (!options.light && s.requests.length<retained) s.requests.push(r);
     else if (!options.light) note('REQUEST_SAMPLE_LIMIT');
     seen.get('r'+e.request).request=r;
+    if (e.id && seen.has('e'+e.id)) seen.get('e'+e.id).request=r;
+    const checkpoint=sequenceHistory.get(seq);
+    if (checkpoint) checkpoint.request=r;
     if (!current || current.bindingIncomplete) return;
     if (start && e.started!=null && start.seq!==e.started) {conflict();return;}
     if (started==null && !linked) {
@@ -442,6 +545,14 @@ function reducer(s, options) {
       return;
     }
     if (started!=null && started<=current.seq) return;
+    if (!inRange(ts)) {
+      if (first?.id===e.request || linked) {
+        if (first) first.complete=true;
+        current.base=null;current.baseStatus='unavailable';current.baseReason='OUTSIDE_INTERVAL';
+      }
+      current.burstIncomplete=true;
+      return;
+    }
     const order=linked && started==null ? current.seq+0.5 : started;
     candidate(e.request,order);
     r.followupOrder=order;
@@ -518,6 +629,7 @@ function reducer(s, options) {
     if (event.host) apply({...event,kind:event.kind==='sidechain'?'sidechain':'metadata'},line);
 
     while (pending.size) release();
+    s.unclassifiedLargeRow=true;
     gap('LINE_LIMIT_EXCEEDED');
     previous=null;
   }, finish(reason) {
@@ -525,11 +637,12 @@ function reducer(s, options) {
     if (reason) gap(reason);
     if (!s.format && !reason) gap('SCHEMA_UNSUPPORTED');
     finish(false);
+    s.requests=s.requests.filter(r=>!r.inconsistent);
     if (s.boundaryOffset) {
       retainPriorBase();
       s.priorBaselines={offset:s.boundaryOffset,entries:[...baselines.values()],reason:baselineLimit?'BASELINE_CACHE_LIMIT':null};
     }
-    if (s.boundaryCount>PAGE || s.boundaryOffset) note('BOUNDARY_PAGE');
+    if (s.dailyOverflow || !options.dailyScan && (s.boundaryCount>PAGE || s.boundaryOffset)) note('BOUNDARY_PAGE');
     if (options.sessionId && options.sessionId!==s.rootId || options.host && s.format && options.host!==s.format ||
         options.project && !s.cwd) throw sourceError('SOURCE_SCOPE_MISMATCH');
   }};
@@ -540,7 +653,7 @@ export async function readSession(file, options = {}) {
   const cap=options.maxBytes ?? MAX_READ;
   const offset=options.boundaryOffset ?? 0;
   const deadline=options.deadline ?? performance.now()+29000;
-  if (integer(cap)===null || cap>MAX_READ || integer(offset)===null || !Number.isFinite(deadline) ||
+  if (integer(cap)===null || cap>(options.dailyScan ? 1024*1024*1024 : MAX_READ) || integer(offset)===null || !Number.isFinite(deadline) ||
       options.host!=null && !hosts.includes(options.host)) throw sourceError('INVALID_INPUT');
   const s=emptySession(offset);
   const state=reducer(s,options);
@@ -615,6 +728,9 @@ export async function readSession(file, options = {}) {
     if (eof && length && !stop) emit();
     state.finish(stop??(expires()?'DEADLINE_EXCEEDED':null));
     return s;
+  } catch (error) {
+    error.bytesRead=s.bytesRead;
+    throw error;
   } finally {
     await source.handle.close();
   }

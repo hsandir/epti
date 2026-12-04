@@ -326,3 +326,15 @@ test('exhausted prefix capacity never seeds a new growth comparison from the fir
   assert.equal(row.growth,null);
   assert.equal(row.growthReason,'BASELINE_CACHE_LIMIT');
 });
+
+test('Claude project reports follow same-session child directories and exclude foreign intervals', async t => {
+  const cwd=process.cwd();
+  const row=(folder,sessionId='one')=>({type:'system',subtype:'compact_boundary',sessionId,cwd:folder});
+  const file=await fixture(t,[row(cwd),row(join(cwd,'child')),row(join(cwd,'..','other')),row(undefined),row(cwd)]);
+  const result=await readSession(file,{host:'claude',project:cwd,sessionId:'one'});
+  assert.equal(result.boundaryCount,3);
+  assert.equal(result.cwd,cwd);
+  assert.ok(result.coverage.reasons.includes('PROJECT_SCOPE_GAP'));
+  await appendFile(file,JSON.stringify(row(join(cwd,'child'),'two'))+'\n');
+  await assert.rejects(readSession(file,{host:'claude',project:cwd,sessionId:'one'}),{code:'SOURCE_SCOPE_MISMATCH'});
+});

@@ -261,6 +261,7 @@ assuming
 assumption
 assumptions
 assurance
+astra
 asymmetric
 async
 at
@@ -284,6 +285,7 @@ attribute
 attributed
 attributes
 attributing
+attribution
 audience
 audiences
 audit
@@ -449,6 +451,7 @@ broad
 broaden
 broader
 broken
+browse
 browser
 bs
 bucket
@@ -487,6 +490,7 @@ cached
 caches
 caching
 calculated
+calculation
 calculations
 call
 callable
@@ -543,6 +547,7 @@ cause
 causes
 caveat
 cc
+ccusage
 ceil
 cell
 cells
@@ -579,10 +584,12 @@ checking
 checklist
 checkout
 checkpoint
+checkpoints
 checks
 checksum
 cherry
 child
+children
 choice
 choices
 choose
@@ -638,6 +645,7 @@ closing
 closure
 cloud
 cls
+cmd
 code
 codebase
 coded
@@ -649,6 +657,7 @@ coexist
 coexisting
 cohort
 cohorts
+col
 cold
 collaboration
 collapse
@@ -660,6 +669,7 @@ collides
 colliding
 colon
 column
+columns
 com
 combined
 combining
@@ -680,12 +690,14 @@ communication
 comp
 compact
 compacted
+compacting
 compaction
 compactions
 compacts
 companion
 comparable
 comparative
+comparator
 compare
 compared
 compares
@@ -856,6 +868,8 @@ correlates
 correlation
 correspondence
 corresponding
+corroborate
+corroborated
 corrupt
 corruption
 cosmetic
@@ -920,6 +934,7 @@ cycle
 cycles
 da
 daemon
+daily
 damages
 dangerous
 darwin
@@ -945,6 +960,7 @@ debugging
 decide
 decided
 decides
+deciding
 decision
 decisions
 decisive
@@ -980,6 +996,7 @@ defensible
 defer
 deferral
 deferred
+deferring
 define
 defined
 defines
@@ -987,6 +1004,7 @@ definite
 definitely
 definition
 definitions
+deflated
 defs
 degradation
 del
@@ -1161,6 +1179,7 @@ documented
 documents
 does
 doing
+dollar
 dollars
 domain
 domains
@@ -1170,7 +1189,9 @@ double
 down
 downgrade
 downgraded
+download
 downstream
+dp
 draft
 drafts
 dressed
@@ -1205,6 +1226,7 @@ eacces
 each
 eager
 earlier
+earliest
 early
 earn
 easier
@@ -1284,6 +1306,7 @@ enforced
 enforcement
 enforces
 engine
+engineer
 engineering
 engineers
 engines
@@ -1373,6 +1396,7 @@ exact
 exactly
 examine
 examined
+examines
 example
 examples
 exceed
@@ -1406,6 +1430,7 @@ exemptions
 exercise
 exercised
 exercises
+exhaust
 exhausted
 exhaustion
 exhaustive
@@ -1520,6 +1545,7 @@ filenames
 files
 filesystem
 fill
+filled
 filter
 filtering
 filters
@@ -1584,6 +1610,7 @@ forces
 foreign
 forges
 forgets
+forked
 form
 formal
 formally
@@ -1707,6 +1734,7 @@ green
 grep
 grew
 group
+grouped
 groups
 grow
 growing
@@ -1813,6 +1841,7 @@ hosted
 hostile
 hosts
 hour
+hours
 how
 href
 hsandir
@@ -1885,6 +1914,7 @@ imports
 impose
 imposed
 improve
+improved
 improvement
 improvements
 improves
@@ -1920,10 +1950,12 @@ independence
 independent
 independently
 index
+indexed
 indexer
 indicating
 indicator
 indicators
+indirect
 individual
 individually
 induced
@@ -1998,6 +2030,7 @@ interactive
 interception
 interface
 interfaces
+intermediate
 intermittent
 internal
 internals
@@ -2117,6 +2150,7 @@ knowledge
 known
 ks
 label
+labelled
 labels
 lacking
 land
@@ -2182,6 +2216,7 @@ lifts
 light
 lighter
 lightweight
+like
 likely
 limit
 limitation
@@ -2262,6 +2297,7 @@ lowers
 lowest
 lpt
 lstat
+luna
 machine
 machinery
 made
@@ -2292,6 +2328,7 @@ mappers
 mapping
 maps
 margin
+marginal
 margins
 mark
 markdown
@@ -2369,11 +2406,13 @@ microsoft
 mid
 middle
 middleware
+might
 migrate
 migrated
 migration
 migrations
 milestone
+million
 milliseconds
 mime
 min
@@ -2408,6 +2447,7 @@ mobile
 mock
 mode
 model
+modelled
 models
 modes
 modest
@@ -2452,6 +2492,7 @@ mutates
 mutation
 mutations
 mvp
+my
 mythos
 na
 naive
@@ -2598,6 +2639,7 @@ oldest
 omission
 omit
 omits
+omitted
 omitting
 on
 once
@@ -2622,6 +2664,8 @@ operational
 operations
 operator
 operators
+opportunities
+opportunity
 opposing
 opt
 optimal
@@ -2670,6 +2714,7 @@ outstanding
 outweighs
 over
 overall
+overflow
 overhead
 overlap
 overlapping
@@ -2861,11 +2906,13 @@ power
 pr
 practical
 practice
+pragma
 pre
 preceded
 precedence
 precedent
 precedes
+preceding
 precise
 precisely
 precondition
@@ -2910,6 +2957,7 @@ previous
 previously
 price
 priced
+prices
 pricing
 primarily
 primary
@@ -2917,6 +2965,7 @@ principal
 principles
 print
 printed
+printing
 prints
 prior
 priorities
@@ -3022,6 +3071,7 @@ purposes
 push
 pushes
 put
+puts
 py
 pytest
 python
@@ -3034,6 +3084,7 @@ qualifies
 qualify
 qualifying
 quality
+quantified
 quantitative
 quantity
 quarantine
@@ -3062,6 +3113,7 @@ randomness
 range
 ranges
 ranking
+ranks
 rate
 rates
 rather
@@ -3144,6 +3196,7 @@ recovery
 recreate
 recreated
 recurrence
+recurring
 recursive
 recursively
 redact
@@ -3159,6 +3212,7 @@ reduce
 reducer
 reduces
 reduction
+reductions
 redundant
 ref
 refactor
@@ -3242,9 +3296,11 @@ remembering
 remembers
 remnant
 remote
+removable
 removal
 remove
 removed
+removeprefix
 removes
 removing
 rename
@@ -3271,6 +3327,8 @@ replace
 replaced
 replacement
 replacements
+replay
+replays
 replicate
 reply
 report
@@ -3426,6 +3484,7 @@ rmdir
 roadmap
 role
 rollback
+rolling
 rollout
 rollouts
 room
@@ -3569,6 +3628,7 @@ services
 session
 sessions
 set
+setlocal
 sets
 setting
 settings
@@ -3600,8 +3660,10 @@ short
 shortcut
 shortcuts
 shorten
+shortened
 shortening
 shorter
+shortest
 should
 show
 showed
@@ -3638,6 +3700,7 @@ simplified
 simplifier
 simplify
 simply
+simulated
 since
 single
 sink
@@ -3649,6 +3712,7 @@ situation
 six
 sixty
 size
+sized
 sizes
 skeleton
 skill
@@ -3673,6 +3737,7 @@ so
 socket
 soft
 software
+sol
 solely
 solution
 solutions
@@ -3689,6 +3754,7 @@ sound
 source
 sourced
 sources
+space
 spaced
 spacing
 span
@@ -3745,6 +3811,7 @@ start
 started
 starting
 starts
+startswith
 startup
 stat
 state
@@ -3815,6 +3882,7 @@ submit
 submitting
 subpaths
 subprocess
+subscription
 subsequent
 subset
 subsets
@@ -3848,6 +3916,7 @@ sum
 summaries
 summarizes
 summary
+sums
 superiority
 superpowers
 superseded
@@ -3934,6 +4003,7 @@ terminate
 terminates
 termination
 terms
+terra
 territory
 test
 testable
@@ -4133,6 +4203,7 @@ uncomparable
 unconditional
 unconfirmed
 uncontrolled
+undated
 undefined
 undelivered
 under
@@ -4167,12 +4238,14 @@ unless
 unlimited
 unlink
 unload
+unloaded
 unmocked
 unmount
 unnecessarily
 unnecessary
 unowned
 unpageable
+unpriced
 unproven
 unqualified
 unreachable
@@ -4284,6 +4357,7 @@ violation
 violations
 visibility
 visible
+visited
 visual
 vocabulary
 votes
@@ -4327,6 +4401,8 @@ weaker
 web
 webhook
 webhooks
+week
+weekly
 weight
 weights
 well

@@ -147,7 +147,7 @@ export function history(session,{scenarioWindow=null}={}) {
       firstObserved:b.firstObserved,base,baseStatus:limits.base_input_tokens.status,baseReason:limits.base_input_tokens.reason,
       modelEpoch:b.modelEpoch ?? null,windowEpoch:b.windowEpoch ?? null,firstRequestId:b.firstRequestId ?? null,
       firstComparableBoundaryId:initial?.id ?? null,growthStatus:growthReason ? 'unavailable' : 'observed',growthReason,
-      growth:initial?.base > 0 ? (base-initial.base)/initial.base : null,
+      growth:base!=null && initial?.base > 0 ? (base-initial.base)/initial.base : null,
       limits,scenario_input_base_headroom:scenarioWindow != null && base != null ? (scenarioWindow-base)/scenarioWindow : null};
   });
 }
@@ -258,7 +258,8 @@ export function compare(sessions,periods=null,{since=-Infinity,until=Infinity}={
     const req = g.requests, boundaries = g.boundaries;
     const known = (rows,key) => rows.map(r => r[key]).filter(v => typeof v === 'number' && Number.isFinite(v));
     const pre = known(boundaries,'pre');
-    const base = known(boundaries.filter(b => b.baseStatus === 'observed'),'base');
+    const base = known(boundaries.filter(b => b.baseStatus === 'observed' &&
+      inRange(b.followups?.find(r=>r.id===b.firstRequestId)?.ts,since,until)),'base');
     const context = known(req,'context'), units = known(req,'units');
     const burstSamples = g.bursts.filter(b => b.ordered.length > 0);
     const burstReq = burstSamples.flatMap(b => b.ordered);

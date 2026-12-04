@@ -1,6 +1,6 @@
 # EPTI V2 acceptance record
 
-Design revision (3), section 21, is the release contract. Main EPTI 0.5.0-dev.4 is a development build. Use the baseline comparison for the requirement groups, published behavior and target tests. A passing development check covers only the named behavior. The release decision remains inconclusive.
+Design revision (3), section 21, is the release contract. Main EPTI 0.5.0-dev.5 is a development build. Use the baseline comparison for the requirement groups, published behavior and target tests. A passing development check covers only the named behavior. The release decision remains inconclusive.
 
 | Area | Implemented and locally testable | Open release evidence or work |
 | --- | --- | --- |
@@ -14,6 +14,8 @@ Design revision (3), section 21, is the release contract. Main EPTI 0.5.0-dev.4 
 | Security and distribution | Bounded inputs, selected regular files, current subject checks, project-bound state and local-only execution plans. | The complete threat matrix, independent maintainer review, signed release inventory and store review of this runtime build. |
 
 ## Observed on Windows
+
+On 2026-12-03, Codex CLI 0.173.0 and Claude Code 2.1.334 installed EPTI 0.5.0-dev.5 and Context 0.2.0-dev.6. Both installed EPTI runtimes returned their version and capabilities on Node 24.15.0. The Windows Claude bundle installed and enabled both plugins in a clean profile. All 131 core and Context regression tests, seven build cases and eight size cases passed. Both Claude packages passed strict directory validation. Live model invocation was `not_run`.
 
 On 2026-11-29 the user installations used Node 24.15.0, Codex CLI 0.172.0 and Claude Code 2.1.332. Both hosts loaded the 0.5.0-dev.4 main runtime. The 37 main tests, 68 Context tests, three schema tests, seven generator cases and eight size cases passed. Both Claude packages passed local strict directory validation. Offline source totals for the eight entries were 513 reference tokens for Codex and 490 for Claude against the 992 limit.
 

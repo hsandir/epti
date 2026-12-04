@@ -2,6 +2,27 @@
 
 Every change to EPTI is recorded here. Versions follow semantic versioning.
 
+## EPTI 0.5.0-dev.5
+
+- Update the standalone package guides for installation and first review. The review runtime and rule catalog match dev.4.
+
+## EPTI-Context 0.2.0-dev.6
+
+- Track Claude working directory changes within the selected project and exclude intervals outside it.
+- Report visible named instruction and memory files at startup and after compaction in Claude and Codex. Show boundary counts, bytes and estimated tokens without private paths.
+
+## EPTI-Context 0.2.0-dev.5
+
+- Show evidence for the first post-compaction response and estimate remaining context using the reported window and token usage.
+- Stream recent project history and compare the first reload of the day with the preceding compaction.
+- Replace fixed percentage and dollar scenarios with measured component changes and a conditional 30-day compaction estimate.
+
+## EPTI-Context 0.2.0-dev.4
+
+- Keep the existing session tables and add rolling 24-hour project reload estimates, savings by component, reference API cost and a conditional compaction replay.
+- Open explicitly selected historical sessions independently of the active CLI session. Recheck the selected source identity and project.
+- Exclude unbound post-compaction zero resets, conflicting usage and out-of-interval measurements. Discard headroom across conflicting model or window epochs.
+
 ## EPTI-Context 0.2.0-dev.3
 
 - Generate the startup and compaction tables, reduction advice and a linked local Markdown report from one invocation.

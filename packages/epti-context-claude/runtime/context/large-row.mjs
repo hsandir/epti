@@ -6,7 +6,7 @@ const partFields = {type:scalar,text:size};
 const controls = {
   type:scalar, subtype:scalar, event_kind:scalar, ordinal:scalar, source_seq:scalar,
   timestamp:scalar, sessionId:scalar, cwd:scalar, uuid:scalar, isSidechain:scalar,
-  payload:{type:scalar,output:size,input:size,arguments:size,source:{subagent:scalar},id:scalar,cwd:scalar,thread_id:scalar,latest_token_usage_record:{usage:{input_tokens:scalar}}},
+  payload:{type:scalar,name:scalar,namespace:scalar,output:size,input:size,arguments:size,forked_from_id:scalar,source:{subagent:scalar},id:scalar,cwd:scalar,thread_id:scalar,latest_token_usage_record:{usage:{input_tokens:scalar}}},
   compactMetadata:{preTokens:scalar,postTokens:scalar,trigger:scalar},
 };
 const special = /["\\\u0000-\u001f]/g;

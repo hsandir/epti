@@ -1,17 +1,54 @@
 # EPTI-Context
 
-Read the compaction history and token measurements of a selected session. Use the Context skill in Claude Code or Codex, or run the script with Node 24 from the project working directory. The two installable host packages each contain their own runtime and skill. This V2 copy is under development.
+What filled this session before it compacted? Run one command in Claude Code or Codex to see how large the visible startup instructions and tool definitions were, how much input the host recorded before each compaction, and which visible content is worth shortening first. The chat includes the startup and compaction tables, a rolling 24-hour savings scenario and a link to the detailed local Markdown report.
+
+## Install and run
+
+Use Node.js 24 and install directly from GitHub. EPTI-Context is independent of the main EPTI plugin. Neither is published in the official Claude or Codex store.
+
+**Codex** - run in a terminal, then start a session and enter `$epti-context:context`.
 
 ```sh
-node "/absolute/plugin/path/scripts/context-watch.mjs" report --transcript "/selected/session.jsonl"
-node "/absolute/plugin/path/runtime/context-watch.mjs" report --transcript "/selected/session.jsonl" --view model --format json
+codex plugin marketplace add hsandir/epti --ref v2
+codex plugin add epti-context@epti-v2
 ```
 
-From a local checkout, add the V2 marketplace and install `epti-context@epti-v2`. For Claude Code, use `/plugin marketplace add <path-to-v2>` then `/plugin install epti-context@epti-v2`. For Codex, use `codex plugin marketplace add <path-to-v2>` then `codex plugin add epti-context@epti-v2`.
+**Claude Code** - run in a terminal, then start a session and enter `/epti-context:context`.
 
-Invoke the Context skill once. It runs the local report, presents the tables and reduction advice in the language of your request, and links the detailed Markdown file. The runtime writes the English report in a private temporary directory. It includes the retained component rows and all observed compactions within the read budget. The chat preview shows up to eight compactions.
+```sh
+claude plugin marketplace add "hsandir/epti#v2"
+claude plugin install epti-context@epti-v2
+```
 
-The normal CLI entry is `report --host codex` or `report --host claude`. Codex selects only the active thread from its local state index. Claude checks the current session ID under the project directory. When the source is unavailable, select a file you have permission to read with `--transcript FILE`. A file without project identity is marked unbound_local_file. Comparing files requires a matching project binding.
+The agent presents the results in the language of your request. The linked file is in English. An observed zero stays zero. Fields without sufficient host evidence show as unknown.
+
+## ccusage and EPTI-Context
+
+| Question | Where to start | What the result means |
+| --- | --- | --- |
+| How many tokens did my tools use this week, and what might that cost? | ccusage | Daily, weekly, monthly and session reports aggregate local usage. USD estimates use token categories and available model prices. |
+| How full is my current context window? | ccusage statusline in Claude Code | The statusline can use the context window reported by Claude. The Codex statusline reports recorded consumption. |
+| What was visible around each compaction, and what can I shorten? | EPTI-Context | One selected session, ordered boundaries, measured input when available, visible component sizes and specific review suggestions. Estimated component tokens use UTF-8 bytes divided by four. |
+
+In a local check, both tools read the same synthetic Claude session. ccusage 20.0.26 reported **558,000 cache-read tokens** for the day. EPTI-Context 0.2.0-dev.3 found **two compactions** with **168,000 input tokens** before each. The first observed input counters after them were **110,000** and **112,000**. The exact first request input remained unknown. The daily figure counts repeated use across requests. Each boundary figure describes one observation. The fixture uses an unpriced model, so it provides no dollar comparison. [Test fixture](https://github.com/hsandir/epti/blob/v2/epti-context/test/fixtures/claude-headroom.jsonl), [ccusage reports](https://ccusage.com/) and [ccusage statusline](https://ccusage.com/guide/statusline).
+
+## Instruction and memory files
+
+The default Markdown report groups visible instruction loads by base name for AGENTS.md, AGENTS.override.md, CLAUDE.md, CLAUDE.local.md, CODEX.md and MEMORY.md. It counts explicit Claude instruction attachments and restored text files and labelled blocks in Codex replacement history. The detail file shows visible bytes at each compaction. Codex sizes include the host wrapper. Private paths and file contents stay out of the report. A chat mention or file reference alone supplies no evidence of a load. Hidden input and oversized records can leave attribution incomplete.
+
+## Last 24 hours
+
+The daily table shows the number of compactions with each component and the number with identical content seen at the preceding compaction of the same session. The last compaction before the window can supply comparison evidence. A missing comparator is labelled. Visible bytes divided by four give the token estimates.
+
+The report sizes specific changes: retaining one copy of identical content within a single reload, reviewing a previously smaller version of the same named component, or deferring an external tool group with no recorded direct call. The last option assumes the integration can remain unloaded, including indirect use. A recurring instruction may still be required. Components with no quantified change receive review advice. Earlier size reductions are reported separately.
+
+The 30-day scenario repeats the observed daily workload. Each eligible cycle measures input growth from the preceding reload to the next trigger. If the same identified content is still removable, the added space extends that cycle. The estimate sums 30 times the saved tokens divided by the sum of observed growth and saved tokens for those cycles. Known manual or idle triggers cannot be avoided by this calculation. Unclassified triggers must be assumed automatic. Missing coverage or insufficient comparable usage limits the result.
+
+Project collection streams recent candidates under a shared additional 1 GiB read budget and the command deadline. The primary session report retains its 128 MiB budget. The latest native window and usage snapshot can provide an estimated remaining token count. Codex can also corroborate the first recorded response using its distinct response ID and the exact change in cumulative counters since compaction.
+
+## Report options
+
+The normal CLI entry is `report --host codex` or `report --host claude`. The existing tables describe the selected session. The daily table also checks recent sessions in the same host and project. Codex uses a compatible versioned local thread index. Claude checks only the matching project folder. Explicit file or session selection limits the daily totals to that session. When the source is unavailable, select a file you have permission to read with `--transcript FILE`. A file without project identity is marked unbound_local_file. Comparing files requires a matching project binding.
 
 | Option | Behavior |
 | --- | --- |
@@ -46,4 +83,4 @@ From the repository root, run `node scripts/build-codex.mjs`, then `node scripts
 | Read-only continuity | Local tests cover a trusted adapter, successful and revoked grants, unavailable sources and bounded pages. The main V2 plugin is available. A real host grant provider remains pending. |
 | Other operating systems, workload cost and task outcomes | No live qualification or comparative user study in this run. |
 
-The pre-release package version is 0.2.0-dev.3. Installation from the local V2 marketplace is independent of GitHub or a directory submission.
+Development package version: 0.2.0-dev.6.

@@ -11,10 +11,10 @@ const root=fileURLToPath(new URL('../../',import.meta.url));
 const id='12345678-1234-1234-1234-123456789abc';
 
 for (const host of ['codex','claude']) {
-  test(host+' skill command selects only the current session and returns both tables and a detailed file',t=>{
+  test(host+' skill command preserves the current-session tables and detailed file',t=>{
     const dir=fs.mkdtempSync(path.join(os.tmpdir(),'context-invoke-'));
     t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
-    const env={...process.env,CODEX_HOME:dir,CLAUDE_CONFIG_DIR:dir,CLAUDE_PROJECT_DIR:dir,CODEX_THREAD_ID:id,CLAUDE_SESSION_ID:id};
+    const env={...process.env,CODEX_HOME:dir,CLAUDE_CONFIG_DIR:dir,CLAUDE_PROJECT_DIR:dir,CODEX_THREAD_ID:id,CLAUDE_SESSION_ID:'wrong',CLAUDE_CODE_SESSION_ID:id};
     const plugin=path.join(root,'packages','epti-context-'+host);
     const skillDir=path.join(plugin,'skills','context');
     const skill=fs.readFileSync(path.join(skillDir,'SKILL.md'),'utf8');
@@ -70,4 +70,35 @@ test('full Markdown includes boundaries beyond the model preview and reader page
   const full=fs.readFileSync(artifact,'utf8');
   assert.match(full,/\| 1002 \| unknown/);
   assert.match(full,/Boundaries listed: 1002 of 1002/);
+});
+
+test('named instruction report counts visible post-compaction content without printing paths or counting references',async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'context-files-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const file=path.join(dir,'selected.jsonl');
+  const boundary={type:'system',subtype:'compact_boundary'};
+  const instructions={type:'attachment',attachment:{type:'instructions',files:[
+    {path:'/private/CLAUDE.md',content:'text'},{path:'C:\\private\\claude.md',content:'ok'},
+    {path:'/private/MEMORY.md',content:'\u03bb'},{path:'/private/other.md',content:'private note'}]}};
+  const reference={type:'attachment',attachment:{type:'compact_file_reference',filename:'/private/MEMORY.md'}};
+  const nested={type:'attachment',attachment:{type:'nested_memory',content:{path:'/private/CLAUDE.md',content:'ok'}}};
+  const restored={type:'attachment',attachment:{type:'file',content:{type:'text',file:{filePath:'/private/CODEX.md',content:'1234'}}}};
+  const end={type:'assistant',message:{id:'done',usage:{input_tokens:12,output_tokens:1}}};
+  const text='# AGENTS.md instructions for /private/project\n\n<INSTRUCTIONS>\n123\n</INSTRUCTIONS>';
+  const codex={type:'compacted',payload:{replacement_history:[
+    {type:'message',role:'user',content:[{type:'input_text',text}]},
+    {type:'message',role:'user',content:[{type:'input_text',text:'I saw a MEMORY.md file'}]}]}};
+  for(const [rows,checks] of [
+    [[instructions,boundary,instructions,end,boundary,nested,reference,restored],[/CLAUDE\.md \| 6 \| 2 \/ 2 \| 8 \| 2/,/MEMORY\.md \| 2 \| 1 \/ 2 \| 2 \| 0.5/,/CODEX\.md \| unknown \| 1 \/ 2 \| 4 \| 1/]],
+    [[codex,codex],[/AGENTS\.md \| unknown \| 2 \/ 2/]]
+  ]){
+    fs.writeFileSync(file,rows.map(r=>JSON.stringify(r)).join('\n')+'\n');
+    const output=execFileSync(process.execPath,[path.join(root,'src/context-watch.mjs'),'report','--transcript',file],{encoding:'utf8'});
+    const artifact=output.match(/\[Full Markdown report\]\(<(.+)>\)/)[1];
+    t.after(()=>fs.rmSync(path.dirname(artifact),{recursive:true,force:true}));
+    for(const body of [output,fs.readFileSync(artifact,'utf8')]){
+      for(const check of checks)assert.match(body,check);
+      assert.doesNotMatch(body,/private note|private\/project|other\.md/);
+    }
+  }
 });
