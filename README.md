@@ -8,10 +8,10 @@ EPTI helps a team decide whether a change is ready for the next phase of enginee
 
 | Plugin | Version | Try it |
 | --- | --- | --- |
-| EPTI | 0.5.0-dev.5 | Review a diff for retry or data integrity risks. See the rule, code and checks behind each finding. |
-| EPTI-Context | 0.2.0-dev.6 | See which instruction files reappear after compaction, their visible size, and the last 24 hours of reloads. |
+| EPTI | 0.5.0-dev.6 | Review a diff for retry or data integrity risks. See the rule, code and checks behind each finding. |
+| EPTI-Context | 0.2.0-dev.9 | See which instruction files reappear after compaction, their visible size, and the last 24 hours of reloads. |
 
-**Windows with Claude Code**. Download the [two-plugin installer ZIP](https://github.com/hsandir/epti/releases/download/v2-dev-2026-12-03/EPTI-Claude-Windows.zip), extract it and run `Install-Claude.cmd`. Keep the extracted folder. Open a new session and enter `/epti:status` or `/epti-context:context`. The Context report requires Node.js 24.
+**Windows with Claude Code**. Download the [two-plugin installer ZIP](https://github.com/hsandir/epti/releases/download/v2-dev-2026-12-08/EPTI-Claude-Windows.zip), extract it and run `Install-Claude.cmd`. Keep the extracted folder. Open a new session and enter `/epti:status` or `/epti-context:context`. The Context report requires Node.js 24.
 
 **Codex**. Run these commands in your terminal, open a new session and enter `$epti:status` or `$epti-context:context`.
 
@@ -21,7 +21,7 @@ codex plugin add epti@epti-v2
 codex plugin add epti-context@epti-v2
 ```
 
-Both packages are distributed directly from GitHub. Registering the repository as a marketplace is a local installation step. Neither development package is published in the official Claude or Codex store. [V2 guide](https://github.com/hsandir/epti/tree/v2#install) and [all downloads](https://github.com/hsandir/epti/releases/tag/v2-dev-2026-12-03).
+Both packages are distributed directly from GitHub. Registering the repository as a marketplace is a local installation step. Neither development package is published in the official Claude or Codex store. [V2 guide](https://github.com/hsandir/epti/tree/v2#install) and [all downloads](https://github.com/hsandir/epti/releases/tag/v2-dev-2026-12-08).
 
 ### Claude directory sources
 
@@ -29,7 +29,7 @@ Use the repository, branch and plugin path together when selecting a directory s
 
 | Plugin and version | Repository | Branch | Plugin path |
 | --- | --- | --- | --- |
-| [EPTI-Context 0.2.0-dev.6](https://github.com/hsandir/epti/tree/v2/packages/epti-context-claude) | `hsandir/epti` | `v2` | `packages/epti-context-claude` |
+| [EPTI-Context 0.2.0-dev.9](https://github.com/hsandir/epti/tree/v2/packages/epti-context-claude) | `hsandir/epti` | `v2` | `packages/epti-context-claude` |
 | [Engineering Review 0.4.2](https://github.com/hsandir/epti-engineering-review/tree/main) | `hsandir/epti-engineering-review` | `main` | Leave empty (repository root) |
 | [Engineering Review 0.5.0-dev.4 candidate](https://github.com/hsandir/epti-engineering-review/tree/v2-directory) | `hsandir/epti-engineering-review` | `v2-directory` | Leave empty (repository root) |
 
