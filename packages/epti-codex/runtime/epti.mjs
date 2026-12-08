@@ -6,13 +6,13 @@ import { decisionPayload } from '../src/core/report.mjs';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { digest, fields, MAX_BYTES, readBounded, requireValue, strictJSON } from '../src/shared/strict-json.mjs';
-import { contract, projectBinding, openTask, validateTask, captureFile, evaluateTask } from '../src/core/local-contract.mjs';
+import { contract, projectBinding, openTask, validateTask, captureFile, evaluateTask, verifyReferences } from '../src/core/local-contract.mjs';
 import { evaluateExternal, importReceipt, signedInputs } from '../src/core/attestation.mjs';
 import { readTask, saveTask, inspectState } from '../src/core/state.mjs';
 import { loadRules, rulePage, selectRules } from '../src/core/rules.mjs';
 
 const verbs = {
-  record: ['task','input','expected-revision','accept-local'], state: ['task','dry-run'], history: ['task'], import: ['task','input','gate-policy','expected-revision'], status: [], doctor: [], prepare: ['input','task'], rules: ['input','cursor','rule'],
+  references: ['input'], record: ['task','input','expected-revision','accept-local'], state: ['task','dry-run'], history: ['task'], import: ['task','input','gate-policy','expected-revision'], status: [], doctor: [], prepare: ['input','task'], rules: ['input','cursor','rule'],
   task: ['input','accept-local','state'], capture: ['task','input','recipe','source','state','expected-revision','evaluate','accept-local'],
   evaluate: ['input','state','task','require-supported','gate-mode','gate-policy'],
   handoff: ['task'], resume: ['input'], detail: ['task'],
@@ -57,6 +57,7 @@ async function main() {
     const manifest = strictJSON(readBounded(fileURLToPath(hostManifest)));
     return { version: manifest.version, node: process.versions.node, capabilities: capabilities(), stateWrite: false };
   }
+  if (verb === 'references') return verifyReferences(binding,await loadInput(v.input));
   if (verb === 'rules') {
     const input = v.input ? await loadInput(v.input) : {};
     fields(input, [], ['facts','mandatory','profile']);
@@ -176,7 +177,7 @@ try {
 } catch (error) {
   const codes = { INVALID_INPUT:64, CURSOR_INVALID:64, LIMIT_EXCEEDED:64, CATALOG_INVALID:64,
     CONTRACT_CHANGED:69, RECIPE_UNREGISTERED:69, RECEIPT_UNAVAILABLE:69, AUTHORITY_UNESTABLISHED:69, SUBJECT_CHANGED:69, CAPABILITY_UNAVAILABLE:69, PERMISSION_DENIED:69, PROJECT_UNAVAILABLE:69, PROJECT_MISMATCH:69,
-    SOURCE_SCOPE_MISMATCH:69, STATE_LIMIT:73, STATE_UNAVAILABLE:73, STATE_CORRUPT:73, STATE_CONFLICT:75,
+    REFERENCE_UNAVAILABLE:69, SOURCE_SCOPE_MISMATCH:69, STATE_LIMIT:73, STATE_UNAVAILABLE:73, STATE_CORRUPT:73, STATE_CONFLICT:75,
     SOURCE_CHANGED:75, ENOENT:69, EACCES:69, EPERM:69, EISDIR:64, ENOTDIR:64 };
   const code = error.code?.startsWith('ERR_PARSE_ARGS') ? 'INVALID_INPUT' : Object.hasOwn(codes,error.code) ? error.code : 'INTERNAL_ERROR';
   console.error(JSON.stringify({ code }));

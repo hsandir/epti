@@ -25,7 +25,7 @@ const hints = {
   instructions: 'Move repeated examples to referenced files. Keep required instructions in place.',
   tools: 'Review unused tool definitions and defer optional tools.',
   tool_input: 'Pass selected files or ranges when a tool can read them directly.',
-  tool_output: 'Return only relevant output lines. Keep complete logs in a local file.',
+  tool_output: 'Save long command output and errors to a local log before the model receives them. Return only relevant lines and the log path. Preserve the command exit status.',
   history: 'Replace repeated background with a short reference when preparing future tasks.',
   developer: 'Review repeated developer text that you control.',
   file: 'Load only the sections needed for the task.',

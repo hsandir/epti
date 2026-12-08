@@ -265,6 +265,7 @@ astra
 asymmetric
 async
 at
+atis
 atom
 atomic
 atomics
@@ -468,6 +469,7 @@ builder
 building
 builds
 built
+builtin
 bump
 bumps
 bundle
@@ -558,6 +560,7 @@ certainty
 certified
 certify
 certifying
+chain
 chaining
 challenge
 challenges
@@ -1356,6 +1359,7 @@ equivalents
 erase
 erasure
 err
+errcode
 error
 errors
 escalate
@@ -2160,6 +2164,7 @@ large
 larger
 largest
 last
+latch
 late
 latency
 later

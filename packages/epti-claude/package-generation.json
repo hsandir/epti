@@ -8,7 +8,7 @@
     ],
     [
       ".claude-plugin/plugin.json",
-      "54bb44f56e8c930c532b864819d231ba7385d81916c8a02f1afebc295e507112"
+      "b644bafc9ee94fedcec4c2897dc3911529bd3a9ef40797b5fede3a0acd353474"
     ],
     [
       "LICENSE",
@@ -20,11 +20,11 @@
     ],
     [
       "README.md",
-      "728cdf5d165b2bff38f79ac7fdec8bb838f01aba9ca110ce9b367b7614b02d8f"
+      "51b20009dfbe859aa1ad8fefa26468e130b01facf02e1ac9f844391e5bfed154"
     ],
     [
       "runtime/epti.mjs",
-      "cebdcd2c4550e28e953842006e66fd5308e1cf665c805143d0cac403e0f925ce"
+      "b697dbb4c96449b6e1c60a58d5b3b0cf56b486db0822bc6841fd7f90de2a08e0"
     ],
     [
       "schemas/decision-payload.schema.json",
@@ -132,7 +132,7 @@
     ],
     [
       "skills/audit/references/workflow.md",
-      "9be5dbb07f9a8b812ec58c640268e51bea6173d2b7c16f518706ae6b729b604c"
+      "1e20edb597332a8c7fcd3d446b33d16a5137fb276185c42ec84438f624c44bc8"
     ],
     [
       "skills/deep/SKILL.md",
@@ -168,7 +168,7 @@
     ],
     [
       "skills/policy/references/runtime.md",
-      "088f2ca6a18439cda198a31bd0444bd0fc2d8f5aaca4820feb1fdc5538d599cc"
+      "16817d5042fa8b335f4b9fc176b28cce330150b81cc63fde60a294a0b08885b8"
     ],
     [
       "skills/policy/references/workflow.md",
@@ -200,7 +200,7 @@
     ],
     [
       "src/core/local-contract.mjs",
-      "2df437b0cc98767f60fc0a7347801948948361fe8e287ab7d49ee5b94f370341"
+      "614c83d38b4d2cfb9c97c196d748cacc8ec169ffb16c98bdf0d18bbe62edb463"
     ],
     [
       "src/core/prepare.mjs",
@@ -216,7 +216,7 @@
     ],
     [
       "src/core/state.mjs",
-      "e38dd0e8ffbacb1629f772192e66ad2f1de8698f970dfcda7e4bb8430b791d04"
+      "b295cbebcbf96abcf9aac8f84aedd630acefeb08f502ff7775bfa2c0eccd2ac4"
     ],
     [
       "src/core/views.mjs",

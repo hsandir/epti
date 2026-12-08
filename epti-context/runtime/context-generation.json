@@ -16,7 +16,7 @@
     ],
     [
       "context/composition.mjs",
-      "8f8aa4ab4677695815462db8287c1a0d62405fa34791cd3a4253783bdb00fb0c"
+      "feb4801b20a73d713cda3b11e759613c2991fd704e781db72d1c59561f8809a0"
     ],
     [
       "context/continuity.mjs",
@@ -24,7 +24,7 @@
     ],
     [
       "context/current-session.mjs",
-      "ce8567beac0029d7c6290036245b20a9a6f82e1e94edcdcf9efbd3e8793eedc0"
+      "3112ff8feb743bf4d988106161a39e6c0ff3705a4bb106e131e8a51a7b04b60f"
     ],
     [
       "context/daily-reader.mjs",
@@ -48,7 +48,7 @@
     ],
     [
       "context/markdown.mjs",
-      "4d63163922b31e95d3e00082b59557cf7570e543975e24efb1a09614d7bdbf54"
+      "97d156be1267070ab15a67922e64d67e5de29cd7cc8d5ed077b84ec304f18d73"
     ],
     [
       "context/numbers.mjs",
@@ -60,7 +60,7 @@
     ],
     [
       "context/readers.mjs",
-      "a4a0b73a9c3fc10ffc323718c74464e1c80455deff89bd4c2a996e9ccdf11793"
+      "7e4339317a329fc70e72036a1aeb4e30fa455134df0a630d5b0a3fd827f03a29"
     ],
     [
       "context/report-worker.mjs",

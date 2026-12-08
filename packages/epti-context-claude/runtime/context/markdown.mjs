@@ -49,6 +49,8 @@ export async function markdownReport(first,file,selection,deadline,remainingByte
     const summary=['# EPTI-Context report','',
       'Latest request: '+value(latest?.input_tokens.value)+' input tokens and '+value(latest?.output.value)+' output tokens.',
       'Observed compactions: '+value(first.boundaryCount)+'. Source: '+(first.rootId && first.cwd ? 'project bound' : 'unbound local file')+'.'];
+    if (first.lastHookCount!=null) summary.push('Last SessionStart hook count in the selected transcript: '+value(first.lastHookCount)+
+      '. The compaction table counts only observed boundary records in this transcript.');
     const room=capacity(first.latestRequest,first.format);
     if (room) summary.push((room.measured?'Measured':'Estimated')+' remaining context at latest usage: '+value(room.remaining)+' of '+value(room.window)+
       ' tokens ('+value(100*room.remaining/room.window)+'% free, based on '+room.basis+').');
@@ -130,7 +132,7 @@ export async function markdownReport(first,file,selection,deadline,remainingByte
       'Interval evidence is unavailable. Use the startup table for review candidates.',
       '','Token estimates use visible UTF-8 bytes divided by four. Interval bytes can include material already dropped. Savings require a comparable measurement.',
       ...(headroom?.value!=null ? ['Measured full active headroom at the last listed boundary: '+value(headroom.value*100)+'%.'] : []),
-      'Coverage: '+(coverage.size?'partial ('+[...coverage].join(', ')+')':'observed')+'. Boundaries listed: '+observed+' of '+first.boundaryCount+'.'];
+      'Coverage: '+(coverage.size?'partial ('+[...coverage].join(', ')+')':'observed')+'. Boundaries listed: '+observed+' of '+first.boundaryCount+' observed in the selected transcript.'];
     if (!observed) await write(['','No compaction observed.']);
     const named=new Set([...Object.keys(first.startupFiles??{}),...fileLoads.keys()]);
     notes.push('','## Instruction and memory files','','File attribution uses labelled instruction content. Codex retained blocks include their host wrapper. Claude attachments measure the visible file content. A retained copy does not establish a disk read.');

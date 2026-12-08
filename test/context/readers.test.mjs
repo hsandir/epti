@@ -338,3 +338,31 @@ test('Claude project reports follow same-session child directories and exclude f
   await appendFile(file,JSON.stringify(row(join(cwd,'child'),'two'))+'\n');
   await assert.rejects(readSession(file,{host:'claude',project:cwd,sessionId:'one'}),{code:'SOURCE_SCOPE_MISMATCH'});
 });
+
+test('Claude bookkeeping preserves startup, reload measurements and actual tool content', async t => {
+  const id='one';
+  const record=(type,fields={})=>({type,sessionId:id,...fields});
+  const meta=record('data-flow-records',{records:[]});
+  const load=record('attachment',{attachment:{type:'instructions',files:[{path:'CLAUDE.md',content:'rules'}]}});
+  const result=record('user',{uuid:'result',message:{content:[{type:'tool_result',content:'read'}]}});
+  const response=record('assistant',{uuid:'message',message:{id:'answer',usage:{input_tokens:80,cache_creation_input_tokens:0,cache_read_input_tokens:0,output_tokens:3},
+    content:[{type:'tool_use',input:{a:1}}]}});
+  const boundary=record('system',{subtype:'compact_boundary'});
+  const file=await fixture(t,[meta,load,{...boundary,uuid:'first',timestamp:'2026-12-07T12:00:00Z'},meta,
+    {...load,uuid:'load',parentUuid:'first',timestamp:'2026-12-07T11:59:59Z'},response,result,result,boundary,
+    record('attachment',{attachment:{type:'hook_additional_context',hookEvent:'SessionStart',
+      content:['SESSION COMPACTION WARNING: this session has compacted 28 times; see policy']}})]);
+  const session=await readSession(file);
+  assert.deepEqual(session.coverage.reasons,[]);
+  assert.equal(session.boundaries[0].reloadAttachments[0].ts,session.boundaries[0].ts);
+  assert.equal(session.lastHookCount,28);
+  assert.equal(session.startupFiles['CLAUDE.md'],5);
+  assert.equal(session.boundaries[0].fileSizes['CLAUDE.md'],5);
+  assert.equal(session.boundaries[0].firstObserved.usage.input_tokens.value,80);
+  assert.equal(session.boundaries[0].base,null);
+  const before=Object.fromEntries(session.boundaries[1].before.map(x=>[x.type,x.bytes]));
+  assert.equal(before.tool_input,7);
+  assert.equal(before.tool_output,4);
+  await appendFile(file,JSON.stringify(record('unknown-event'))+'\n');
+  assert.ok((await readSession(file)).coverage.reasons.includes('SCHEMA_UNSUPPORTED'));
+});

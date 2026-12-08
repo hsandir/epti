@@ -15,6 +15,7 @@ Read the accepted project policy and its source before selecting breadth. A prop
 
 ## Rules
 - Report findings only. Block nothing, change no file, and fix nothing unless that was asked separately.
+- Before delivery verify every cited file and line against the version you inspected. Use the local references command in the policy runtime guide once per file. Check that each line actually supports its finding. If the runtime is unavailable, reopen the file with line numbers and check the current text. Correct missing or changed references; mark an unsupported result inconclusive.
 - Every result carries evidence: a `path:line` reference, or the command that was run with its exit status.
 - A rule that could not be evaluated is `inconclusive`, with what is missing. It is never reported as `pass`.
 - A rule outside the profile breadth is listed under "Not checked". It is not reported as `pass` or `not applicable`.

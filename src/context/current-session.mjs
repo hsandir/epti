@@ -72,7 +72,7 @@ export async function recentSessions(host,project,since,deadline) {
         const projects=[project,await realpath(project)];
         if (process.platform==='win32') projects.push(...projects.map(p=>path.toNamespacedPath(p)));
         const hasSource=db.prepare('pragma table_info(threads)').all().some(col=>col.name==='source');
-        const excludeChildren=hasSource ? " AND source NOT LIKE '%subagent%' " : '';
+        const excludeChildren=hasSource ? " AND (source IS NULL OR source NOT LIKE '%subagent%') " : '';
         const rows=db.prepare('SELECT id,rollout_path,cwd FROM threads WHERE cwd IN ('+projects.map(()=>'?').join(',')+
           ') AND updated_at >= ?'+excludeChildren+' ORDER BY updated_at DESC,id LIMIT ?').all(...projects,Math.floor(since/1000),limit+1);
         for (const r of rows.slice(0,limit)) {

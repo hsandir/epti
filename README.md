@@ -8,14 +8,14 @@ For example, a webhook handler passes its unit test. Ask EPTI to review a sender
 
 | Install | Use it when | What you get |
 | --- | --- | --- |
-| **EPTI** (0.5.0-dev.5) | You are reviewing a change or deciding whether to hand it off. | Findings tied to code and checks, with verification gaps made explicit. EPTI selects relevant checks from 119 rules across 22 engineering domains. |
-| **[EPTI-Context](epti-context/README.md)** (0.2.0-dev.6) | A long session keeps compacting and you want to know what to shorten. | Startup sizes, input before each compaction, visible tool output, reduction advice and a linked Markdown report. |
+| **EPTI** (0.5.0-dev.6) | You are reviewing a change or deciding whether to hand it off. | Findings tied to code and checks, with verification gaps made explicit. EPTI selects relevant checks from 119 rules across 22 engineering domains. |
+| **[EPTI-Context](epti-context/README.md)** (0.2.0-dev.9) | A long session keeps compacting and you want to know what to shorten. | Startup sizes, input before each compaction, visible tool output, reduction advice and a linked Markdown report. |
 
 ## Install
 
 **Install the V2 development packages directly from GitHub. Neither plugin is published in the official Codex or Claude store.** The first command registers this repository with your host. The second installs EPTI. Run both in your terminal.
 
-On Windows, you can also download the [Claude bundle and standalone ZIP files](https://github.com/hsandir/epti/releases/tag/v2-dev-2026-12-03). Extract the Claude bundle and run `Install-Claude.cmd` to install both plugins. Keep the extracted folder as the local install source.
+On Windows, download the [Claude bundle and standalone ZIP files](https://github.com/hsandir/epti/releases/tag/v2-dev-2026-12-08). Extract the Claude bundle and run `Install-Claude.cmd` to install both plugins. Keep the extracted folder as the local install source.
 
 **Codex**
 

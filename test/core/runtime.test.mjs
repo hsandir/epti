@@ -81,6 +81,19 @@ for (const host of ['codex','claude']) {
   });
 }
 
+test('audit references bind requested line numbers to the inspected file bytes', t => {
+  const {run,project} = fixture(t,'codex');
+  const file='review.txt', body=['first','second',''].join('\r\n');
+  fs.writeFileSync(path.join(project,file),body);
+  const input={file,sha256:hash(body),lines:[1,2]};
+  const command=['references','--input','-'];
+  assert.deepEqual(run(command,input).lines,[1,2]);
+  assert.equal(run(command,{...input,lines:[3]},69).code,'REFERENCE_UNAVAILABLE');
+  assert.equal(run(command,{...input,file:'../review.txt'},69).code,'SOURCE_SCOPE_MISMATCH');
+  fs.appendFileSync(path.join(project,file),'third');
+  assert.equal(run(command,input,75).code,'SOURCE_CHANGED');
+});
+
 test('each rule retains its meaning under positive, negative and unknown facts', () => {
   const catalog = loadRules(sources);
   assert.equal(catalog.length,119);
@@ -182,6 +195,12 @@ test('concurrent captures commit exactly one revision', async t => {
       child.once('close',resolve);
     });
   }
+  const pin = run(['handoff','--task',task.taskId]);
+  const lock = path.join(state,'EPTI','projects',pin.anchor,'write.lock');
+  fs.writeFileSync(lock,JSON.stringify({pid:process.pid,nonce:randomUUID()}));
+  assert.equal(await capture(),75);
+  assert.ok(fs.existsSync(lock));
+  fs.writeFileSync(lock,JSON.stringify({pid:2147483647,nonce:randomUUID()}));
   const results = await Promise.all([capture(),capture()]);
   assert.deepEqual(results.sort((a,b) => a-b),[0,75]);
   const decision = run(['evaluate','--task',task.taskId]);

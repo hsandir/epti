@@ -95,7 +95,8 @@ function checkProjectBudget(project, reserve) {
         if (entry.isDirectory()) pending.push(file);
         else {
           requireValue(entry.isFile(), 'STATE_UNAVAILABLE');
-          bytes += fs.lstatSync(file).size;
+          // A waiting writer can remove its temporary lock candidate during this scan.
+          bytes += fs.lstatSync(file,{throwIfNoEntry:false})?.size ?? 0;
           requireValue(bytes <= limit, 'STATE_LIMIT');
         }
       }
@@ -103,14 +104,51 @@ function checkProjectBudget(project, reserve) {
   }
 }
 
+// Old and new writers share write.lock. Serialize only recovery so two retries cannot remove a new writer's lock.
+function acquireLock(project) {
+  const lock=path.join(project,'write.lock');
+  const candidate=path.join(project,randomUUID()+'.tmp');
+  writeFile(candidate,{pid:process.pid,nonce:randomUUID()});
+  const claim=()=>fs.linkSync(candidate,lock);
+  try {
+    try { claim(); return lock; }
+    catch (error) { if (error.code!=='EEXIST') throw error; }
+
+    const guardPath=path.join(project,'recovery.sqlite');
+    const stat=fs.lstatSync(guardPath,{throwIfNoEntry:false});
+    requireValue(!stat || stat.isFile() && !stat.isSymbolicLink(),'STATE_UNAVAILABLE');
+    const {DatabaseSync}=process.getBuiltinModule('node:sqlite');
+    const guard=new DatabaseSync(guardPath);
+    try {
+      guard.exec('BEGIN IMMEDIATE');
+      if (fs.lstatSync(lock,{throwIfNoEntry:false})) {
+        const owner=readRecord(lock);
+        requireValue(Number.isInteger(owner.pid) && owner.pid>0 && owner.pid<=2147483647 &&
+          typeof owner.nonce==='string' && owner.nonce.length>0,'STATE_CONFLICT');
+        let dead=false;
+        try { process.kill(owner.pid,0); }
+        catch (error) { dead=error.code==='ESRCH'; }
+        requireValue(dead,'STATE_CONFLICT');
+        // A legacy writer may have released the file between the first read and the process check.
+        const same=readRecord(lock);
+        requireValue(same.pid===owner.pid && same.nonce===owner.nonce,'STATE_CONFLICT');
+        fs.unlinkSync(lock);
+      }
+      claim();
+    } catch (error) {
+      if (error.errcode===5 || error.code==='EEXIST' || error.code==='ENOENT') requireValue(false,'STATE_CONFLICT');
+      throw error;
+    } finally { guard.close(); }
+    return lock;
+  } finally { fs.unlinkSync(candidate); }
+}
+
 export function saveTask(binding, task, expected) {
   validateTask(task, binding);
   requireValue(Number.isSafeInteger(expected) && expected >= 0 && task.revision === expected, 'STATE_CONFLICT');
   const identity = instance(binding,true);
   const project = location(binding,null,false);
-  const lock = path.join(project, 'write.lock');
-  try { writeFile(lock, { pid: process.pid, nonce: randomUUID() }); }
-  catch (error) { if (error.code === 'EEXIST') requireValue(false, 'STATE_CONFLICT'); throw error; }
+  const lock = acquireLock(project);
   try {
     const next = { ...task, projectId:identity.projectId, revision: expected + 1 };
     const size = Buffer.byteLength(JSON.stringify(next)) + 1;

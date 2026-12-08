@@ -122,7 +122,8 @@ test('visible interval bytes reset at each boundary and stay distinct from retai
   const data=await summary(file);
   assert.equal(data.before_compaction.bytes,32);
   assert.equal(data.before_compaction.type,'tool_output');
-  assert.match(data.before_compaction.review,/logs/);
+  assert.match(data.before_compaction.review,/local log before the model receives/);
+  assert.match(data.before_compaction.review,/only relevant lines and the log path/);
   assert.equal(data.composition.status,'unavailable');
   const page=JSON.parse(await renderReport(parseOptions(['--transcript',file,'--format','json']),{recipient:'local_terminal'}));
   assert.deepEqual(page.records.filter(r=>r.data?.phase==='before_compaction').map(r=>r.data.bytes),[100,32]);

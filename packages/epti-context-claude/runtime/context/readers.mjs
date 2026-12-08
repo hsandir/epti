@@ -97,6 +97,24 @@ function counters(usage) {
   }
   return out;
 }
+// These Claude transcript entries describe the session or copies of API payloads.
+const claudeMetadata=new Set(['custom-title','agent-name','mode','session-owner','derived-from','atis-latch',
+  'data-flow-records','api-request','api-request-shape','api-request-blob','tools-used','file-history-delta']);
+function claudeToolParts(row) {
+  if (!Array.isArray(row.message?.content)) return [];
+  const parts=[];
+  for (const block of row.message.content) {
+    if (row.type==='assistant' && block?.type==='tool_use' && dictionary(block.input)) {
+      parts.push({type:'tool_input',bytes:Buffer.byteLength(JSON.stringify(block.input))});
+    }
+    if (row.type==='user' && block?.type==='tool_result') {
+      const chunks=typeof block.content==='string' ? [block.content] : Array.isArray(block.content) ?
+        block.content.filter(c=>c?.type==='text' && typeof c.text==='string').map(c=>c.text) : [];
+      if (chunks.length) parts.push({type:'tool_output',bytes:chunks.reduce((n,c)=>n+Buffer.byteLength(c),0)});
+    }
+  }
+  return parts;
+}
 function normalize(row,startup=false) {
   if (!dictionary(row)) return {kind:'coverage_gap',reason:'SCHEMA_UNSUPPORTED'};
   const p = dictionary(row.payload) ? row.payload : {};
@@ -157,8 +175,9 @@ function normalize(row,startup=false) {
     if (row.type === 'turn_context') return {...e,kind:'model_or_window_changed',model:modelLabel(p.model),modelId:opaque(p.model)};
     return {...e,kind:'ignore'};
   }
+  if (claudeMetadata.has(row.type)) return {...e,host:'claude',kind:row.isSidechain===true?'sidechain':'ignore',sid:string(row.sessionId)};
   if (['system','assistant','attachment','user','progress','summary','file-history-snapshot','queue-operation','last-prompt'].includes(row.type)) {
-    Object.assign(e,{host:'claude',sid:string(row.sessionId),cwd:string(row.cwd,4096),id:opaque(row.uuid)});
+    Object.assign(e,{host:'claude',sid:string(row.sessionId),cwd:string(row.cwd,4096),id:opaque(row.uuid),parent:opaque(row.parentUuid)});
     if (row.isSidechain === true) return {...e,kind:'sidechain'};
     if (row.type === 'system' && row.subtype === 'compact_boundary') {
       const m=row.compactMetadata;
@@ -166,12 +185,19 @@ function normalize(row,startup=false) {
       return {...e,kind:'compaction_completed',boundary:opaque(row.uuid),trigger:choice(m?.trigger,['auto','manual','idle']) ?? 'unknown',
         pre:integer(m?.preTokens),post:integer(m?.postTokens)};
     }
-    if (row.type === 'attachment' && dictionary(row.attachment)) return {...e,kind:'attachment_observed',item:attachment(row.attachment),files:instructionFiles(row.attachment)};
+    if (row.type === 'attachment' && dictionary(row.attachment)) {
+      const a=row.attachment;
+      const warning=a.type==='hook_additional_context' && a.hookEvent==='SessionStart' && Array.isArray(a.content) ?
+        a.content.find(v=>typeof v==='string' && /^SESSION COMPACTION (?:WARNING|LIMIT REACHED): this session has compacted \d{1,8} times\b/.test(v)) : null;
+      return {...e,kind:'attachment_observed',item:attachment(a),files:instructionFiles(a),
+        hookCount:warning ? Number(warning.match(/compacted (\d+) times/)[1]) : null};
+    }
     if (row.type === 'user' && row.isCompactSummary === true) {
       const content=row.message?.content;
       return {...e,kind:'attachment_observed',item:typeof content==='string' || Array.isArray(content) ?
         {type:'compact_summary',bytes:Buffer.byteLength(typeof content==='string'?content:JSON.stringify(content))}:null};
     }
+    if (row.type==='user' || row.type==='assistant') e.toolParts=claudeToolParts(row);
     if (row.type === 'assistant' && dictionary(row.message)) {
       const m=row.message;
       if (typeof m.model === 'string' && m.model.includes('synthetic')) return {...e,kind:'ignore'};
@@ -379,6 +405,12 @@ function reducer(s, options) {
       stream=e.stream; scope??=e.scope;
     }
     if (e.kind==='coverage_gap') {gap(e.reason); return;}
+    const linkedReload=collecting && current && e.host==='claude' && e.parent && e.parent===current.reloadTail;
+    if (collecting && current && e.host==='claude' && e.id) current.reloadTail=linkedReload ? e.id : null;
+    if (e.hookCount!=null && inRange(e.ts)) s.lastHookCount=e.hookCount;
+    if (e.toolParts?.length && inRange(e.ts) && (!e.id || remember('tool'+e.id,digest(JSON.stringify(e.toolParts))))) {
+      for (const item of e.toolParts) interval.set(item.type,(interval.get(item.type)??0)+item.bytes);
+    }
     if (current && e.call) {
       if (current.toolCalls.size<1024) current.toolCalls.add(contentId(e.call));else current.unboundCall=true;
     }
@@ -401,7 +433,7 @@ function reducer(s, options) {
     if (e.kind==='startup_items' || e.kind==='startup_end') return;
     if (e.kind==='ignore' || e.kind==='metadata') return;
     if (cv.lifecycle==='closed') {gap('OBSERVATION_INCOMPLETE');return;}
-    const {ts,seq:ignoredSeq,id:ignoredId,...meaning}=e;
+    const {ts,seq:ignoredSeq,id:ignoredId,toolParts:ignoredParts,parent:ignoredParent,...meaning}=e;
     const signature=digest(JSON.stringify(meaning));
     if (e.id && !remember('e'+e.id,signature)) return;
     if (e.kind==='session_opened') {cv.lifecycle='active';return;}
@@ -456,6 +488,7 @@ function reducer(s, options) {
       interval=new Map();
       current.attachments=s.baseItems;
       current.reloadAttachments=[];
+      current.reloadTail=e.boundary;
       current.retained=e.retained;
       current.fileSizes={...e.retained?.files};
       current.boundaryModel=config.model;
@@ -471,7 +504,8 @@ function reducer(s, options) {
       mergeFileSizes(current.fileSizes??={},e.files);
       if (!e.item) return;
       const {contentId:identity,...item}=e.item;
-      if (current.reloadAttachments.length<128) current.reloadAttachments.push({...item,identity,ts});
+      if (current.reloadAttachments.length<128) current.reloadAttachments.push({...item,identity,
+        ts:linkedReload && Date.parse(ts)<Date.parse(current.ts) ? current.ts : ts});
       else note('RELOAD_ITEM_LIMIT');
       const existing=s.baseItems.find(x=>x.type===e.item.type);
       if (existing) {existing.bytes+=e.item.bytes; existing.count=(existing.count??1)+(e.item.count??1);}
@@ -611,6 +645,7 @@ function reducer(s, options) {
   }
   return {feed, get starting() {return starting;}, large(row,line) {
     const event=normalize(row);
+    if (claudeMetadata.has(row?.type)) {feed(event,line);return;}
     if (row?.type==='response_item' && dictionary(row.payload)) {
       event.kind='ignore';starting=false;
       const bytes=integer(row.payload.output?.utf8_bytes);

@@ -2,6 +2,22 @@
 
 Every change to EPTI is recorded here. Versions follow semantic versioning.
 
+## EPTI-Context 0.2.0-dev.9
+
+- Explain how to limit command output before it reaches the model.
+
+## EPTI-Context 0.2.0-dev.8
+
+- Preserve Claude startup and reload evidence across session metadata records. Count visible tool input and text output, and show a recorded session hook count separately from transcript boundaries.
+- Bind early attachment timestamps to their compaction only when their parent chain confirms the reload.
+
+## EPTI 0.5.0-dev.6 and EPTI-Context 0.2.0-dev.7
+
+- Check audit line references against the inspected file digest before delivery.
+- Recover a project write lock when its owner process is gone and preserve revision checks during concurrent retries.
+- Include Codex sessions with a missing index source in the normal project and session checks for the daily report.
+- Set the Claude session ID in the history regression test.
+
 ## EPTI 0.5.0-dev.5
 
 - Update the standalone package guides for installation and first review. The review runtime and rule catalog match dev.4.

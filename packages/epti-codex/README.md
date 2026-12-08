@@ -6,7 +6,7 @@ Try a change where a sender can retry a webhook. In Codex, ask `$epti:audit Revi
 
 **Available directly from GitHub. The official Claude and Codex stores do not list this development build.** Choose your host in the [two-command install guide](https://github.com/hsandir/epti/tree/v2#install).
 
-To install both plugins on Windows, extract the [Claude bundle](https://github.com/hsandir/epti/releases/tag/v2-dev-2026-12-03) and run `Install-Claude.cmd`. Start a new session and enter `/epti:status` or `/epti-context:context`.
+To install both plugins on Windows, extract the [Claude bundle](https://github.com/hsandir/epti/releases/tag/v2-dev-2026-12-08) and run `Install-Claude.cmd`. Start a new session and enter `/epti:status` or `/epti-context:context`.
 
 Node 24 enables the optional local runtime. From your project, use Node with the absolute path to the installed runtime/epti.mjs and the status command. The runtime guide under skills/policy/references documents prepare, rules, local acceptance, capture, evaluate, handoff, resume and memory mode.
 

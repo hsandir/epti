@@ -71,9 +71,9 @@ export function validateTask(task, binding) {
 }
 
 // This registered adapter can observe only the bytes of an explicitly named regular file.
-export function inspectSubject(binding, row) {
+function subjectBytes(binding, row, reference = false) {
   requireValue(typeof row.file === 'string' && row.file.length <= 240 && row.file.split('/').every(
-    part => /^[a-zA-Z0-9_][a-zA-Z0-9_. -]*$/.test(part) && !/[. ]$/.test(part) &&
+    part => (reference ? part && !/[<>:"\\|?*\x00-\x1f]/.test(part) : /^[a-zA-Z0-9_][a-zA-Z0-9_. -]*$/.test(part)) && !/[. ]$/.test(part) &&
       !/^(con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/i.test(part)), 'SOURCE_SCOPE_MISMATCH');
   const file = path.resolve(binding.root, row.file);
   requireValue(path.relative(binding.root, file).split(path.sep).join('/') === row.file, 'SOURCE_SCOPE_MISMATCH');
@@ -86,7 +86,29 @@ export function inspectSubject(binding, row) {
   }
   requireValue(fs.realpathSync.native(file) === file, 'SOURCE_SCOPE_MISMATCH');
   requireValue(identity.isFile() && identity.ino > 0n, 'SOURCE_SCOPE_MISMATCH');
-  return hash(readBounded(file, 8 * 1024 * 1024, identity));
+  return readBounded(file, 8 * 1024 * 1024, identity);
+}
+
+export function inspectSubject(binding, row) {
+  return hash(subjectBytes(binding,row));
+}
+
+export function verifyReferences(binding, input) {
+  fields(input,['file','sha256','lines']);
+  requireValue(match(sha,input.sha256) && Array.isArray(input.lines) && input.lines.length > 0 &&
+    input.lines.length <= 1024 && input.lines.every(n=>Number.isSafeInteger(n) && n>0));
+  const bytes=subjectBytes(binding,input,true);
+  requireValue(hash(bytes)===input.sha256,'SOURCE_CHANGED');
+  let text;
+  try { text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes); }
+  catch { requireValue(false,'REFERENCE_UNAVAILABLE'); }
+  requireValue(!text.includes('\0'),'REFERENCE_UNAVAILABLE');
+  let count=0;
+  const endings=/\r\n|[\r\n]/g;
+  while (endings.test(text)) count++;
+  if (text.length && !/[\r\n]$/.test(text)) count++;
+  requireValue(input.lines.every(n=>n<=count),'REFERENCE_UNAVAILABLE');
+  return {file:input.file,sha256:input.sha256,lines:input.lines};
 }
 
 export function captureFile(task, binding, key, selectedFile) {

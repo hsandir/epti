@@ -1,6 +1,6 @@
 {
   "name": "epti-context",
-  "version": "0.2.0-dev.6",
+  "version": "0.2.0-dev.9",
   "description": "Reports compaction history and measured token usage from selected local session files. The on-demand report identifies missing evidence and unknown measurements.",
   "author": {
     "name": "Hakan Sandir"

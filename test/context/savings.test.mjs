@@ -88,12 +88,12 @@ test('time exclusions, inconsistent records and model/window changes do not leak
 for (const host of ['codex','claude']) test(host+' command reads in-project history and limits an explicit selection to one session',async t=>{
   const dir=await folder(t),other=path.join(dir,'foreign');
   const ids=[1,2,3].map(n=>'12345678-1234-1234-1234-'+String(n).padStart(12,'0'));
-  const env={...process.env,CODEX_HOME:dir,CLAUDE_CONFIG_DIR:dir,CLAUDE_PROJECT_DIR:dir,CODEX_THREAD_ID:ids[0],CLAUDE_SESSION_ID:ids[0]};
+  const env={...process.env,CODEX_HOME:dir,CLAUDE_CONFIG_DIR:dir,CLAUDE_PROJECT_DIR:dir,CODEX_THREAD_ID:ids[0],CLAUDE_CODE_SESSION_ID:ids[0],CLAUDE_SESSION_ID:ids[0]};
   const files=[];
   let db;
   if (host==='codex') {
     db=new DatabaseSync(path.join(dir,'state_9.sqlite'));
-    db.exec('CREATE TABLE threads (id TEXT,rollout_path TEXT,cwd TEXT,updated_at INTEGER)');
+    db.exec('CREATE TABLE threads (id TEXT,rollout_path TEXT,cwd TEXT,updated_at INTEGER,source TEXT)');
   }
   const ts=new Date(Date.now()-60000).toISOString();
   try {
@@ -105,7 +105,7 @@ for (const host of ['codex','claude']) test(host+' command reads in-project hist
       await save(file,host==='codex'?[metadata(id,cwd),model,compact(ts)]:[
         {type:'system',subtype:'compact_boundary',sessionId:id,cwd,timestamp:ts},
         {type:'attachment',sessionId:id,cwd,timestamp:ts,attachment:{type:'instructions',files:[{content:'private item'}]}}]);
-      db?.prepare('INSERT INTO threads VALUES (?,?,?,?)').run(id,file,cwd,Math.floor(Date.now()/1000));
+      db?.prepare('INSERT INTO threads VALUES (?,?,?,?,?)').run(id,file,cwd,Math.floor(Date.now()/1000),i===1?null:'cli');
     }
   } finally {db?.close();}
   async function run(args) {

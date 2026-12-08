@@ -6,6 +6,8 @@ Keep the project working directory. Resolve `../../runtime/epti.mjs` to the inst
 
 Use `prepare --input -` with a version 1 request for an advisory start. Use `rules --rule JOB-05` to read a full rule. For a selection use `rules --input -` with facts, mandatory rule IDs and profile. Repeat with the returned cursor and the same selection for the next page. Unknown applicability remains visible. A selection is advice and cannot approve an exception.
 
+For each file cited in an audit, record its SHA-256 when inspecting it. Before reporting run `references --input -` from the project with JSON such as `{"file":"src/app.ts","sha256":"<digest from inspection>","lines":[12,24]}`. The command checks all one-based line numbers against that exact UTF-8 file and returns no source text. On failure, inspect the current file again. A valid location still requires a check that its text supports the finding.
+
 The local adapter inspects the bytes of an explicitly selected project file. A task contract contains schemaVersion 1, inventory (closed, partial or unknown), and assertions with key, project-relative file and expected sha256. Obtain the expected digest from an independent accepted requirement. Hashing the current file as its own expectation would only verify a copy.
 
 For an accepted local contract use `task --input - --accept-local`. Record the returned task ID and revision. A draft omits the acceptance flag. To observe a registered assertion, invoke `capture --task ID --recipe KEY --source FILE --expected-revision N --evaluate`. Supply only an expressly selected file and check. No subprocess or network service is started by capture. A digest result only supports the byte identity assertion.
