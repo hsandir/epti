@@ -9,7 +9,7 @@ import { digest, fields, MAX_BYTES, readBounded, requireValue, strictJSON } from
 import { contract, projectBinding, openTask, validateTask, captureFile, evaluateTask, verifyReferences } from '../src/core/local-contract.mjs';
 import { evaluateExternal, importReceipt, signedInputs } from '../src/core/attestation.mjs';
 import { readTask, saveTask, inspectState } from '../src/core/state.mjs';
-import { loadRules, rulePage, selectRules } from '../src/core/rules.mjs';
+import { loadRules, rulePage, reviewUnits, selectRules } from '../src/core/rules.mjs';
 
 const verbs = {
   references: ['input'], record: ['task','input','expected-revision','accept-local'], state: ['task','dry-run'], history: ['task'], import: ['task','input','gate-policy','expected-revision'], status: [], doctor: [], prepare: ['input','task'], rules: ['input','cursor','rule'],
@@ -50,7 +50,9 @@ async function main() {
   requestedView = v.view;
   requireValue(!v.state || ['memory','disk'].includes(v.state));
   requireValue(!v['gate-mode'] || ['local','external'].includes(v['gate-mode']));
-  const binding = projectBinding(v.project || process.cwd());
+  const binding = projectBinding(v.project || process.cwd(), {
+    allowLinkedGit: ['status','doctor','rules','references'].includes(verb),
+  });
   const memory = v.state === 'memory';
   if (verb === 'status' || verb === 'doctor') {
     const hostManifest = ['.codex-plugin/plugin.json','.claude-plugin/plugin.json'].map(p => new URL(p, root)).find(p => fs.existsSync(p));
@@ -68,7 +70,7 @@ async function main() {
       requireValue(unit && !v.cursor);
       return { assurance:'advisory', unit };
     }
-    return rulePage(units.filter(unit => unit.applicability !== 'not_applicable'), { ...input, projectAnchor:binding.anchor }, v.cursor);
+    return rulePage(reviewUnits(units,input.profile ?? 'standard'), { ...input, projectAnchor:binding.anchor }, v.cursor);
   }
   if (verb === 'prepare') {
     const input = await loadInput(v.input);

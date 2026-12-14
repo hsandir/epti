@@ -1,14 +1,13 @@
 # EPTI E2E delivery gate
 
 Paths in this skill are relative to the directory that holds this SKILL.md.
-This host offers no plugin settings, so the configured E2E gate is always `auto`.
 
 Flow: $ARGUMENTS
 
 This gate answers one question: may I tell the user to try this flow? It is not a profile, grants no permission, and removes no required check. Apply the EPTI execution policy; if it is not already in context, read `../policy/SKILL.md` first.
 
 ## When it runs
-- Gate setting: `auto`; an unset or unknown value means `auto`. An explicit `$epti:e2e` request always runs.
+- Use the gate setting from the skill entry; an unset or unknown value means `auto`. An explicit `$epti:e2e` request always runs.
 - With `auto`, start it without asking when a user-visible flow changes and the change touches more than one app, service, or environment; when the user reports a failure in a flow; or before telling the user to try a flow.
 - Not for a small local change, such as a text or style fix in one file of one app.
 - With `off`, it runs only on an explicit request.

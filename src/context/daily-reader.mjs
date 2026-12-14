@@ -13,7 +13,7 @@ export async function readDailySavings(first,file,selection,projectIndex,now,dea
   async function scan(candidate,scope) {
     if (left<=0 || performance.now()>=deadline-500) {partial('PROJECT_READ_BUDGET');return null;}
     try {
-      const s=await readSession(candidate,{...scope,light:true,dailyScan:true,dailyFrom:daily.from,dailyUntil:daily.until,
+      const s=await readSession(candidate,{...scope,measureLoad:false,light:true,dailyScan:true,dailyFrom:daily.from,dailyUntil:daily.until,
         deadline:deadline-500,maxBytes:left});
       left-=s.bytesRead;
       return s;

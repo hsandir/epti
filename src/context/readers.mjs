@@ -4,6 +4,7 @@ import { isAbsolute, relative, sep, parse as pathParts } from 'node:path';
 import { openSelected, sourceError } from './sources.mjs';
 import { projectLargeRow } from './large-row.mjs';
 import { retainedItems, intervalParts, contentId, fileLabel, mergeFileSizes } from './composition.mjs';
+import { requestPart, requestTracker } from './request-load.mjs';
 import { baselineRecord } from './analysis.mjs';
 import { normalizeUsage } from './usage.mjs';
 
@@ -99,7 +100,7 @@ function counters(usage) {
 }
 // These Claude transcript entries describe the session or copies of API payloads.
 const claudeMetadata=new Set(['custom-title','agent-name','mode','session-owner','derived-from','atis-latch',
-  'data-flow-records','api-request','api-request-shape','api-request-blob','tools-used','file-history-delta']);
+  'data-flow-records','api-request','api-request-shape','api-request-blob','api-request-route','cost-state','permission-mode','tools-used','file-history-delta']);
 function claudeToolParts(row) {
   if (!Array.isArray(row.message?.content)) return [];
   const parts=[];
@@ -218,6 +219,7 @@ function emptySession(offset) {
 }
 function reducer(s, options) {
   const cv=s.coverage;
+  const tracker=options.measureLoad ? requestTracker() : null;
   const active=new Map(), seen=new Map(), pending=new Map();
   const sequenceHistory=new Map();
   const baselines=new Map();
@@ -266,6 +268,7 @@ function reducer(s, options) {
     }
   }
   function gap(reason) {
+    tracker?.reset();
     starting=false; note(reason); continuous=false; active.clear(); collecting=false;
     if (current) current.counterGap=true;
     config={};modelBinding=windowBinding=s.window=null;
@@ -390,6 +393,11 @@ function reducer(s, options) {
       if (e.subagent) throw sourceError('SOURCE_SCOPE_MISMATCH');
     }
     if (e.kind==='sidechain' || outsideProject) return;
+    if (tracker && e.loadPart) {
+      const snapshot=tracker.accept(e.loadPart);
+      if (snapshot && current) current.requestLoad ??= snapshot;
+      else if (snapshot && !s.boundaryCount) s.startupRequest ??= snapshot;
+    }
     if (e.kind==='model_request_completed' && !e.normalized && e.host==='codex') {
       if (!e.thread || !s.rootId) {gap('SOURCE_BINDING_UNKNOWN');return;}
       if (e.thread!==s.rootId) return;
@@ -712,7 +720,13 @@ export async function readSession(file, options = {}) {
       text=decoder.decode(bytes);
       if(number===1 && text[0]==='\uFEFF') text=text.slice(1);
       if (/^[ \t\r]*$/.test(text)) return;
-      state.feed(normalize(JSON.parse(text),state.starting),number);
+      const row=JSON.parse(text);
+      const event=normalize(row,state.starting);
+      if (options.measureLoad && event.host==='claude' && event.kind==='ignore' && claudeMetadata.has(row.type)) {
+        try {event.loadPart=requestPart(row);}
+        catch(error) {if (!(error instanceof RangeError)) throw error;}
+      }
+      state.feed(event,number);
     } catch(error) {
       if (!(error instanceof SyntaxError) && !(error instanceof RangeError) && error.code!=='ERR_ENCODING_INVALID_ENCODED_DATA') throw error;
       state.feed({kind:'coverage_gap',reason:'OBSERVATION_INCOMPLETE'},number);

@@ -366,3 +366,27 @@ test('Claude bookkeeping preserves startup, reload measurements and actual tool 
   await appendFile(file,JSON.stringify(record('unknown-event'))+'\n');
   assert.ok((await readSession(file)).coverage.reasons.includes('SCHEMA_UNSUPPORTED'));
 });
+
+test('Claude routing and cost records preserve startup, usage and the observed follow-up', async t => {
+  const record = (type, fields = {}) => ({type, sessionId:'one', timestamp:'2026-12-08T12:00:00Z', ...fields});
+  const listing = record('attachment', {attachment:{type:'skill_listing', content:'skill list'}});
+  const boundary = record('system', {uuid:'b', subtype:'compact_boundary', compactMetadata:{preTokens:49076, postTokens:8954}});
+  const usage = record('assistant', {parentUuid:'b', message:{id:'answer', usage:{
+    input_tokens:27992, output_tokens:150, cache_read_input_tokens:0, cache_creation_input_tokens:0
+  }}});
+  const route = record('api-request-route');
+  const mode = {type:'permission-mode', permissionMode:'default', sessionId:'one'};
+  const cost = record('cost-state', {totalCostUSD:2});
+  for (const rows of [
+    [listing, boundary, usage], [route, listing, boundary, usage], [listing, boundary, cost, usage],
+    [listing, boundary, usage, cost], [route, listing, boundary, route, usage, cost], [mode, listing, boundary, mode, usage, mode]
+  ]) {
+    const session = await readSession(await fixture(t, rows));
+    assert.deepEqual(session.coverage.reasons, []);
+    assert.equal(session.startupItems.length, 1);
+    assert.equal(session.boundaries[0].post, 8954);
+    assert.equal(session.boundaries[0].firstObserved.usage.input_tokens.value, 27992);
+    assert.equal(session.boundaries[0].base, null);
+    assert.equal(session.latestRequest.usage.input_tokens.value, 27992);
+  }
+});

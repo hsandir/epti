@@ -1,6 +1,6 @@
 # EPTI V2 acceptance record
 
-Design revision (3), section 21, is the release contract. Main EPTI 0.5.0-dev.6 is a development build. Use the baseline comparison for the requirement groups, published behavior and target tests. A passing development check covers only the named behavior. The release decision remains inconclusive.
+Design revision (3), section 21, is the release contract. Main EPTI 0.5.0-dev.9 is a development build. Use the baseline comparison for the requirement groups, published behavior and target tests. A passing development check covers only the named behavior. The release decision remains inconclusive.
 
 | Area | Implemented and locally testable | Open release evidence or work |
 | --- | --- | --- |
@@ -13,7 +13,15 @@ Design revision (3), section 21, is the release contract. Main EPTI 0.5.0-dev.6 
 | Token cost and benchmarks | Offline reference-token measurements cover skill entries and descriptions. Local control fixtures require the answer, prompt, exact grader set and run identity. | Host-native token counters, p95 and RSS qualification, the preregistered four-arm benchmark, independent provenance of scored runs and the 24-person usability study. All live model scenarios are `not_run`. |
 | Security and distribution | Bounded inputs, selected regular files, current subject checks, project-bound state and local-only execution plans. | The complete threat matrix, independent maintainer review, signed release inventory and store review of this runtime build. |
 
+## Package CI and adoption
+
+Run `node scripts/ci-decision.mjs` in CI. The package decision covers generated files, control definitions and local regression tests. A failed command refutes that scope. An interrupted or missing command leaves an evidence gap. This result does not qualify an external assertion about a customer project. For that use the enrolled issuer and registered recipe in the runtime guide.
+
+For a cost pilot, use the same task, checkout, host version, model and acceptance criteria with the plugin enabled and disabled. Keep all attempts in total tokens and elapsed time, including failed tasks. Have an independent reviewer record correct completions and missed high severity findings. Report total input plus output tokens divided by correct completions for each host and arm, with cached input identified separately. A group with no correct completion has no ratio. The live pilot requires authorized model runs.
+
 ## Observed on Windows
+
+On 2026-12-10 a local reference text comparison used the same nine domains as the payment handler audit, plus its workflow and index. The baseline was release `v2-dev-2026-12-08`. The example was an additive handler body edit during review with no phase closeout or mandatory overlay checks. All 63 rule IDs were in scope. The sample read the full text of 57 rules and excluded QUAL-06, SCC-01, SCC-07, SCC-08, SCC-10 and SCC-11.1 using their stated conditions. The count includes the headings and conditions read to make those exclusions. The selected text used 50,610 bytes (10,831 cl100k reference tokens), against 57,976 bytes (12,265) for full files. These counts exclude tool calls, responses and the audit output. The original audit transcript and its actual findings were unavailable for comparison. Host token cost and finding quality for this change are `not_run`.
 
 On 2026-12-03, Codex CLI 0.173.0 and Claude Code 2.1.334 installed EPTI 0.5.0-dev.5 and Context 0.2.0-dev.6. Both installed EPTI runtimes returned their version and capabilities on Node 24.15.0. The Windows Claude bundle installed and enabled both plugins in a clean profile. All 131 core and Context regression tests, seven build cases and eight size cases passed. Both Claude packages passed strict directory validation. Live model invocation was `not_run`.
 

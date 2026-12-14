@@ -4,7 +4,7 @@
   "files": [
     [
       ".codex-plugin/plugin.json",
-      "e630f9ad96c77827bda8dbce10272e18a22a9f549623210a7bde01bdc4b0f1a9"
+      "c775b17c6250414652ddb038403bb28adf843930f946a766b607146acc45a4d4"
     ],
     [
       "LICENSE",
@@ -16,11 +16,11 @@
     ],
     [
       "README.md",
-      "51b20009dfbe859aa1ad8fefa26468e130b01facf02e1ac9f844391e5bfed154"
+      "4e6726585da4fd14ac71ec86568041e1ea10218b852737890ee2b699b7c46208"
     ],
     [
       "runtime/epti.mjs",
-      "b697dbb4c96449b6e1c60a58d5b3b0cf56b486db0822bc6841fd7f90de2a08e0"
+      "abb2a6ac585585a941587d2e50e981c8c3564e24ccdddfdea3efe4ea742afea0"
     ],
     [
       "schemas/decision-payload.schema.json",
@@ -32,7 +32,7 @@
     ],
     [
       "skills/audit/SKILL.md",
-      "041afd5b0d9b99d8213b1c38e08328897985fe63a74d724078120d2504a1d68a"
+      "6fbc9ceacf77c3d10a77d5a392194c8fe0f2e300cb057198cfa08dc19c65b141"
     ],
     [
       "skills/audit/references/ai.md",
@@ -40,7 +40,7 @@
     ],
     [
       "skills/audit/references/api.md",
-      "c2549ba67305eda403847e4a70fceb0f2120f9d5bf6b3e6696f70bcfd5e3a8f0"
+      "ddffcdfffd8e946af607b93148bc2b5613dc25eae6fe7eb85e19e87400e3bc51"
     ],
     [
       "skills/audit/references/bound.md",
@@ -96,7 +96,7 @@
     ],
     [
       "skills/audit/references/perf.md",
-      "876ee8c53cebcc8c56cca0e04f6389a242440c1ef53cedde7d73dfd21a7cd35d"
+      "45766856cd396958d1952e9eba02788bee01b1659bd0ebafcf5abbb1bbdde8a3"
     ],
     [
       "skills/audit/references/qual.md",
@@ -128,7 +128,7 @@
     ],
     [
       "skills/audit/references/workflow.md",
-      "12a12b6ab3f78e1640aa1d628f41150badab9c28f062af1a95421a00f18ca57f"
+      "ecc8dc80f24c6a062b73c2ab35a3e382754410be6bd1f0fd76c26ef5370ff6ee"
     ],
     [
       "skills/deep/SKILL.md",
@@ -144,7 +144,7 @@
     ],
     [
       "skills/e2e/references/workflow.md",
-      "aedce4f517213e7a6a54baeae796d7d0c4a12f845ff4886dbe2718f84cea55cc"
+      "3b7086cfe67b45cea221e6c15d1764453a831e039d15b61b5ee8b0baee330e00"
     ],
     [
       "skills/fast/SKILL.md",
@@ -156,7 +156,7 @@
     ],
     [
       "skills/policy/SKILL.md",
-      "952d4619a42aa0cf29d64db8ffa0c602c4523edf3a28f4660cd07b8379a111be"
+      "83da83a79c1d78b730177386a3f482f73aa4efa3502e92b710a332a0646f41c6"
     ],
     [
       "skills/policy/references/decision.md",
@@ -164,11 +164,11 @@
     ],
     [
       "skills/policy/references/runtime.md",
-      "bcdec1cfcbc31ce044999d6efd27a3bc6ce21c09e05b1a5d2ee982b92ab54c75"
+      "cee5cad84f1b622a4a9a75474d72eb7f9781381affd3f5c941d026bccbf3646e"
     ],
     [
       "skills/policy/references/workflow.md",
-      "383279a39ccff902966ba11ff9f1e196cc06924fcb253e3985c4771ca69604c9"
+      "4f8da3065763ea878daf1ab9d583a21fec88d49b163b084e760a28a5c639606b"
     ],
     [
       "skills/standard/SKILL.md",
@@ -180,11 +180,11 @@
     ],
     [
       "skills/status/SKILL.md",
-      "c4aebe63c254934aa074686c54a77cd6e410a126a3e656fbb7903dc0926ade3b"
+      "f7a37cc0a8be8a7efd914ac2d7353dbe6e9f1d7d4ab669fe1e9f605ce6604711"
     ],
     [
       "skills/status/references/workflow.md",
-      "be22c1cbdf423c4c37569f835079345da0ef8bd836f32a3063a66924322e4123"
+      "7aeed144bb04d480803849e12c6bc6c7bb8db709a76dcaed301b5798d08979a3"
     ],
     [
       "src/core/attestation.mjs",
@@ -196,7 +196,7 @@
     ],
     [
       "src/core/local-contract.mjs",
-      "614c83d38b4d2cfb9c97c196d748cacc8ec169ffb16c98bdf0d18bbe62edb463"
+      "f966ed9bd6bf16af47b8a2b187c7bd62fc01cca0b1c91eabe85c813890ce34b1"
     ],
     [
       "src/core/prepare.mjs",
@@ -208,7 +208,7 @@
     ],
     [
       "src/core/rules.mjs",
-      "50de8157df35b43b3657aa1903dc12a15daafb49519a86dd841d45b3c3c21fa0"
+      "d4a49afb8b5cae195b2445344911ab2705b6ea21cc04e54e1ad3a568164b28a1"
     ],
     [
       "src/core/state.mjs",

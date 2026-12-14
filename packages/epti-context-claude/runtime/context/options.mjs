@@ -25,10 +25,12 @@ function time(text) {
   return value;
 }
 
-export function options(argv) {
+export function options(argv, env=process.env) {
   const strings = ['host','session','project','since','until','periods','window','floor','format','view','cursor','continuity','scope','scope-revision','task-revision','projection','footprint'];
   const definitions = Object.fromEntries(strings.map(key => [key, { type:'string' }]));
   definitions.transcript = { type:'string', multiple:true };
+  definitions['project-history'] = { type:'boolean' };
+  definitions.long = { type:'boolean' };
   definitions.compare = { type:'boolean' };
   let parsed;
   try { parsed = parseArgs({ args:argv, options:definitions, tokens:true }); }
@@ -47,10 +49,18 @@ export function options(argv) {
       p.view && !['model','full'].includes(p.view) || p.footprint && p.footprint !== 'epti') invalid();
   if (!p.continuity && [p.scope,p['scope-revision'],p['task-revision'],p.projection].some(Boolean)) invalid();
   const specialized=['compare','continuity','footprint','window','floor','since','until','periods','cursor'].some(key=>seen.has(key));
-  if (p.format==='markdown' && specialized) invalid();
+  if (p.format==='markdown' && specialized || p.long && (specialized || p.view || p.format && p.format!=='markdown')) invalid();
+  const scope=env.EPTI_CONTEXT_HISTORY;
+  if (scope!==undefined && !['active','session','project'].includes(scope)) invalid();
+  if (scope==='active' && (files.length || p.session || p.project || p.compare || p['project-history'])) invalid();
+  if ((scope==='session' && (p['project-history'] || p.compare && !files.length)) ||
+      (p['project-history'] && (specialized || p.view || files.length || p.session || p.format && p.format!=='markdown'))) invalid();
+  const retention=integer(env.EPTI_CONTEXT_REPORT_DAYS,0) ?? 7;
+  if (retention>365) invalid();
+  const projectHistory=Boolean(p['project-history'] || scope==='project');
   const since = time(p.since) ?? -Infinity, until = time(p.until) ?? Infinity;
   if (since > until || p.periods && p.periods.length > 2048) invalid();
-  return { files, host:p.host, session:p.session, project:p.project && path.resolve(p.project), compare:p.compare ?? false,
+  return { files, projectHistory, retention, long:p.long ?? false, host:p.host, session:p.session, project:p.project && path.resolve(p.project), compare:p.compare ?? false,
     since,until,periods:p.periods,scenarioWindow:integer(p.window,1),floor:integer(p.floor,0) ?? 0,
     format:p.format ?? (specialized || p.view ? 'text' : 'markdown'), view:p.view, cursor:p.cursor, footprint:p.footprint, continuity:p.continuity,
     scope:p.scope,scopeRevision:integer(p['scope-revision'],1),taskRevision:integer(p['task-revision'],1),projection:p.projection };

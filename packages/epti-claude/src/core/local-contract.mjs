@@ -10,15 +10,16 @@ const label = /^[A-Za-z][A-Za-z0-9_.-]{0,79}$/;
 const match = (regex, value) => typeof value === 'string' && regex.test(value);
 export const validId = value => match(uuid, value);
 
-export function projectBinding(directory) {
+export function projectBinding(directory, { allowLinkedGit = false } = {}) {
   const root = fs.realpathSync.native(directory);
   const stat = fs.statSync(root, { bigint: true });
   requireValue(stat.isDirectory() && stat.ino > 0n && stat.birthtimeNs > 0n, 'PROJECT_UNAVAILABLE');
   const git = fs.lstatSync(path.join(root,'.git'), {bigint:true,throwIfNoEntry:false});
   const identity = [root, String(stat.dev), String(stat.ino), String(stat.birthtimeNs)];
   if (git) {
-    requireValue(!git.isSymbolicLink() && (git.isDirectory() || git.isFile()), 'PROJECT_UNAVAILABLE');
+    requireValue(git.isDirectory() || git.isFile() || (allowLinkedGit && git.isSymbolicLink()), 'PROJECT_UNAVAILABLE');
     identity.push(String(git.dev), String(git.ino), String(git.birthtimeNs));
+    if (git.isSymbolicLink()) identity.push('link',fs.readlinkSync(path.join(root,'.git')));
     if (git.isFile()) identity.push(hash(readBounded(path.join(root,'.git'),8192)));
   }
   return { root, anchor: digest(identity) };

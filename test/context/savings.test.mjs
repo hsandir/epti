@@ -109,7 +109,7 @@ for (const host of ['codex','claude']) test(host+' command reads in-project hist
     }
   } finally {db?.close();}
   async function run(args) {
-    const text=execFileSync(process.execPath,[cli,'report','--host',host,...args],{cwd:dir,env,encoding:'utf8'});
+    const text=execFileSync(process.execPath,[cli,'report','--long','--host',host,...args],{cwd:dir,env,encoding:'utf8'});
     const link=text.match(/\[Full Markdown report\]\(<(.+)>\)/)[1];
     t.after(()=>fs.rm(path.dirname(link),{recursive:true,force:true}));
     const full=await fs.readFile(link,'utf8');
@@ -120,7 +120,8 @@ for (const host of ['codex','claude']) test(host+' command reads in-project hist
     }
     return text;
   }
-  assert.match(await run([]),/Read 2 session\(s\); 2 dated compaction/);
+  assert.match(await run([]),/Read 1 session\(s\); 1 dated compaction/);
+  assert.match(await run(['--project-history']),/Read 2 session\(s\); 2 dated compaction/);
   assert.match(await run(['--transcript',files[1]]),/Read 1 session\(s\); 1 dated compaction/);
   assert.match(await run(['--session',ids[1]]),/Scope: selected session/);
   const mismatch=spawnSync(process.execPath,[cli,'report','--host',host,'--session',ids[0],'--transcript',files[1]],{cwd:dir,env,encoding:'utf8'});
@@ -160,7 +161,7 @@ test('native response counters corroborate the first post-compaction response on
   assert.equal(result.boundaries[0].corroboratedFirst.usage.input_tokens.value,50);
   // A response delta does not prove a request start.
   assert.equal(result.boundaries[0].base,null);
-  const md=await renderReport(options(['--transcript',file]));
+  const md=await renderReport(options(['--transcript',file,'--long']));
   const artifact=md.match(/\[Full Markdown report\]\(<(.+)>\)/)[1];
   t.after(()=>fs.rm(path.dirname(artifact),{recursive:true,force:true}));
   assert.match(md,/948 of 1,000 tokens/);

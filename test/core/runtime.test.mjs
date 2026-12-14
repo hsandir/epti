@@ -8,7 +8,7 @@ import { generateKeyPairSync, randomUUID, sign } from 'node:crypto';
 import { canonical } from '../../src/shared/strict-json.mjs';
 import { spawn, spawnSync } from 'node:child_process';
 import { strictJSON, digest, hash } from '../../src/shared/strict-json.mjs';
-import { loadRules, selectRules, rulePage } from '../../src/core/rules.mjs';
+import { loadRules, selectRules, reviewUnits, rulePage } from '../../src/core/rules.mjs';
 
 const root = new URL('../../', import.meta.url);
 const sources = new URL('skills/audit/references/', root);
@@ -80,6 +80,19 @@ for (const host of ['codex','claude']) {
     assert.equal(run(['evaluate',...input],carrier,69).code,'PROJECT_MISMATCH');
   });
 }
+
+test('a linked Git directory permits local review and keeps task state closed', t => {
+  const {run,project,state} = fixture(t,'codex');
+  const metadata = path.join(path.dirname(project),'metadata');
+  fs.mkdirSync(metadata);
+  fs.symlinkSync(metadata,path.join(project,'.git'),'junction');
+  fs.writeFileSync(path.join(project,'review.txt'),'one');
+  assert.equal(run(['status']).stateWrite,false);
+  assert.equal(run(['rules','--rule','PERF-02']).unit.id,'PERF-02');
+  assert.deepEqual(run(['references','--input','-'],{file:'review.txt',sha256:hash('one'),lines:[1]}).lines,[1]);
+  assert.equal(run(['task','--input','-','--accept-local'],sample,69).code,'PROJECT_UNAVAILABLE');
+  assert.ok(!fs.existsSync(state));
+});
 
 test('audit references bind requested line numbers to the inspected file bytes', t => {
   const {run,project} = fixture(t,'codex');
@@ -213,4 +226,18 @@ test('concurrent captures commit exactly one revision', async t => {
   try { fs.ftruncateSync(fd,20 * 1024 * 1024); } finally { fs.closeSync(fd); }
   assert.equal(run(['capture',...args.slice(2,-2),'2','--evaluate'],null,73).code,'STATE_LIMIT');
   assert.equal(run(['resume','--input','-'],locator).verdict,'supported');
+});
+
+test('reviewing changed code against an unchanged contract keeps traceability and retry checks',()=>{
+  const catalog=loadRules(sources);
+  const facts={'specification.changed':false,'implementation.changed':true,'delivery.retry_possible':true,'effect.persistent':false};
+  for(const profile of ['fast','standard','deep']){
+    const units=selectRules(catalog,{facts,profile});
+    for(const id of ['SCC-03','JOB-05']) assert.equal(units.find(u=>u.id===id).applicability,'applicable');
+    const delivered=reviewUnits(units,profile);
+    const byId=id=>delivered.find(u=>u.id===id);
+    assert.ok(byId('SCC-03').body);
+    assert.equal(Boolean(byId('SCC-01').body),profile!=='fast');
+    assert.equal(Boolean(byId('UX-01').body),profile==='deep');
+  }
 });

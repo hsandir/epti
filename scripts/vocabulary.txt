@@ -83,6 +83,8 @@ advertised
 advice
 advisories
 advisory
+af
+afbd
 affect
 affected
 affects
@@ -172,6 +174,8 @@ apart
 api
 app
 appear
+appearance
+appearances
 appears
 append
 appends
@@ -359,6 +363,8 @@ basis
 batch
 bazel
 bb
+bbe
+bd
 be
 bearing
 beats
@@ -491,6 +497,7 @@ cache
 cached
 caches
 caching
+caeca
 calculated
 calculation
 calculations
@@ -550,6 +557,7 @@ causes
 caveat
 cc
 ccusage
+ceea
 ceil
 cell
 cells
@@ -729,6 +737,8 @@ compliance
 component
 components
 composition
+compress
+compression
 compute
 computer
 computing
@@ -930,7 +940,9 @@ current
 currently
 cursor
 custom
+customer
 cut
+cutoff
 cv
 cwd
 cycle
@@ -980,6 +992,7 @@ decoded
 decoder
 decoding
 decoy
+decreased
 dedicated
 dedupe
 deduplicate
@@ -1149,6 +1162,7 @@ discoverable
 discovered
 discovers
 discovery
+discuss
 discusses
 discussion
 disguised
@@ -1193,6 +1207,7 @@ down
 downgrade
 downgraded
 download
+downloaded
 downstream
 dp
 draft
@@ -1225,6 +1240,7 @@ duration
 durations
 during
 dynamic
+ea
 eacces
 each
 eager
@@ -1281,6 +1297,7 @@ emitted
 emitting
 empty
 en
+enable
 enabled
 enables
 enabling
@@ -1317,6 +1334,7 @@ english
 enhancement
 enoent
 enotdir
+enotempty
 enough
 enroll
 enrolled
@@ -2054,6 +2072,7 @@ interval
 intervals
 intervening
 intervention
+intl
 into
 introduce
 introduced
@@ -2388,6 +2407,7 @@ medians
 mediated
 medium
 meet
+meets
 megabyte
 member
 membership
@@ -2851,6 +2871,7 @@ pid
 piece
 piecemeal
 pii
+pilot
 pin
 pinned
 pins
@@ -3067,6 +3088,7 @@ publishable
 published
 publisher
 pull
+punctuation
 pure
 purge
 purges
@@ -3142,6 +3164,7 @@ readily
 readiness
 reading
 readline
+readlink
 readme
 reads
 ready
@@ -3185,6 +3208,7 @@ recommend
 recommendation
 recommendations
 recommended
+recommends
 reconcile
 reconfirm
 reconstruct
@@ -3245,6 +3269,7 @@ refusing
 refutation
 refute
 refuted
+refutes
 reg
 regardless
 regenerate
@@ -3299,6 +3324,7 @@ remember
 remembered
 remembering
 remembers
+reminder
 remnant
 remote
 removable
@@ -3328,6 +3354,7 @@ repeating
 repeats
 repetition
 repetitions
+repl
 replace
 replaced
 replacement
@@ -3488,6 +3515,7 @@ rm
 rmdir
 roadmap
 role
+roll
 rollback
 rolling
 rollout
@@ -3835,6 +3863,8 @@ stderr
 stdin
 stdio
 stdout
+stem
+stems
 step
 steps
 still
@@ -3883,6 +3913,7 @@ subject
 subjects
 sublicense
 submission
+submissions
 submit
 submitting
 subpaths
@@ -3967,6 +3998,7 @@ systematic
 systems
 table
 tables
+tabular
 tag
 tagged
 tail
@@ -4078,6 +4110,7 @@ tokenizer
 tokens
 told
 tolerates
+tomorrow
 too
 took
 tool
@@ -4095,6 +4128,7 @@ touch
 touches
 touching
 toward
+tr
 trace
 traceability
 traceable
@@ -4311,6 +4345,7 @@ utc
 utf
 util
 utility
+utimes
 uui
 uuid
 ux
@@ -4499,5 +4534,6 @@ your
 yourself
 za
 zero
+zeros
 zip
 zipfile

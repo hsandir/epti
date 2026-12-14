@@ -22,4 +22,4 @@
 
 ### API-06: Pagination
 - Severity: MEDIUM
-- Verify: Find-many operations have take and skip. Datasets may exceed ten thousand records.
+- Verify: Collection endpoints bound response size and provide stable pagination under the documented ordering. Check cursor or offset behavior at page boundaries and under concurrent writes.

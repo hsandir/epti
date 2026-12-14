@@ -38,7 +38,8 @@ export function loadRules(directory) {
     for (const [, id, title, body] of blocks) {
       requireValue(facts.has(id), 'CATALOG_INVALID');
       const requires = [facts.get(id)];
-      if (id === 'JOB-05') requires.push('effect.persistent');
+      if (id === 'JOB-05') requires.push('job.handler','webhook.received');
+      if (id === 'SCC-03') requires.push('implementation.changed','audit.requested','code.planned');
       const unit = { id, domain: domain.toUpperCase(), title, requires, body: body.trim() };
       units.push({ ...unit, revisionDigest: digest(unit) });
     }
@@ -56,10 +57,23 @@ export function selectRules(catalog, { facts = {}, mandatory = [], profile = 'st
     Object.entries(facts).every(([key, value]) => keys.has(key) && [true, false, null].includes(value)));
   return catalog.map(unit => {
     const values = unit.requires.map(key => facts[key]);
-    const applicability = mandatory.includes(unit.id) ? 'applicable' : values.includes(false)
-      ? 'not_applicable' : values.every(value => value === true) ? 'applicable' : 'unknown';
+    // Each fact is an independent reason to examine this rule. Exclusion needs every reason to be false.
+    const applicability = mandatory.includes(unit.id) || values.includes(true) ? 'applicable'
+      : values.every(value => value === false) ? 'not_applicable' : 'unknown';
     return { ...unit, applicability };
   });
+}
+
+export function reviewUnits(units, profile) {
+  const applicable=units.filter(unit => unit.applicability === 'applicable');
+  const domains=new Set(applicable.map(unit => unit.domain));
+  const unknown=units.filter(unit => unit.applicability === 'unknown').map(unit => {
+    if (profile === 'fast' || (profile !== 'deep' && domains.size && !domains.has(unit.domain))) {
+      return {id:unit.id,domain:unit.domain,title:unit.title,applicability:'unknown',revisionDigest:unit.revisionDigest};
+    }
+    return unit;
+  });
+  return [...applicable,...unknown];
 }
 
 export function rulePage(units, selection, cursor, limit = 3200) {

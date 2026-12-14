@@ -22,7 +22,7 @@ Never ask to reconfirm an authorized, unchanged, reversible step, or restate an 
 Batch independent operations; delegate only when expertise or parallel work outweighs coordination. If another framework owns planning, review, or completion: no second lifecycle, competing stop or continuation loop, or configuration change; keep its gates. Prefer repository evidence; read authoritative docs for missing or current facts.
 
 ## 7. Finish
-Complete: outcome and applicable verification satisfied, deliverables available, no blocker hidden; then stop optional work. After lost context recover the requirements first; a missing record does not remove an obligation. Blocked: report what is known and unverified. A time, token, or repetition budget never completes a task. "Ready to try" for a user-visible flow changed across apps, services, or environments, or reported failing, needs `/epti:e2e` with every journey `executed_pass` or `reused_pass` under its evidence requirements (gate setting `${user_config.e2e_gate}`; `off` lifts this).
+Complete: outcome and applicable verification satisfied, deliverables available, no blocker hidden; then stop optional work. After lost context recover the requirements first; a missing record does not remove an obligation. Blocked: report what is known and unverified. A time, token, or repetition budget never completes a task. "Ready to try" for a user-visible flow changed across apps, services, or environments, or reported failing, needs `/epti:e2e` with every journey `executed_pass` or `reused_pass` under its evidence requirements (gate setting from the skill entry; `off` lifts this).
 
 ## 8. Report
 For a phase transition decision, read `${CLAUDE_SKILL_DIR}/references/decision.md` and apply it to the accepted scope.
@@ -32,7 +32,7 @@ State what changed, the verification used, material limits. Label each check `ex
 Audit when asked or once at a milestone (merge, release, irreversible apply), covering the change since the last audit; never per step. A project-required audit of the same change is the one audit. A profile starts no audit; its breadth applies only when one runs.
 
 ## Profile selection (AUTO)
-Default `${user_config.default_profile}` (unset or unknown: `auto`); a profile named in the request wins. AUTO is a selector, not a fourth profile; it chooses from the change, with no extra model call, repository scan, or question.
+Default profile from the skill entry (unset or unknown: `auto`); a profile named in the request wins. AUTO is a selector, not a fourth profile; it chooses from the change, with no extra model call, repository scan, or question.
 - FAST: understood behavior, narrow boundary, easy recovery, known verification.
 - STANDARD: ordinary uncertainty; the default.
 - DEEP: the change alters an authorization decision, money movement, what is persisted, an irreversible transformation, or critical concurrent ordering; changes a widely shared contract; a cross-component failure is poorly explained; or the user asks.

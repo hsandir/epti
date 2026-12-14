@@ -132,7 +132,7 @@ export async function renderReport(p, host = {}, deadline = performance.now() + 
   for (const file of files) {
     if (performance.now() >= deadline || !bytesLeft) break;
     const session = await readSession(file,{
-      deadline, maxBytes:bytesLeft, boundaryOffset:c.block,
+      deadline, measureLoad:p.format==='markdown', maxBytes:bytesLeft, boundaryOffset:c.block,
       since:p.since, until:p.until, host:p.host, sessionId:p.session ?? (!p.compare ? host.sessionId : undefined), project:host.indexedProject ?? p.project ?? host.project ?? (p.compare ? sessions[0]?.cwd : undefined),
     });
     const identity = session.rootId ? [session.format,session.rootId] : [session.sourceDigest];
@@ -149,8 +149,8 @@ export async function renderReport(p, host = {}, deadline = performance.now() + 
   if (p.compare && (!bound || sessions.some(s => path.relative(first.cwd,s.cwd) !== ''))) throw failure('SOURCE_SCOPE_MISMATCH');
 
   if (p.format==='markdown') {
-    return markdownReport(first,files[0],{host:p.host,sessionId:p.session??host.sessionId,project:host.indexedProject??p.project??host.project},deadline,bytesLeft,
-      !p.files.length && !p.session ? host.selectRecent : null,(host.now??Date.now)());
+    return markdownReport(first,files[0],{measureLoad:true,host:p.host,sessionId:p.session??host.sessionId,project:host.indexedProject??p.project??host.project},deadline,bytesLeft,
+      p.projectHistory && !p.files.length && !p.session ? host.selectRecent : null,(host.now??Date.now)(),p.long,p.retention);
   }
   const recipient = host.recipient ?? 'unknown';
   const local = ['local_terminal','local_user_ui'].includes(recipient);

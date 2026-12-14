@@ -1,9 +1,10 @@
-import { mkdtemp, open, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, rm } from 'node:fs/promises';
+import { reportDirectory } from './report-storage.mjs';
 import path from 'node:path';
 import { readDailySavings } from './daily-reader.mjs';
 import { savingsLines } from './savings.mjs';
 import { analyzeLimits, history } from './analysis.mjs';
+import { reportCarry } from './report-carry.mjs';
 import { reviewFor } from './composition.mjs';
 import { readSession } from './readers.mjs';
 
@@ -13,7 +14,7 @@ const table = cells => [row(cells),row(cells.map(()=>'---'))];
 const label = type => type.replaceAll('_',' ');
 const unknown = 'No visible measurements.';
 const startupHeader = table(['Startup component','Visible bytes','Estimated tokens','What to review']);
-const boundaryHeader = table(['Compaction','Input before (tokens)','Tool output (bytes)','Tool input (bytes)','Follow-up input (tokens)','Evidence for first request','Estimated room after follow-up (tokens)']);
+const boundaryHeader = table(['Compaction','Input before (tokens)','Recorded at compaction (tokens)','Tool output (bytes)','Tool input (bytes)','Follow-up input (tokens)','Evidence for first request','Estimated room after follow-up (tokens)']);
 const detailHeader = table(['Phase','Compaction','Item / part','Component','Visible bytes','Estimated tokens','What to review']);
 
 function capacity(sample,host) {
@@ -37,13 +38,86 @@ function detail(phase,b,item,ref='') {
   return row([phase,b,ref,label(item.type),value(item.bytes),value(item.bytes/4),reviewFor(item.type)??'']);
 }
 
-export async function markdownReport(first,file,selection,deadline,remainingBytes,projectIndex,now=Date.now()) {
-  const directory=await mkdtemp(path.join(tmpdir(),'epti-context-'));
-  const target=path.join(directory,'report.md');
+const loadAdvice = {
+  'tool definitions':'Review enabled tool groups and defer those the task does not use.',
+  'system instructions':'Shorten repeated instructions you control. Keep required rules.',
+  'message text':'Review carried messages for repeated background. Keep decisions and open work in a short summary.',
+  'tool calls':'Review carried calls for large or repeated arguments. Reference files and ranges in future calls.',
+  'tool results':'Keep required results with their calls. Save long output locally and return selected lines before the model receives it.',
+  'other message blocks':'Keep host-managed blocks intact. Review carried text and tool results first.',
+  'instructions and memory':'Move repeated examples to referenced files. Keep required instructions in place.',
+  'skills':'Load skill examples on demand and shorten repeated descriptions.',
+  'hooks':'Shorten repeated context from hooks you control.',
+  'other setup':'Review optional setup loaded by the host.',
+};
+function setupSizes(items) {
+  const sizes={};
+  for (const item of items) {
+    const group = ({
+      base_instructions:'system instructions',developer:'system instructions',tools:'tool definitions',
+      instructions:'instructions and memory',nested_memory:'instructions and memory',tool_input:'tool calls',tool_output:'tool results',
+      history:'message text',compact_summary:'message text',skill_listing:'skills',invoked_skills:'skills',skills:'skills',
+      agent_listing_delta:'tool definitions',deferred_tools_delta:'tool definitions',mcp_instructions_delta:'tool definitions',
+      hook:'hooks',hook_success:'hooks',hook_additional_context:'hooks',
+    })[item.type] ?? 'other setup';
+    sizes[group]=(sizes[group]??0)+item.bytes;
+  }
+  return sizes;
+}
+const messageGroups = new Set(['message text','tool calls','tool results','other message blocks']);
+function loadCell(key, sizes, snapshot, fallback) {
+  const bytes=sizes[key];
+  const message=messageGroups.has(key);
+  if (bytes!=null) {
+    const estimate=bytes>0 && bytes<2 ? '<1' : value(Math.round(bytes/4));
+    return message && snapshot?.messageGap ? estimate+' visible' : estimate;
+  }
+  if (!snapshot) return fallback;
+  if (message) return snapshot.messageGap ?? '0';
+  if (key==='tool definitions' || key==='system instructions') return 'Request field unavailable';
+  return 'No separate measurement';
+}
+function loadSummary(session,setup,last,coverage) {
+  const initial=session.startupRequest, follow=last?.requestLoad;
+  const start=initial?.sizes ?? setupSizes(setup);
+  const after=follow?.sizes ?? setupSizes(last?.retained?.groups ?? last?.attachments ?? []);
+  const keys=[...new Set([...Object.keys(start),...Object.keys(after)])];
+  keys.sort((a,b)=>Math.max(start[b]??0,after[b]??0)-Math.max(start[a]??0,after[a]??0));
+  const result=['## Context load summary','',
+    ...table(['Component','Startup (estimated tokens)',last?'After compaction '+last.number+' (estimated tokens)':'After compaction (estimated tokens)','What to reduce'])];
+  const startReason=setup.length ? 'Absent from visible setup' : 'No startup record';
+  const afterReason=!last ? 'No compaction' : last.retained ? 'Absent from visible history' : 'No reload measurement';
+  for (const key of keys) result.push(row([key,loadCell(key,start,initial,startReason),
+    loadCell(key,after,follow,afterReason),loadAdvice[key]]));
+  const fileBytes=files=>files && Object.keys(files).length
+    ? Math.round(Object.values(files).reduce((sum,n)=>sum+n,0)/4) : null;
+  const startFiles=fileBytes(session.startupFiles), afterFiles=fileBytes(last?.fileSizes);
+  if (startFiles!=null || afterFiles!=null) {
+    result.push(row(['Named instruction files (overlap)',startFiles==null?'No named file record':value(startFiles),afterFiles==null?(last?'No named file record':'No compaction'):value(afterFiles),
+      'Review repeated project and memory file sections. These visible bytes may already be counted above.']));
+  }
+  if (!keys.length && startFiles==null && afterFiles==null) result.push(row(['No visible measurements',startReason,afterReason,'Check the source and coverage.']));
+  const source=snapshot=>snapshot ? (snapshot.partial?'partial request record':'request record') : 'visible setup records';
+  result.push('','Estimated tokens use visible bytes / 4. Startup: '+source(initial)+'.'+
+    (last?' After compaction: '+(last.retained && !follow?'visible retained history':source(follow))+'.':' No compaction observed.')+
+    (coverage.size?' Coverage: partial.':''));
+  const input=last?.corroboratedFirst?.usage?.input_tokens?.value ?? last?.firstObserved?.usage?.input_tokens?.value;
+  if (input!=null) result.push('First observed follow-up input: '+value(input)+' host tokens.');
+  if (initial?.partial || follow?.partial) result.push('Partial request sizes include only identified blocks.');
+  if (follow?.repeated) result.push('Previously seen message entries in this request: '+value(follow.repeated)+'. A carried call does not establish a new tool execution.');
+  if (keys.some(key=>['tool definitions','tool calls','tool results','message text'].includes(key))) {
+    result.push('I can review optional tools and carried messages for a smaller setup.');
+  }
+  return result;
+}
+
+export async function markdownReport(first,file,selection,deadline,remainingBytes,projectIndex,now=Date.now(),long=false,days=7) {
+  const directory=await reportDirectory(days);
+  const target=directory && path.join(directory,'report.md');
   let handle;
   try {
-    handle=await open(target,'wx',0o600);
-    const write=lines=>handle.writeFile(lines.join('\n')+'\n');
+    handle=target && await open(target,'wx',0o600);
+    const write=lines=>handle?.writeFile(lines.join('\n')+'\n');
     const coverage=new Set(first.coverage.reasons.filter(r=>r!=='BOUNDARY_PAGE'));
     const latest=first.latestRequest?.usage;
     const summary=['# EPTI-Context report','',
@@ -72,22 +146,26 @@ export async function markdownReport(first,file,selection,deadline,remainingByte
     await write(summary);
     // Small chat preview. The file contains every boundary and component the reader could measure.
     const preview=[...summary], interval=new Map(), fileLoads=new Map();
-    const detailFile=path.join(directory,'components.tmp');
-    const details=await open(detailFile,'wx',0o600);
-    let observed=0, headroom=null;
+    const detailFile=directory && path.join(directory,'components.tmp');
+    const details=detailFile && await open(detailFile,'wx',0o600);
+    const carry=reportCarry();
+    let observed=0, headroom=null, last=null;
     try {
-      const append=lines=>details.writeFile(lines.join('\n')+'\n');
+      const append=lines=>details?.writeFile(lines.join('\n')+'\n');
       await append(['','## Component detail','',...detailHeader]);
       await append(setup.map((item,i)=>detail('Startup','',item,i+1)));
       let session=first;
       while (true) {
         const rows=history(session);
         for (const [i,b] of session.boundaries.entries()) {
+          last=b;
+          carry.observe(b);
           const before=new Map((b.before??[]).map(item=>[item.type,item.bytes]));
           const exact=b.baseStatus==='observed' && b.base!=null;
           const confirmed=b.corroboratedFirst?.usage ? b.corroboratedFirst : null;
           const sample=(exact?b.followups.find(r=>r.id===b.firstRequestId):null)??confirmed??b.firstObserved;
-          const line=row([b.number,value(b.pre),value(before.get('tool_output')),value(before.get('tool_input')),
+          const sizeAtBoundary=value(b.post)+(b.post!=null && b.provenance ? ' (summary)' : '');
+          const line=row([b.number,value(b.pre),sizeAtBoundary,value(before.get('tool_output')),value(before.get('tool_input')),
             value(exact?b.base:sample?.usage?.input_tokens.value),
             exact?'Bound request':confirmed?'Response ID and cumulative change':sample?.usage?'First observed counter only':'No request evidence',value(capacity(sample,session.format)?.remaining)]);
           if (observed<8) preview.push(line);
@@ -97,6 +175,9 @@ export async function markdownReport(first,file,selection,deadline,remainingByte
             const load=fileLoads.get(name)??{boundaries:0,bytes:0};
             load.boundaries++;load.bytes+=bytes;fileLoads.set(name,load);
             items.push(row(['Named instruction file',b.number,'',name,value(bytes),value(bytes/4),'Included in component totals.']));
+          }
+          for (const [group,bytes] of Object.entries(b.requestLoad?.sizes??{})) {
+            items.push(row(['First recorded request',b.number,'',group,value(bytes),value(bytes/4),loadAdvice[group]]));
           }
           for (const item of b.before??[]) {
             add(interval,item.type,item.bytes);
@@ -123,7 +204,7 @@ export async function markdownReport(first,file,selection,deadline,remainingByte
         remainingBytes-=session.bytesRead;
         for (const reason of session.coverage.reasons) if (reason!=='BOUNDARY_PAGE') coverage.add(reason);
       }
-    } finally {await details.close();}
+    } finally {await details?.close();}
     if (!observed) preview.push('','No compaction observed.');
     if (observed>8) preview.push('','Showing eight boundaries here. See the report for all '+observed+'.');
     const advice=[...interval].sort((a,b)=>b[1]-a[1]).find(([type,bytes])=>bytes>0 && reviewFor(type));
@@ -144,18 +225,22 @@ export async function markdownReport(first,file,selection,deadline,remainingByte
       }
     } else notes.push('No named instruction-file content observed. Hidden host input cannot be attributed.');
     notes.push('Files with the same base name are grouped. Counts describe visible records only; bytes are already included in the component tables.');
+    notes.push(...carry.lines(first.boundaryCount));
     const daily=await readDailySavings(first,file,selection,projectIndex,now,deadline);
     notes.push(...savingsLines(daily));
-    await write(notes);
+    const compact=loadSummary(first,setup,last,coverage);
+    await write([...notes,'',...compact]);
+    const output=long?[...preview,...notes,'',...compact]:compact;
+    if (!target) return [...output,'','Report file storage disabled.'].join('\n')+'\n';
     const input=await open(detailFile,'r');
     try {for await (const chunk of input.createReadStream({autoClose:false})) await handle.writeFile(chunk);} finally {await input.close();}
     await rm(detailFile);
     await handle.close();handle=null;
     const link=target.replaceAll('\\','/').replaceAll('<','%3C').replaceAll('>','%3E');
-    return [...preview,...notes,'','[Full Markdown report](<'+link+'>)',''].join('\n');
+    return [...output,'','[Full Markdown report](<'+link+'>)',''].join('\n');
   } catch(error) {
     await handle?.close();
-    await rm(directory,{recursive:true,force:true});
+    if (directory) await rm(directory,{recursive:true,force:true});
     throw error;
   }
 }

@@ -1,4 +1,5 @@
 // Byte counts describe visible source text at a named phase. Opaque host input has no allocation.
+import { inspectReportText, reportSample, reportText } from './report-carry.mjs';
 import { createHash } from 'node:crypto';
 
 export const fingerprint=Symbol('local content identity');
@@ -41,6 +42,7 @@ const family = {
 export function retainedItems(history,identify=true) {
   if (!Array.isArray(history)) return null;
   const items=[],files={};
+  const sample=identify ? reportSample() : null;
   const groups=new Map();
   let opaque=0, visible=0;
   function add(type,text,item,part,key,tool) {
@@ -75,11 +77,25 @@ export function retainedItems(history,identify=true) {
         const name=entry.role==='user' && headerLabel(part.text);
         if (name) {type='instructions';files[name]=(files[name]??0)+Buffer.byteLength(part.text);}
         const key=type==='instructions' && part.text.includes('\n') ? part.text.split('\n',1)[0].trimEnd() : null;
+        if (sample && type==='history' && entry.role==='user') inspectReportText(sample,part.text);
         add(type,part.text,item,i+1,key);
       }
+    } else if (entry?.type==='function_call' && typeof entry.arguments==='string') {
+      add('tool_input',entry.arguments,item,1);
+    } else if (entry?.type==='custom_tool_call' && typeof entry.input==='string') {
+      add('tool_input',entry.input,item,1);
+    } else if (['function_call_output','custom_tool_call_output'].includes(entry?.type)) {
+      if (typeof entry.output==='string') add('tool_output',entry.output,item,1);
+      else if (Array.isArray(entry.output)) {
+        for (const [i,part] of entry.output.entries()) {
+          if (['text','input_text','output_text'].includes(part?.type) && typeof part.text==='string') add('tool_output',part.text,item,i+1);
+          else opaque++;
+        }
+      } else opaque++;
     } else {opaque++;}
   }
-  return {items,...(Object.keys(files).length?{files}:{}),groups:[...groups].map(([type,bytes])=>({type,bytes})),visible,opaque};
+  if (sample) sample.partial ||= opaque>0;
+  return {...(sample?{[reportText]:sample}:{}),items,...(Object.keys(files).length?{files}:{}),groups:[...groups].map(([type,bytes])=>({type,bytes})),visible,opaque};
 }
 
 export function reviewFor(type) {

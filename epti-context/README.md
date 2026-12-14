@@ -1,6 +1,26 @@
 # EPTI-Context
 
-What filled this session before it compacted? Run one command in Claude Code or Codex to see how large the visible startup instructions and tool definitions were, how much input the host recorded before each compaction, and which visible content is worth shortening first. The chat includes the startup and compaction tables, a rolling 24-hour savings scenario and a link to the detailed local Markdown report.
+What filled this session before it compacted? Run one command in Claude Code or Codex to see how large the visible startup instructions and tool definitions were, how much input the host recorded before each compaction, and which visible content is worth shortening first. The default chat output is one table with estimated startup and reload tokens and reduction advice. In Claude use `/epti-context:context long`; in Codex use `$epti-context:context long` for the detailed view. Both provide a link to the full local report. The CLI accepts `report --long`.
+
+When Claude records the request shape and message references, the report measures the serialized tool definitions, system instructions and visible message blocks in the first recorded main request at startup and after compaction. A repeated message reference shows inclusion in another request. It does not prove another disk read or tool execution. A kept prefix and missing message references can leave the measurement partial. Without a request record the table uses visible setup or retained history. A zero for a missing message category means the complete recorded message list contained no such block. An incomplete list carries a reason, and a partial byte count is marked visible. Sizes are estimates based on bytes. Review optional tools and old messages before changing future loads; keep required call and result pairs together.
+
+## Keep reports out of future compactions
+
+The long report checks the selected session for repeated visible user text at distinct compactions. Codex evidence uses retained user messages. Claude evidence uses the visible message references of the first recorded main request after each boundary. A partial snapshot can show a match. Edited text, hidden messages and missing snapshots can hide repeats. Only byte counts and aggregate matches appear in the report.
+
+All visible user text blocks of at least 512 bytes qualify for exact matching, in any language. The report separately labels likely documents by a title or structured layout. Exact matches exclude edited blocks. When only trailing punctuation or spacing changes, the shared text of a newly seen variant is counted separately. Other edits remain outside this estimate. At 4,096 repeated bytes it suggests reviewing what can be replaced by a reference. Measured bytes cannot establish billed tokens or savings.
+
+By default even the long report reads one session. Request project history with `report --long --project-history` for the project-wide daily table. An administrator can set `EPTI_CONTEXT_HISTORY=active` to require the current host session and reject file or history selection, `session` to disable project discovery, or `project` to enable project history by default. Set `EPTI_CONTEXT_REPORT_DAYS` to 0 for output without a file, or 1 through 365 for local report retention (default 7). Expired managed reports are removed on the next file-producing run. Older reports under the previous temporary path remain under user control.
+
+Keep the full report or submission in its original local file. For material already pasted into chat, keep a local source reference to the specific message or save the original once. Maintain one short note in a stable location you control:
+
+| Handoff field | What to keep |
+| --- | --- |
+| Decision | The current decision and any constraint that still applies. |
+| Open work | The next action and the check that will establish completion. |
+| Source | A local path and heading or message location for each original. |
+
+Start a fresh session with the note. For later updates, give the path and the changed section. Update the same note when a decision changes. Keep it outside automatically loaded instructions. Run the long report again after comparable compactions to check whether repeats decreased. The plugin reads recorded evidence; the host controls the history of an existing session.
 
 ## Install and run
 
@@ -48,7 +68,7 @@ Project collection streams recent candidates under a shared additional 1 GiB rea
 
 ## Report options
 
-The normal CLI entry is `report --host codex` or `report --host claude`. The existing tables describe the selected session. The daily table also checks recent sessions in the same host and project. Codex uses a compatible versioned local thread index. Claude checks only the matching project folder. Explicit file or session selection limits the daily totals to that session. When the source is unavailable, select a file you have permission to read with `--transcript FILE`. A file without project identity is marked unbound_local_file. Comparing files requires a matching project binding.
+The normal CLI entry is `report --host codex` or `report --host claude`. The existing tables describe the selected session. With project history enabled the daily table also checks recent sessions in the same host and project. Codex uses a compatible versioned local thread index. Claude checks only the matching project folder. Explicit file or session selection limits the daily totals to that session. When the source is unavailable, select a file you have permission to read with `--transcript FILE`. A file without project identity is marked unbound_local_file. Comparing files requires a matching project binding.
 
 | Option | Behavior |
 | --- | --- |

@@ -140,6 +140,24 @@ function listAll(directory) {
   ]);
 }
 
+// Host settings are available at invocation, before a reference file is read.
+{
+  const work = workCopy('entry-settings');
+  const made = build(work);
+  const checks = [['build exits 0', made.status === 0]];
+  for (const [skill, keys] of Object.entries({
+    policy:['default_profile','e2e_gate'], audit:['default_profile'], status:['default_profile','e2e_gate'], e2e:['e2e_gate'],
+  })) {
+    const entry = fs.readFileSync(path.join(work,'skills',skill,'SKILL.md'),'utf8');
+    const workflow = fs.readFileSync(path.join(work,'skills',skill,'references','workflow.md'),'utf8');
+    const codex = fs.readFileSync(path.join(work,'codex','skills',skill,'SKILL.md'),'utf8');
+    for (const key of keys) checks.push([skill+' entry carries '+key, entry.includes('${user_config.'+key+'}')]);
+    checks.push([skill+' references use the entry settings', !workflow.includes('user_config.')]);
+    checks.push([skill+' Codex entry has the fixed default', codex.includes('`auto`') && !codex.includes('user_config.')]);
+  }
+  record('host settings are bound in skill entries',checks);
+}
+
 // 7. The epti-context skill: the report runs with --host codex from a path inside the plugin.
 {
   const work = workCopy('epti-context-build');
@@ -150,7 +168,7 @@ function listAll(directory) {
     ['build exits 0 (got ' + made.status + ')', made.status === 0],
     ['check after the build exits 0 (got ' + after.status + ')', after.status === 0],
     ['the command reads the session from the host', skill.includes('report --host codex\n') && !skill.includes('--view model') && skill.includes('../../../runtime/context-watch.mjs')],
-    ['the selection and path instructions are present', skill.includes('Expand the script to an absolute path from this skill directory') && skill.includes('all Markdown tables') && skill.includes('--transcript FILE')],
+    ['the selection and path instructions are present', skill.includes('Expand the script to an absolute path from this skill directory') && /all (?:Markdown )?tables/.test(skill) && skill.includes('local handoff') && skill.includes('--transcript FILE')],
     ['no Claude token is left', !/CLAUDE_|\$\{|\/epti-context:/.test(skill)],
   ]);
 }

@@ -2,6 +2,36 @@
 
 Every change to EPTI is recorded here. Versions follow semantic versioning.
 
+## EPTI 0.5.0-dev.9 and EPTI-Context 0.2.0-dev.15
+
+- Keep unchanged specifications in code reviews. Size unresolved rule detail by profile and preserve mandatory checks.
+- Count repeated visible user text across languages and separate likely document bytes. Limit the default history scope to one session and support managed report retention.
+- Include the reproducible Windows bundle in the release inventory.
+
+## EPTI-Context 0.2.0-dev.14 (local development)
+
+- Check repeated report and submission text across compactions in the long view. Recommend a local handoff when visible repeats reach 4,096 bytes.
+
+## EPTI-Context 0.2.0-dev.13 (local development)
+
+- Distinguish zero message blocks in complete requests from missing evidence in the short report. Label partial message sizes and missing phases.
+
+## EPTI-Context 0.2.0-dev.12 (local development)
+
+- Show setup and reload estimates with reduction advice in one table. Use the long view for the full history and daily report.
+- Measure visible tool definitions and message blocks from recorded Claude requests.
+
+## EPTI 0.5.0-dev.8 and EPTI-Context 0.2.0-dev.11 (local development)
+
+- Allow read-only review commands in projects with a linked Git directory. Task state still requires the original identity checks.
+- Preserve Claude measurements across permission mode records.
+
+## EPTI 0.5.0-dev.7 and EPTI-Context 0.2.0-dev.10 (local development)
+
+- Read Claude profile and gate settings from skill entries and link the main plugin to its V2 privacy notice.
+- Allow selected rule sections to be read once while preserving profile coverage and project checks.
+- Preserve startup and follow-up measurements across Claude routing and cost records. Show the size recorded at compaction separately from the next request input.
+
 ## EPTI-Context 0.2.0-dev.9
 
 - Explain how to limit command output before it reaches the model.

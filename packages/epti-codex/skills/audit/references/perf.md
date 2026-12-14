@@ -10,7 +10,7 @@
 
 ### PERF-03: Polling Interval
 - Severity: MEDIUM
-- Verify: Minimum thirty seconds for data polling; sixty seconds for monitoring.
+- Verify: Polling frequency meets the project's freshness and load budgets. Verify the expected request rate under normal and peak use. When the budget is missing, record the gap.
 
 ### PERF-04: Cache Lifecycle Discipline
 - Severity: HIGH

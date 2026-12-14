@@ -1,16 +1,14 @@
 # EPTI status
 
 Paths in this skill are relative to the directory that holds this SKILL.md.
-This host offers no plugin settings, so the configured default profile is always `auto`.
-This host offers no plugin settings, so the configured E2E gate is always `auto`.
 
 Report the items below as one short table, in this order. Run no audit and change nothing.
 
 | Item | How to determine it |
 | --- | --- |
 | Version | The `version` field in `../../../.codex-plugin/plugin.json`. |
-| Default profile | `auto`. An unset value means `auto`. |
-| E2E gate | `auto`. An unset value means `auto`: `$epti:e2e` starts on its own for a user-visible flow that changed across apps, services, or environments, or that the user reported failing. `off`: only on request. |
+| Default profile | Use the value from the skill entry. An unset value means `auto`. |
+| E2E gate | Use the value from the skill entry. An unset value means `auto`: EPTI calls for `$epti:e2e` for a user-visible flow that changed across apps, services, or environments, or that the user reported failing. `off`: only on request. |
 | Journey catalogs | The files under `.epti/journeys/` in the project root, or `none`. |
 | Overlay | Whether `.epti/overlay.md` exists in the project root. If it does, list the files it links and mark any that are missing. |
 | Overlay language | If an overlay exists: whether every entry is English. Report a non-English entry by location only (`path:line`). Never echo or translate it. |

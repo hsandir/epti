@@ -4,7 +4,7 @@
   "files": [
     [
       ".codex-plugin/plugin.json",
-      "79f45d05cf356e4d7eaa1dff912f00d925e0310ed2fc787ef3ed3dcc2b924c8c"
+      "ecd3a8339b30bfd59b2b242d77424b5b09742e35e8976926aba18d1474f2264f"
     ],
     [
       "LICENSE",
@@ -12,11 +12,11 @@
     ],
     [
       "PRIVACY.md",
-      "b8635e72161a8bbc37352dcd7427f401691a1b4b9719c066cb43221032ab5220"
+      "848b4b6322e15ad60477d8489b7fb6585103ca09ba28ef3f9e4efe887aeff90a"
     ],
     [
       "README.md",
-      "26c9093813d5561c13313888d562c9d27a6b5ae02b2df8f87918a115a0ec17ee"
+      "053c95d2c96d666cb22abe75515e4e25f1c2425b4bce5ef5050268be3deb1a90"
     ],
     [
       "hooks/codex-hooks.json",
@@ -36,7 +36,7 @@
     ],
     [
       "runtime/context/composition.mjs",
-      "feb4801b20a73d713cda3b11e759613c2991fd704e781db72d1c59561f8809a0"
+      "1f57741a25ea61a99798d35e30d8bccd6c0732bbfa30e083bd157473830e1f9a"
     ],
     [
       "runtime/context/continuity.mjs",
@@ -48,7 +48,7 @@
     ],
     [
       "runtime/context/daily-reader.mjs",
-      "3300cfe1689ae7aaeecbae837b2bfed02496212aad53ab4d9144d6e9b0f29da1"
+      "807c8370f0105ce9f3360712fa416d5d2a7d61f78fb1884c137ccaf8ccf270df"
     ],
     [
       "runtime/context/data/tariffs.v1.json",
@@ -68,7 +68,7 @@
     ],
     [
       "runtime/context/markdown.mjs",
-      "97d156be1267070ab15a67922e64d67e5de29cd7cc8d5ed077b84ec304f18d73"
+      "7dde0300a9f34beb582b080b70ba8b95b2f598357eef3fe9ecda32d3f0bbe336"
     ],
     [
       "runtime/context/numbers.mjs",
@@ -76,11 +76,19 @@
     ],
     [
       "runtime/context/options.mjs",
-      "9f42390ed98dd558b67dd062371f47bb3142e73ada50a40c738acb0f64e822fe"
+      "0da6729a1c22337222c6c83ce206411ec321e9dce6e2c91cfbab73239f3574d2"
     ],
     [
       "runtime/context/readers.mjs",
-      "7e4339317a329fc70e72036a1aeb4e30fa455134df0a630d5b0a3fd827f03a29"
+      "4a4835f092cf17600aa794a34899b6924d77d1964297de802ceb9c5cc7af0c89"
+    ],
+    [
+      "runtime/context/report-carry.mjs",
+      "f3bc6ddc52d11478971d2b5bd38db7a2e477ae5725335a019a3f9ade4d7e2861"
+    ],
+    [
+      "runtime/context/report-storage.mjs",
+      "295d6501f7ea426964fdb1f7914e80556e6fe65dda76213293a41467c976b0a6"
     ],
     [
       "runtime/context/report-worker.mjs",
@@ -88,7 +96,11 @@
     ],
     [
       "runtime/context/report.mjs",
-      "b2fb8fdd78d3a6dc62d7f8cec316abf88ac313abb77c8814aa9cc8807b9a7881"
+      "2fa779379604b6f7246c374e04365d8630d1634852b4d9b6d02df7b19b7752e1"
+    ],
+    [
+      "runtime/context/request-load.mjs",
+      "36194fba183c250c66966a154b1319c6c79ac9393605c7b47e66a3e351c456e7"
     ],
     [
       "runtime/context/savings.mjs",
@@ -108,7 +120,7 @@
     ],
     [
       "runtime/footprint.v1.json",
-      "11426681d83b10e7e0a0ce393dd05fa37712fd80eab2f10ead7d7e3758e36b86"
+      "92096a46f30f884c0593c3caea0562db9c785734baaa5040927f750a707e9cc3"
     ],
     [
       "schemas/context-event.schema.json",
@@ -128,7 +140,7 @@
     ],
     [
       "skills/context/SKILL.md",
-      "5459715abeab675469d91f5244a1ae3b876143a06fab6f3e99a4af0061e5730a"
+      "cb4116a17763c728cc7e136fa6b6d3dd49faeed5a26a790a59c08759c07ee203"
     ]
   ]
 }
