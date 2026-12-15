@@ -14,7 +14,10 @@ for (const host of ['claude','codex']) {
   const manifest = JSON.parse(read(dir + '/plugin.json'));
   const files = new Map();
   if (host === 'codex') manifest.skills = './skills/';
-  else files.set(dir + '/icon.png', read(dir + '/icon.png'));
+  else {
+    files.set(dir + '/icon.png', read(dir + '/icon.png'));
+    files.set('hooks/hooks.json',lf(read('hooks/hooks.json')));
+  }
   files.set(dir + '/plugin.json', Buffer.from(JSON.stringify(manifest,null,2) + '\n'));
   for (const name of ['LICENSE','PRIVACY.md']) files.set(name,lf(read(name)));
   files.set('README.md',lf(read('packaging/main-README.md')));

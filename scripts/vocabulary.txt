@@ -1649,6 +1649,7 @@ forces
 foreign
 forges
 forgets
+fork
 forked
 form
 formal
@@ -3463,6 +3464,7 @@ resulting
 results
 resume
 resumed
+resumes
 resuming
 retain
 retained

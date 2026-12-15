@@ -241,3 +241,19 @@ test('reviewing changed code against an unchanged contract keeps traceability an
     assert.equal(Boolean(byId('UX-01').body),profile==='deep');
   }
 });
+
+test('Claude package registers a bounded engineering policy reminder on session changes', () => {
+  const hookFile=new URL('packages/epti-claude/hooks/hooks.json',root);
+  const config=JSON.parse(fs.readFileSync(hookFile,'utf8'));
+  assert.deepEqual(Object.keys(config.hooks),['SessionStart']);
+  const [entry]=config.hooks.SessionStart;
+  const matcher=new RegExp(entry.matcher);
+  for (const event of ['startup','resume','clear','compact']) assert.ok(matcher.test(event));
+  assert.equal(entry.hooks.length,1);
+  const hook=entry.hooks[0];
+  assert.equal(hook.type,'command');
+  assert.match(hook.command,/^echo "[a-zA-Z0-9 :/.,-]+"$/);
+  assert.match(hook.command,/engineering.*epti:policy/);
+  assert.ok(Buffer.byteLength(hook.command)<=220);
+  assert.ok(!fs.existsSync(new URL('packages/epti-codex/hooks/hooks.json',root)));
+});

@@ -1,6 +1,6 @@
 # EPTI V2 acceptance record
 
-Design revision (3), section 21, is the release contract. Main EPTI 0.5.0-dev.9 is a development build. Use the baseline comparison for the requirement groups, published behavior and target tests. A passing development check covers only the named behavior. The release decision remains inconclusive.
+Design revision (3), section 21, is the release contract. Main EPTI 0.5.0-dev.10 is a development build. Use the baseline comparison for the requirement groups, published behavior and target tests. A passing development check covers only the named behavior. The release decision remains inconclusive.
 
 | Area | Implemented and locally testable | Open release evidence or work |
 | --- | --- | --- |

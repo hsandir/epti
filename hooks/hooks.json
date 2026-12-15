@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "^(startup|resume|clear|compact|fork)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"Before the first engineering action, use /epti:policy to select the review profile. If the current task already has a profile, continue it. Follow project instructions and verify the result.\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

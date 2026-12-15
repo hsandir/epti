@@ -4,7 +4,7 @@
   "files": [
     [
       ".codex-plugin/plugin.json",
-      "c775b17c6250414652ddb038403bb28adf843930f946a766b607146acc45a4d4"
+      "25dcce8f70d0cd8fa3467cb77b1f51886138302fb743f6062ecc07f65f3ae273"
     ],
     [
       "LICENSE",
@@ -12,11 +12,11 @@
     ],
     [
       "PRIVACY.md",
-      "3865c67ec1fc8ab4342e2f9d93c85afd3dd6ea81a195f72a3124afc57dbee260"
+      "81234991b4797e4b7ae9d77d03a68ba80eb192d58756535cdb660b5dd36d2426"
     ],
     [
       "README.md",
-      "4e6726585da4fd14ac71ec86568041e1ea10218b852737890ee2b699b7c46208"
+      "0e758db39edc82bb97c81ef614022e3b5ecfb093d1d61b2642da00a5d6a4fe0d"
     ],
     [
       "runtime/epti.mjs",

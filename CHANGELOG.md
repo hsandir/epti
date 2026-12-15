@@ -2,6 +2,10 @@
 
 Every change to EPTI is recorded here. Versions follow semantic versioning.
 
+## EPTI 0.5.0-dev.10
+
+- Load a short engineering policy reminder on Claude session start and compaction.
+
 ## EPTI 0.5.0-dev.9 and EPTI-Context 0.2.0-dev.15
 
 - Keep unchanged specifications in code reviews. Size unresolved rule detail by profile and preserve mandatory checks.
