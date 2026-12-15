@@ -1,4 +1,17 @@
 {
-  "description": "SessionStart precedes the follow-up request. Automatic delivery is unqualified.",
-  "hooks": {}
+  "description": "Show a local boundary notice after Claude compaction.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/runtime/context/compact-notice.mjs\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
 }

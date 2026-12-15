@@ -6,7 +6,7 @@ The normal report writes a redacted Markdown file under the local temporary dire
 
 The report shows numeric measurements, status and local references. The host can retain a tool response and send it to the model. A redirected output has an unknown recipient and stays redacted. Private attachment names, paths, message bodies and command output are excluded. A cursor grants no access. Selecting the source again rechecks its binding.
 
-The automatic SessionStart path is disabled on both hosts. The compatibility command with no arguments exits silently without reading stdin or opening the transcript.
+On Claude a SessionStart hook for compact reads only the final 1 MiB of the active local transcript and returns a terminal notice with numeric counts and a timestamp if available. It writes no file, sends no content to a service and adds no model instructions. Set `EPTI_CONTEXT_COMPACT_NOTICE=off` to disable it. The Codex hook is disabled. The compatibility command with no arguments exits silently without reading stdin or opening the transcript.
 
 Continuity is optional and read-only. A task ID, projection file, environment setting or imported document cannot grant access to task records. Without an authorized provider, the explicit report still works.
 

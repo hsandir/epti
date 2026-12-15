@@ -2,6 +2,10 @@
 
 Every change to EPTI is recorded here. Versions follow semantic versioning.
 
+## EPTI-Context 0.2.0-dev.16
+
+- Show a local Claude terminal notice after manual or automatic compaction with recent boundary counts when available.
+
 ## EPTI 0.5.0-dev.10
 
 - Load a short engineering policy reminder on Claude session start and compaction.

@@ -8,7 +8,7 @@
     ],
     [
       ".claude-plugin/plugin.json",
-      "a2ae8c040f52b65d6e7057615d639c43c3b72c6d064234c9150f53a34109e978"
+      "b1edc673fd680edbe2fc2a790458496430e403d715ab43a60dc0ac921f5fbc0d"
     ],
     [
       "LICENSE",
@@ -16,15 +16,15 @@
     ],
     [
       "PRIVACY.md",
-      "848b4b6322e15ad60477d8489b7fb6585103ca09ba28ef3f9e4efe887aeff90a"
+      "55d61f141edc0bb7cc9ba5e4ca9c1fc8b02dada2f41a225e115829ba509c293e"
     ],
     [
       "README.md",
-      "053c95d2c96d666cb22abe75515e4e25f1c2425b4bce5ef5050268be3deb1a90"
+      "98a59dca9429147fa2f6b6355f89e13526cecb927b8f6933408635a5d09c5a11"
     ],
     [
       "hooks/hooks.json",
-      "18a65ff30e8b52f634783705e11e5765c6d5248b7b3dfe4e0431812b88639c27"
+      "f1e8105d8e41d3b743f93cac5fefbd2b7e023ac64d37a3a3db98dba567dc738f"
     ],
     [
       "runtime/context-watch.mjs",
@@ -37,6 +37,10 @@
     [
       "runtime/context/cli.mjs",
       "a04a1020672c7422cadfc7dfe3239630b35fa89292cb4d466b6bb61329606591"
+    ],
+    [
+      "runtime/context/compact-notice.mjs",
+      "f0719761623f236bdfbed9f441e92e73d1581a5d918d50056fc8e7b293b3094a"
     ],
     [
       "runtime/context/composition.mjs",

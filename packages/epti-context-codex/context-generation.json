@@ -4,7 +4,7 @@
   "files": [
     [
       ".codex-plugin/plugin.json",
-      "ecd3a8339b30bfd59b2b242d77424b5b09742e35e8976926aba18d1474f2264f"
+      "7b7b9684b7cabf4f76d48148bef245b0c1f46f39da9c2b85cb70d5a0efb70319"
     ],
     [
       "LICENSE",
@@ -12,11 +12,11 @@
     ],
     [
       "PRIVACY.md",
-      "848b4b6322e15ad60477d8489b7fb6585103ca09ba28ef3f9e4efe887aeff90a"
+      "55d61f141edc0bb7cc9ba5e4ca9c1fc8b02dada2f41a225e115829ba509c293e"
     ],
     [
       "README.md",
-      "053c95d2c96d666cb22abe75515e4e25f1c2425b4bce5ef5050268be3deb1a90"
+      "98a59dca9429147fa2f6b6355f89e13526cecb927b8f6933408635a5d09c5a11"
     ],
     [
       "hooks/codex-hooks.json",
@@ -33,6 +33,10 @@
     [
       "runtime/context/cli.mjs",
       "a04a1020672c7422cadfc7dfe3239630b35fa89292cb4d466b6bb61329606591"
+    ],
+    [
+      "runtime/context/compact-notice.mjs",
+      "f0719761623f236bdfbed9f441e92e73d1581a5d918d50056fc8e7b293b3094a"
     ],
     [
       "runtime/context/composition.mjs",

@@ -89,7 +89,7 @@ The reader processes large rows within a bounded buffer. Oversized records can c
 
 A compaction event, summary size, first eligible request input and full active context represent different observations. Missing request-start evidence prevents attributing a completion to a compaction. A confirmed zero remains zero. Input-equivalent estimates require matching tariff and usage fields.
 
-SessionStart precedes the first eligible request. Both shipped host profiles disable automatic delivery. The explicit report works independently. No background service polls the session. An explicit invocation starts one bounded worker.
+The Claude package displays a terminal notice after automatic or manual compaction. It shows the latest matching boundary recorded in the last two minutes, with its time and available before and after token counts. If a later assistant request is visible while the current boundary counters are pending, it shows that request with its own timestamp and label. When neither measurement is visible in the final 1 MiB, it explains the gap. The post-compaction count describes the recorded compacted state. A first follow-up request and remaining capacity need separate evidence. Set `EPTI_CONTEXT_COMPACT_NOTICE=off` to silence the notice. Codex has no automatic notice. The explicit report works independently. No background service polls the session. An explicit invocation starts one bounded worker.
 
 From the repository root, run `node scripts/build-codex.mjs`, then `node scripts/build-context-packages.mjs`. Verify with `node scripts/build-context-packages.mjs --check` and `node epti-context/scripts/test-context-watch.mjs`. See [privacy](PRIVACY.md).
 
@@ -99,8 +99,8 @@ From the repository root, run `node scripts/build-codex.mjs`, then `node scripts
 | --- | --- |
 | Windows, Node 24.15.0, Codex CLI 0.172.0 | The local package was installed and enabled. The installed report read an exact selected live Codex session and returned numeric latest and cumulative observations. Unrecognized event types left coverage partial. A later selected session contained three observed compactions, retained component sizes and native token counters. |
 | Claude Code on Windows | Strict directory validation and synthetic Claude JSONL fixtures. Live host invocation and post-compaction measurement remain unqualified. |
-| Automatic warning on either host | Disabled. No qualified native first-request, recipient and atomic delivery contract. |
+| First eligible request warning on either host | Disabled. No qualified native first-request, recipient and atomic delivery contract. |
 | Read-only continuity | Local tests cover a trusted adapter, successful and revoked grants, unavailable sources and bounded pages. The main V2 plugin is available. A real host grant provider remains pending. |
 | Other operating systems, workload cost and task outcomes | No live qualification or comparative user study in this run. |
 
-Development package version: 0.2.0-dev.6.
+Development package version: 0.2.0-dev.16.
