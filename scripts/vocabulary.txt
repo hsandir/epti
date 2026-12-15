@@ -1723,6 +1723,7 @@ get
 gets
 gettempdir
 getuid
+gh
 ghost
 gi
 git
@@ -2786,6 +2787,7 @@ pages
 pagination
 paid
 pair
+paired
 pairs
 paragraph
 parallel
@@ -3553,6 +3555,7 @@ ruleset
 run
 runnable
 runner
+runners
 running
 runpy
 runs
@@ -3727,6 +3730,7 @@ signals
 signature
 signatures
 signed
+signer
 significant
 signing
 signs
@@ -3925,6 +3929,7 @@ sublicense
 submission
 submissions
 submit
+submitted
 submitting
 subpaths
 subprocess
@@ -3960,6 +3965,7 @@ suite
 suites
 sum
 summaries
+summarize
 summarizes
 summary
 sums
@@ -4088,6 +4094,7 @@ three
 threshold
 thresholds
 through
+throughout
 throw
 throws
 thumbs
@@ -4540,6 +4547,7 @@ year
 yet
 yield
 yields
+yml
 you
 younger
 your
