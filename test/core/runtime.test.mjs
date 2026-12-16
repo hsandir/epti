@@ -245,7 +245,6 @@ test('reviewing changed code against an unchanged contract keeps traceability an
 test('Claude package registers a bounded engineering policy reminder on session changes', () => {
   const hookFile=new URL('packages/epti-claude/hooks/hooks.json',root);
   const config=JSON.parse(fs.readFileSync(hookFile,'utf8'));
-  assert.deepEqual(Object.keys(config.hooks),['SessionStart']);
   const [entry]=config.hooks.SessionStart;
   const matcher=new RegExp(entry.matcher);
   for (const event of ['startup','resume','clear','compact']) assert.ok(matcher.test(event));

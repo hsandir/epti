@@ -8,7 +8,7 @@
     ],
     [
       ".claude-plugin/plugin.json",
-      "0b79087fcea851e069195660212ba7d042a378b2533ef9c4205e7c313cbc7d9a"
+      "91db9f308a9e504cf27056b7bd42573f74e0fdae2084d377c0f9b4fcdddecc85"
     ],
     [
       "LICENSE",
@@ -16,15 +16,19 @@
     ],
     [
       "PRIVACY.md",
-      "81234991b4797e4b7ae9d77d03a68ba80eb192d58756535cdb660b5dd36d2426"
+      "6122deaabb6854f7772c2951edbc6f6f52068c2478a48916f5260e23309949a6"
     ],
     [
       "README.md",
-      "0e758db39edc82bb97c81ef614022e3b5ecfb093d1d61b2642da00a5d6a4fe0d"
+      "af1fa6c696b39d8015c57a0fba7e7e9be7a36bb13670fa9185de88d773956cbd"
     ],
     [
       "hooks/hooks.json",
-      "9b7e9f4245a6390fe0a81f85115e766c99e271b5c5606ce80ae5d99ebefbb3ed"
+      "775e607b9bfbf8f15feec2b49ec768a48acac5eb64d1070543772974cdd07d4e"
+    ],
+    [
+      "hooks/policy-edit.mjs",
+      "0d194b2bd29a975b8e81d8e8f729b044ed4a783b5cd4bfbffd500eaa0a929a7a"
     ],
     [
       "runtime/epti.mjs",

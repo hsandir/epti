@@ -16,7 +16,7 @@ for (const host of ['claude','codex']) {
   if (host === 'codex') manifest.skills = './skills/';
   else {
     files.set(dir + '/icon.png', read(dir + '/icon.png'));
-    files.set('hooks/hooks.json',lf(read('hooks/hooks.json')));
+    for (const name of ['hooks/hooks.json','hooks/policy-edit.mjs']) files.set(name,lf(read(name)));
   }
   files.set(dir + '/plugin.json', Buffer.from(JSON.stringify(manifest,null,2) + '\n'));
   for (const name of ['LICENSE','PRIVACY.md']) files.set(name,lf(read(name)));

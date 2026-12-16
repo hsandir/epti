@@ -2,6 +2,10 @@
 
 Every change to EPTI is recorded here. Versions follow semantic versioning.
 
+## EPTI 0.5.0-dev.11
+
+- Check for an observed policy or explicit profile invocation before native Claude main-session edits.
+
 ## EPTI-Context 0.2.0-dev.16
 
 - Show a local Claude terminal notice after manual or automatic compaction with recent boundary counts when available.

@@ -652,6 +652,7 @@ cleanup
 clear
 clearer
 clearly
+clears
 cli
 client
 clients
@@ -2611,6 +2612,7 @@ normally
 normative
 not
 note
+notebook
 noted
 notes
 nothing
@@ -3779,6 +3781,7 @@ skippable
 skipped
 skipping
 skips
+slash
 slice
 slots
 slow
@@ -4006,6 +4009,7 @@ suspends
 swallow
 swap
 sweep
+switch
 symbol
 symbolic
 symbols
