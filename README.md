@@ -8,14 +8,14 @@ For example, a webhook handler passes its unit test. Ask EPTI to review a sender
 
 | Install | Use it when | What you get |
 | --- | --- | --- |
-| **EPTI** (0.5.0-dev.11) | You are reviewing a change or deciding whether to hand it off. | Findings tied to code and checks, with verification gaps made explicit. EPTI selects relevant checks from 119 rules across 22 engineering domains. |
+| **EPTI** (0.5.0-dev.12) | You are reviewing a change or deciding whether to hand it off. | Findings tied to code and checks, with verification gaps made explicit. EPTI selects relevant checks from 119 rules across 22 engineering domains. |
 | **[EPTI-Context](epti-context/README.md)** (0.2.0-dev.16) | A long session keeps compacting and you want to know what to shorten. | One table of visible setup costs and reduction advice, with compaction history in the full report. |
 
 ## Install
 
 **Install the V2 development packages directly from GitHub. Neither plugin is published in the official Codex or Claude store.** The first command registers this repository with your host. The second installs EPTI. Run both in your terminal.
 
-For the 2026-12-16 build on Windows, download the [Claude bundle and standalone ZIP files](https://github.com/hsandir/epti/releases/tag/v2-dev-2026-12-16). Extract the Claude bundle and run `Install-Claude.cmd` to install both plugins. Keep the extracted folder as the local install source.
+For the 2026-12-17 build on Windows, download the [Claude bundle and standalone ZIP files](https://github.com/hsandir/epti/releases/tag/v2-dev-2026-12-17). Extract the Claude bundle and run `Install-Claude.cmd` to install both plugins. Keep the extracted folder as the local install source.
 
 **Codex**
 
@@ -33,7 +33,7 @@ claude plugin install epti@epti-v2
 
 For the session report, use `epti-context@epti-v2` in the second command. Both plugins can be installed independently. EPTI-Context and the optional EPTI evidence runtime use Node.js 24. The main review skills also support advisory review without Node.
 
-For a reproducible install, pin the source to tag `v2-dev-2026-12-16` or verify the downloaded ZIP against that release's SHA-256 inventory. To roll back, select the earlier release, install its packages and restart the host. Keep each extracted Windows release in its own directory.
+For a reproducible install, pin the source to tag `v2-dev-2026-12-17` or verify the downloaded ZIP against that release's SHA-256 inventory. To roll back, select the earlier release, install its packages and restart the host. Keep each extracted Windows release in its own directory.
 
 ## Try your first review
 

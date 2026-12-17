@@ -2,6 +2,10 @@
 
 Every change to EPTI is recorded here. Versions follow semantic versioning.
 
+## EPTI 0.5.0-dev.12
+
+- Require a shipped replacement, its code path, production use and contract parity for a SAFE deletion verdict under QUAL-06. Track unfinished work and cite the owner decision for retired features.
+
 ## EPTI 0.5.0-dev.11
 
 - Check for an observed policy or explicit profile invocation before native Claude main-session edits.

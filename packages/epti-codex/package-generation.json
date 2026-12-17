@@ -4,7 +4,7 @@
   "files": [
     [
       ".codex-plugin/plugin.json",
-      "b2d01e2e8c50867b92b2f95a9fbc66af768e34d198e53b0c2a48637dd5160859"
+      "cd9e3cf861086a71301f8d0c134722183261e94e68a14c5ad1255ed8df93ce9a"
     ],
     [
       "LICENSE",
@@ -16,7 +16,7 @@
     ],
     [
       "README.md",
-      "af1fa6c696b39d8015c57a0fba7e7e9be7a36bb13670fa9185de88d773956cbd"
+      "e4d020d8ed44f0e29c380436b907db6b7a1acade1b25cb9e3baf4028a30b7414"
     ],
     [
       "runtime/epti.mjs",
@@ -100,7 +100,7 @@
     ],
     [
       "skills/audit/references/qual.md",
-      "e3e5a3e30fe4c4b8562d016aad7cb6a7a0594695f059407799983d6760b0c62d"
+      "4f7a045c77ca8d9a62fd9582743e4f6311c14a10ba837808095dbe8acc2b66d7"
     ],
     [
       "skills/audit/references/rel.md",

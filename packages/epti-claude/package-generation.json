@@ -8,7 +8,7 @@
     ],
     [
       ".claude-plugin/plugin.json",
-      "91db9f308a9e504cf27056b7bd42573f74e0fdae2084d377c0f9b4fcdddecc85"
+      "7bddb48274a041a24a4a7ffe64f45129031ffb5a87cb17d051623a6fb7b27134"
     ],
     [
       "LICENSE",
@@ -20,7 +20,7 @@
     ],
     [
       "README.md",
-      "af1fa6c696b39d8015c57a0fba7e7e9be7a36bb13670fa9185de88d773956cbd"
+      "e4d020d8ed44f0e29c380436b907db6b7a1acade1b25cb9e3baf4028a30b7414"
     ],
     [
       "hooks/hooks.json",
@@ -112,7 +112,7 @@
     ],
     [
       "skills/audit/references/qual.md",
-      "e3e5a3e30fe4c4b8562d016aad7cb6a7a0594695f059407799983d6760b0c62d"
+      "4f7a045c77ca8d9a62fd9582743e4f6311c14a10ba837808095dbe8acc2b66d7"
     ],
     [
       "skills/audit/references/rel.md",

@@ -256,3 +256,20 @@ test('Claude package registers a bounded engineering policy reminder on session 
   assert.ok(Buffer.byteLength(hook.command)<=220);
   assert.ok(!fs.existsSync(new URL('packages/epti-codex/hooks/hooks.json',root)));
 });
+
+test('QUAL-06 delivers the section four evidence requirements for a proposed deletion on both hosts', () => {
+  for (const host of ['claude', 'codex']) {
+    const directory = new URL('packages/epti-' + host + '/skills/audit/references/', root);
+    const catalog = loadRules(directory);
+    for (const profile of ['fast', 'standard', 'deep']) {
+      const selected = selectRules(catalog, {facts: {'behavior.removed': true}, profile});
+      const rule = reviewUnits(selected, profile).find(unit => unit.id === 'QUAL-06');
+      assert.equal(rule.applicability, 'applicable');
+      const section = rule.body.split('  4. ')[1].split('  5. ')[0];
+      assert.match(section, /SAFE requires .*replacement code path and .*production use/);
+      assert.match(section, /Retired.*owner.*date and source.*cannot be SAFE/s);
+      assert.match(section, /Unfinished.*PREMATURE.*PROGRAM-STATUS.*deletion list/s);
+      assert.match(section, /partial replacement.*PREMATURE/i);
+    }
+  }
+});
