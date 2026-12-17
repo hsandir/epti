@@ -2,6 +2,10 @@
 
 Every change to EPTI is recorded here. Versions follow semantic versioning.
 
+## EPTI 0.5.0-dev.13
+
+- Select QUAL-06 on removal proposals, require QUAL-04 for implementation gaps and align SCC-02 with the deletion review. Compare required repository hooks with their configuration and execution in GOV-05. Permit a RETIRED section four result with explicit owner, consumer and data disposition evidence; all seven sections still govern SAFE.
+
 ## EPTI 0.5.0-dev.12
 
 - Require a shipped replacement, its code path, production use and contract parity for a SAFE deletion verdict under QUAL-06. Track unfinished work and cite the owner decision for retired features.

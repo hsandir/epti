@@ -266,10 +266,42 @@ test('QUAL-06 delivers the section four evidence requirements for a proposed del
       const rule = reviewUnits(selected, profile).find(unit => unit.id === 'QUAL-06');
       assert.equal(rule.applicability, 'applicable');
       const section = rule.body.split('  4. ')[1].split('  5. ')[0];
-      assert.match(section, /SAFE requires .*replacement code path and .*production use/);
-      assert.match(section, /Retired.*owner.*date and source.*cannot be SAFE/s);
-      assert.match(section, /Unfinished.*PREMATURE.*PROGRAM-STATUS.*deletion list/s);
+      const replacement = section.split('REPLACED:')[1]?.split('RETIRED:')[0] ?? '';
+      const retirement = section.split('RETIRED:')[1]?.split('Unfinished:')[0] ?? '';
+      assert.match(replacement, /replacement code path and cited evidence of production use/);
+      assert.match(replacement, /contract parity for each consumer/);
+      assert.match(retirement, /owner, decision date and source/);
+      assert.match(retirement, /no remaining callers or external consumers/);
+      assert.match(retirement, /data removal plan.*retention.*holds/s);
+      assert.match(retirement, /no stored data.*evidence/);
+      assert.match(retirement, /missing.*PREMATURE/s);
+      assert.match(section, /Unfinished:.*PREMATURE.*PROGRAM-STATUS.*deletion list/s);
       assert.match(section, /partial replacement.*PREMATURE/i);
+      assert.match(rule.body, /all seven sections passed/);
+      assert.match(rule.body, /SAFE block must cite.*REPLACED or RETIRED/s);
+      assert.doesNotMatch(rule.body, /including retirement without replacement/);
     }
+  }
+});
+
+test('a removal proposal, uncovered enum or required hook selects the full rule in every profile', () => {
+  const catalog = loadRules(sources);
+  const cases = [
+    ['QUAL-06', {'code.removal': true, 'behavior.removed': false}],
+    ['QUAL-06', {'removal.proposed': true, 'behavior.removed': false, 'code.removal': false}],
+    ['SCC-02', {'enum.defined': true, 'enum.used': false}],
+    ['QUAL-04', {'coverage.gap': true, 'behavior.removed': false}],
+    ['GOV-05', {'hooks.required': true, 'hooks.configured': false}]
+  ];
+  for (const profile of ['fast', 'standard', 'deep']) {
+    for (const [id, facts] of cases) {
+      const rows = reviewUnits(selectRules(catalog, {facts, profile}), profile);
+      const rule = rows.find(row => row.id === id);
+      assert.equal(rule?.applicability, 'applicable', profile + ' ' + id);
+      assert.ok(rule.body);
+    }
+    const row = selectRules(catalog, {facts: {'hooks.configured': false}, profile})
+      .find(rule => rule.id === 'GOV-05');
+    assert.equal(row.applicability, 'unknown');
   }
 });

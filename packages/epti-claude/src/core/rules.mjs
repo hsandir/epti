@@ -13,16 +13,16 @@ const domains = {
   db: 'DB-01=database.key DB-02=migration.changed DB-03=migration.changed DB-04=migration.changed',
   e2e: 'E2E-01=journey.changed E2E-02=journey.changed E2E-03=journey.redirect E2E-04=journey.changed',
   g: 'G-01=typed.code G-02=code.duplication G-03=code.removal G-04=nullable.value G-05=configuration.value G-06=effect.persistent G-07=enum.used',
-  gov: 'GOV-01=policy.changed GOV-05=hooks.configured GOV-06=environment.changed GOV-11=architecture.changed GOV-12=feature.flag GOV-13=dependency.changed GOV-14=build.changed GOV-15=policy.changed',
+  gov: 'GOV-01=policy.changed GOV-05=hooks.configured|hooks.required GOV-06=environment.changed GOV-11=architecture.changed GOV-12=feature.flag GOV-13=dependency.changed GOV-14=build.changed GOV-15=policy.changed',
   int: 'INT-01=webhook.received INT-02=external.api INT-03=token.stored',
   job: 'JOB-01=scheduled.route JOB-02=job.concurrent JOB-03=job.in_progress JOB-04=queue.dead_letter JOB-05=delivery.retry_possible',
   obs: 'OBS-01=logging.changed OBS-02=request.distributed OBS-03=errors.handled OBS-04=telemetry.changed',
   orient: 'ORIENT-01=ticket.created ORIENT-02=program.tracked ORIENT-03=architecture.changed ORIENT-04=audit.requested',
   perf: 'PERF-01=processing.collection PERF-02=cache.used PERF-03=polling.used PERF-04=cache.used',
-  qual: 'QUAL-01=implementation.changed QUAL-02=implementation.changed QUAL-03=implementation.changed QUAL-04=behavior.removed QUAL-05=errors.handled QUAL-06=behavior.removed',
+  qual: 'QUAL-01=implementation.changed QUAL-02=implementation.changed QUAL-03=implementation.changed QUAL-04=behavior.removed|coverage.gap QUAL-05=errors.handled QUAL-06=behavior.removed|code.removal|removal.proposed',
   rel: 'REL-01=dependency.failure REL-02=external.api REL-03=external.api',
   rt: 'RT-01=socket.connected RT-02=room.membership RT-03=realtime.state',
-  scc: 'SCC-01=type.contract SCC-02=enum.used SCC-03=specification.changed SCC-04=ui.design SCC-05=question.open SCC-06=fixture.used SCC-07=feature.disabled SCC-08=audit.activity SCC-09=data.field SCC-10=dto.mapped SCC-11=implementation.shared SCC-11.1=package.export SCC-11.2=dto.mapped SCC-12=work.deferred',
+  scc: 'SCC-01=type.contract SCC-02=enum.used|enum.defined SCC-03=specification.changed SCC-04=ui.design SCC-05=question.open SCC-06=fixture.used SCC-07=feature.disabled SCC-08=audit.activity SCC-09=data.field SCC-10=dto.mapped SCC-11=implementation.shared SCC-11.1=package.export SCC-11.2=dto.mapped SCC-12=work.deferred',
   sec: 'SEC-01=route.exposed SEC-02=protected.data SEC-03=input.external SEC-04=secret.used SEC-05=client.boundary SEC-06=route.exposed SEC-07=upload.received SEC-08=credentials.rotated SEC-09=session.used SEC-10=html.rendered',
   test: 'TEST-01=critical.behavior TEST-02=route.exposed TEST-03=protected.data TEST-04=integration.changed TEST-05=external.api TEST-06=job.handler TEST-07=execution.concurrent TEST-08=test.database TEST-09=tests.shared',
   ux: 'UX-01=ui.changed UX-02=ui.async UX-03=ui.errors UX-04=execution.concurrent UX-05=navigation.changed',
@@ -37,7 +37,7 @@ export function loadRules(directory) {
     requireValue(blocks.length === facts.size, 'CATALOG_INVALID');
     for (const [, id, title, body] of blocks) {
       requireValue(facts.has(id), 'CATALOG_INVALID');
-      const requires = [facts.get(id)];
+      const requires = facts.get(id).split('|');
       if (id === 'JOB-05') requires.push('job.handler','webhook.received');
       if (id === 'SCC-03') requires.push('implementation.changed','audit.requested','code.planned');
       const unit = { id, domain: domain.toUpperCase(), title, requires, body: body.trim() };

@@ -6,7 +6,8 @@
 
 ### GOV-05: Repository Hooks Active
 - Severity: CRITICAL
-- Verify: Pre-commit, pre-push, and commit hooks are not bypassed. Bypassing hook flags is forbidden.
+- When: A repository hook is required by project policy or configured for this project.
+- Verify: Compare the required hooks with the active configuration in the target environment. Cite a matching execution or a controlled check of each hook. A required hook that is absent, disabled or bypassed fails. If policy or execution evidence cannot be checked, report inconclusive. Report not applicable only when evidence shows no hook is required or configured. Bypassing hook flags is forbidden.
 
 ### GOV-06: Environment Template Sync
 - Severity: HIGH

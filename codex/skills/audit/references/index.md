@@ -77,6 +77,8 @@ Total: 119 rules in 22 files.
 | Cross-workspace import | BOUND |
 | Feature flag | GOV |
 | Build or CI configuration | GOV |
+| Required or configured repository hook | GOV (GOV-05) |
+| Unhandled enum or other implementation coverage gap | SCC, QUAL (QUAL-04) |
 | Test file | TEST |
 | Payment behavior, shared mutable state, database access, or a multi-step workflow | TEST |
 | Client code renders untrusted content, exposes data, or crosses a server/client trust boundary | SEC |

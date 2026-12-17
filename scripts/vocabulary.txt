@@ -1753,6 +1753,7 @@ gone
 good
 got
 gov
+govern
 governance
 governed
 governing
@@ -4275,6 +4276,7 @@ uncomparable
 unconditional
 unconfirmed
 uncontrolled
+uncovered
 undated
 undefined
 undelivered
@@ -4291,6 +4293,7 @@ unexpected
 unexplained
 unfinished
 unguarded
+unhandled
 unicode
 unidentified
 unified

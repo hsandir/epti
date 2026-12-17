@@ -26,7 +26,7 @@ Scope anti-pattern: "It was out of scope" is not a valid disposition when the mi
 - Failure patterns:
   - An enum with N values but only N-1 handled.
   - A value selectable in UI but silently downgraded in code.
-- Resolution: implement, remove from schema, or mark deprecated with reason.
+- Resolution: apply QUAL-04 to an unhandled value. Trace its intended contract, wire the producer and consumer, and test the missing case. A removal proposal also requires QUAL-06. Deprecation requires a fully shipped and wired replacement, a reason and a tracked removal criterion.
 
 ### SCC-03: Spec-to-Code Traceability
 - Severity: CRITICAL

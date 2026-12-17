@@ -8,7 +8,7 @@
     ],
     [
       ".claude-plugin/plugin.json",
-      "7bddb48274a041a24a4a7ffe64f45129031ffb5a87cb17d051623a6fb7b27134"
+      "c922c4aea280324a9479ffe8ccd1c243020b6db10e5478b42670d746da8f89e5"
     ],
     [
       "LICENSE",
@@ -20,7 +20,7 @@
     ],
     [
       "README.md",
-      "e4d020d8ed44f0e29c380436b907db6b7a1acade1b25cb9e3baf4028a30b7414"
+      "7daa715f135393ca1f37fdd6b4754db153eae1a73856597a3bee1bd2ff6d0d53"
     ],
     [
       "hooks/hooks.json",
@@ -84,11 +84,11 @@
     ],
     [
       "skills/audit/references/gov.md",
-      "7191964aee14d95f12df253fa836a846eef3abe118a16425c6e315e2cbb558ef"
+      "3405a667b8f8020f93b81a430c2079f0b6f63f312db2e0c150f712ab46797963"
     ],
     [
       "skills/audit/references/index.md",
-      "de1d2bedb9eb51bb088872084110074741295456bea2685c988eccbfe1548725"
+      "ef1e5da03a68c8ed6ddf173898a5d158718a85ec4f6484f3e065e41d5527c96a"
     ],
     [
       "skills/audit/references/int.md",
@@ -112,7 +112,7 @@
     ],
     [
       "skills/audit/references/qual.md",
-      "4f7a045c77ca8d9a62fd9582743e4f6311c14a10ba837808095dbe8acc2b66d7"
+      "ca847bdbb679c5b529bcdf2a118b2a073cdb1019513df31a2af6a3c7c493ba27"
     ],
     [
       "skills/audit/references/rel.md",
@@ -124,7 +124,7 @@
     ],
     [
       "skills/audit/references/scc.md",
-      "dd255af9bc40fa4221b7ec36c69d8a61ce66b0ec0179b65d02c6d428e7714ea7"
+      "047696a1424baa6d1aa3a557547788412c3ea0a31c1a1de94a549aa2ff122f0d"
     ],
     [
       "skills/audit/references/sec.md",
@@ -176,7 +176,7 @@
     ],
     [
       "skills/policy/references/runtime.md",
-      "aca3a3282cf03bd68b24cc7f0cd137e433c29e011733b4629ceb2d4b743083d3"
+      "1301e595ad507f8d979b309973d564ecb585b8493201fae4a9c342935e8ced93"
     ],
     [
       "skills/policy/references/workflow.md",
@@ -220,7 +220,7 @@
     ],
     [
       "src/core/rules.mjs",
-      "d4a49afb8b5cae195b2445344911ab2705b6ea21cc04e54e1ad3a568164b28a1"
+      "33ba2e96629301de72a34b142dcd5ed28e4f0b3981ca855698e004fc21231fd3"
     ],
     [
       "src/core/state.mjs",
