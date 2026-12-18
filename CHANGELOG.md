@@ -2,6 +2,10 @@
 
 Every change to EPTI is recorded here. Versions follow semantic versioning.
 
+## EPTI 0.5.0-dev.14
+
+- Require observed transition outcomes for a stateful replacement in QUAL-06. The local parity command checks each reported result against the cited run output and returns a review request or PREMATURE.
+
 ## EPTI 0.5.0-dev.13
 
 - Select QUAL-06 on removal proposals, require QUAL-04 for implementation gaps and align SCC-02 with the deletion review. Compare required repository hooks with their configuration and execution in GOV-05. Permit a RETIRED section four result with explicit owner, consumer and data disposition evidence; all seven sections still govern SAFE.

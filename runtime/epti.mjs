@@ -11,7 +11,10 @@ import { evaluateExternal, importReceipt, signedInputs } from '../src/core/attes
 import { readTask, saveTask, inspectState } from '../src/core/state.mjs';
 import { loadRules, rulePage, reviewUnits, selectRules } from '../src/core/rules.mjs';
 
+import { checkParity } from '../src/core/parity.mjs';
+
 const verbs = {
+  parity: ['input'],
   references: ['input'], record: ['task','input','expected-revision','accept-local'], state: ['task','dry-run'], history: ['task'], import: ['task','input','gate-policy','expected-revision'], status: [], doctor: [], prepare: ['input','task'], rules: ['input','cursor','rule'],
   task: ['input','accept-local','state'], capture: ['task','input','recipe','source','state','expected-revision','evaluate','accept-local'],
   evaluate: ['input','state','task','require-supported','gate-mode','gate-policy'],
@@ -51,13 +54,18 @@ async function main() {
   requireValue(!v.state || ['memory','disk'].includes(v.state));
   requireValue(!v['gate-mode'] || ['local','external'].includes(v['gate-mode']));
   const binding = projectBinding(v.project || process.cwd(), {
-    allowLinkedGit: ['status','doctor','rules','references'].includes(verb),
+    allowLinkedGit: ['status','doctor','rules','references','parity'].includes(verb),
   });
   const memory = v.state === 'memory';
   if (verb === 'status' || verb === 'doctor') {
     const hostManifest = ['.codex-plugin/plugin.json','.claude-plugin/plugin.json'].map(p => new URL(p, root)).find(p => fs.existsSync(p));
     const manifest = strictJSON(readBounded(fileURLToPath(hostManifest)));
     return { version: manifest.version, node: process.versions.node, capabilities: capabilities(), stateWrite: false };
+  }
+  if (verb === 'parity') {
+    const result = checkParity(binding, await loadInput(v.input));
+    if (result.sectionFour === 'PREMATURE') process.exitCode = 3;
+    return result;
   }
   if (verb === 'references') return verifyReferences(binding,await loadInput(v.input));
   if (verb === 'rules') {

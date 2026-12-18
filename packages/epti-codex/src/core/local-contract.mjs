@@ -94,7 +94,7 @@ export function inspectSubject(binding, row) {
   return hash(subjectBytes(binding,row));
 }
 
-export function verifyReferences(binding, input) {
+export function verifyReferences(binding, input, expectedLine) {
   fields(input,['file','sha256','lines']);
   requireValue(match(sha,input.sha256) && Array.isArray(input.lines) && input.lines.length > 0 &&
     input.lines.length <= 1024 && input.lines.every(n=>Number.isSafeInteger(n) && n>0));
@@ -109,6 +109,16 @@ export function verifyReferences(binding, input) {
   while (endings.test(text)) count++;
   if (text.length && !/[\r\n]$/.test(text)) count++;
   requireValue(input.lines.every(n=>n<=count),'REFERENCE_UNAVAILABLE');
+  if (expectedLine !== undefined) {
+    requireValue(input.lines.length === 1);
+    let start = 0;
+    for (let line = 1; line < input.lines[0]; line++) {
+      endings.exec(text);
+      start = endings.lastIndex;
+    }
+    const end = endings.exec(text)?.index ?? text.length;
+    requireValue(text.slice(start, end) === expectedLine, 'REFERENCE_UNAVAILABLE');
+  }
   return {file:input.file,sha256:input.sha256,lines:input.lines};
 }
 

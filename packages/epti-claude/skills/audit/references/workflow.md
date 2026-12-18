@@ -11,6 +11,7 @@ Read the accepted project policy and its source before selecting breadth. A prop
 4. Overlay. If `.epti/overlay.md` exists in the project root, read it and the linked files that apply to the selected domains. Never write to it. If it does not exist, the header says `overlay: none (generic rules only)`. Apply its `## Project scope` section, if any, by the "Project scope" rules of the index.
 5. Domains. Select the domains the profile calls for and open each selected file under `${CLAUDE_SKILL_DIR}/references/` before reporting on it. For a short file read it once. For a long file read the text before the first rule, every rule heading and its full `When` condition first. Read the complete rule for each required check and each applicable or uncertain condition. Skip the rest of a rule only when target evidence excludes its entire condition and no overlay extends or requires it. With no clear condition read the full rule. Use source ranges or `rules --rule ID`; avoid loading the same text twice. Preserve the profile breadth and explain each in-scope exclusion.
 6. Read the target, and only as much surrounding code as a rule needs.
+For a deletion justified by a stateful replacement, apply the QUAL-06 transition comparison before drafting the verdict. If a required transition has no qualifying observation, report PREMATURE even when the replacement is used in production.
 7. Report in the output format of the index, ending with the severity summary and the "Not checked" line. Write nothing after that line.
 
 ## Rules

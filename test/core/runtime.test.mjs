@@ -305,3 +305,33 @@ test('a removal proposal, uncovered enum or required hook selects the full rule 
     assert.equal(row.applicability, 'unknown');
   }
 });
+
+test('QUAL-06 rejects a reachable replacement with unobserved or lost state', t => {
+  for (const host of ['claude','codex']) {
+    const {run,project} = fixture(t,host);
+    const report = ['baseline: recording','change tab: stopped',''].join('\n');
+    fs.writeFileSync(path.join(project,'run.log'),report);
+    const evidence = {file:'run.log',sha256:hash(report),lines:[1]};
+    const requirements = [
+      {key:'baseline',kind:'baseline',expected:'recording'},
+      {key:'change tab',kind:'transition',expected:'recording'}
+    ];
+    const observations = [{key:'baseline',observed:'recording',basis:'run',evidence}];
+    const args = ['parity','--input','-'];
+    const check = (code=3) => run(args,{requirements,observations},code).sectionFour;
+    assert.equal(check(),'PREMATURE');
+    observations.push({key:'change tab',observed:'stopped',basis:'run',evidence:{...evidence,lines:[2]}});
+    assert.equal(check(),'PREMATURE');
+    observations[1].observed='recording';
+    observations[1].basis='trace';
+    assert.equal(check(),'PREMATURE');
+    observations[1].basis='run';
+    assert.equal(check(),'PREMATURE'); // The cited line still reports a stopped recorder.
+    fs.writeFileSync(path.join(project,'run.log'),['baseline: recording','change tab: recording',''].join('\n'));
+    assert.equal(check(),'PREMATURE');
+    for (const obs of observations) obs.evidence.sha256=hash(fs.readFileSync(path.join(project,'run.log')));
+    assert.equal(check(0),'REVIEW_REQUIRED');
+    observations.pop(); requirements.pop();
+    assert.equal(check(),'PREMATURE');
+  }
+});

@@ -298,6 +298,7 @@ attributing
 attribution
 audience
 audiences
+audio
 audit
 audited
 auditing
@@ -1189,6 +1190,7 @@ disposable
 disposition
 dispositions
 disproportionate
+disprove
 distinct
 distinction
 distinctions
@@ -1225,6 +1227,7 @@ downloaded
 downstream
 dp
 draft
+drafting
 drafts
 dressed
 drift
@@ -1996,6 +1999,7 @@ independently
 index
 indexed
 indexer
+indicates
 indicating
 indicator
 indicators
@@ -2366,6 +2370,8 @@ mandatory
 manifest
 manifests
 manual
+manually
+manufacture
 many
 map
 mapped
@@ -3062,6 +3068,7 @@ projected
 projection
 projects
 promise
+promised
 promises
 promoted
 prompt
@@ -3175,6 +3182,7 @@ rb
 rdonly
 re
 reach
+reachability
 reachable
 reached
 reaches
@@ -3239,6 +3247,7 @@ reconstruct
 reconstructed
 record
 recorded
+recorder
 recording
 records
 recover
@@ -3364,6 +3373,7 @@ renames
 renaming
 render
 rendered
+renderer
 rendering
 renders
 reopen
@@ -4027,6 +4037,7 @@ sys
 system
 systematic
 systems
+tab
 table
 tables
 tabular
@@ -4050,6 +4061,7 @@ tasks
 tdd
 team
 teammate
+teardown
 technical
 telemetry
 tell
@@ -4318,6 +4330,7 @@ unmocked
 unmount
 unnecessarily
 unnecessary
+unobserved
 unowned
 unpageable
 unpriced
